@@ -19,17 +19,17 @@
 
 **进度（2026-11-26 更新）：**
 
-| Task | 内容                      | 状态                                                        |
-| ---- | ------------------------- | ----------------------------------------------------------- |
-| 1    | 统一结账归因口径          | ✅ `d51abd9`                                                |
-| 2    | 首日激活                  | ⛔ 前提被证伪，不产出代码                                   |
-| 3    | SKU 结构（lifetime 主推） | ✅ 早于本计划已完成 `8127294`                               |
-| 4    | 同 tab 结账               | ✅ `64169eb`；税费确认待人工                                |
-| 5    | 到期 toolbar badge        | ✅ `463ff45` + 官网 `8b915cb`                               |
-| 6    | 商店分发                  | ✅ 1.2.14 已于 2026-11-26 上线；1.2.15 已发 Release、待提审 |
-| 7    | 12-10 复核与 go/no-go     | ⏳ 等数据                                                   |
-| 8    | LLM 可见性（W5）          | ✅ 官网 `4009fbd`                                           |
-| 9-14 | 长期路线 W6-W12           | ⏳ Task 9 等过审；10/11 已证伪；13 已完成                   |
+| Task | 内容                      | 状态                                                                            |
+| ---- | ------------------------- | ------------------------------------------------------------------------------- |
+| 1    | 统一结账归因口径          | ✅ `d51abd9`                                                                    |
+| 2    | 首日激活                  | ⛔ 前提被证伪，不产出代码                                                       |
+| 3    | SKU 结构（lifetime 主推） | ✅ 早于本计划已完成 `8127294`                                                   |
+| 4    | 同 tab 结账               | ✅ `64169eb`；税费确认待人工                                                    |
+| 5    | 到期 toolbar badge        | ✅ `463ff45` + 官网 `8b915cb`                                                   |
+| 6    | 商店分发                  | ✅ 1.2.14 于 2026-11-26 上线；1.2.15 于 2026-11-27 上线（含 batch/bulk 短描述） |
+| 7    | 12-10 复核与 go/no-go     | ⏳ 等数据                                                                       |
+| 8    | LLM 可见性（W5）          | ✅ 官网 `4009fbd`                                                               |
+| 9-14 | 长期路线 W6-W12           | ⏳ Task 9 等过审；10/11 已证伪；13 已完成                                       |
 
 > 代码可完成的部分到 Task 5 为止。Task 6/7 分别卡在“人工提审”与“时间窗口”，不应为了推进而提前宣布达标。
 >
@@ -406,6 +406,12 @@ Ratings   6
 - 1.2.15 的版本号闸门已解除：`v1.2.14` tag 之后只有 `463ff45`（trial badge）与 `e21bf66`（init 预算 135 → 136 kB）两个代码提交，可随时提审；
 - 1.2.14 从提审到上线约 1 天（页面更新日从 11-25 变为 11-26），但审核时长不可控，不对外承诺具体日期。
 
+**更新（2026-11-27）：1.2.15 已过审上线。** CWS 公开页实测 `Version 1.2.15 / Updated November 27, 2026`，且新 Summary 文案（`Batch and bulk image downloader…`）已在前台页面生效。因此：
+
+- 门槛 3（`trial_badge_shown`）的观测窗口从 **11-27** 起算；
+- Task 6 Step 3 的「上传 zip 提审」人工动作已由用户完成；
+- 暂未换截图首图的文案（可选动作，留到下一次素材变更一起过审）。
+
 以下为 15:30 的原始记录，保留作为时间线：
 
 - 两步式评分目前**零触达**，Step 2 的回读窗口从**过审日**起算，不是从 `v1.2.14` tag 起算；
@@ -420,6 +426,8 @@ Ratings   6
 - 官网 `website/package.json` 已同步到 1.2.15（`b348a50`）。
 - 提审后若需改文案或素材，不要单独再提一次，攒到下一版一起过审。
 
+**更新（2026-11-30 中期回读，未满 7 天）：** 11-26 过审后 4 天，`rating_prompt_sentiment` 共 4 个事件（4 up / 0 down），`up → rate` 转化 0/4，同窗口 prompt shown 16 installs。样本太小不能下结论，但两步式触达速度（~4 shown/天）值得注意——它与「先攒到 50 次下载才问」的高门槛一致。正式回读仍在 12-03。
+
 - [ ] **Step 2: 两步式评分的转化回读（上传过审后 7 天）**
 
 ```bash
@@ -428,7 +436,7 @@ cd image-harvest-backend/website && pnpm exec tsx scripts/rating-funnel.ts
 
 Expected: `sentiment=up` 占比与 `up → rate` 转化分开看。硬指标：`up → rate` ≥ 25%（旧路径直接问时 rate 只有 4%）。
 
-- [ ] **Step 3: 标题/简介加入主搜索词**
+- [x] **Step 3: 标题/简介加入主搜索词（已随 1.2.15 过审上线）**
 
 短描述已随 1.2.15 落地（`1cc4f3b`）：`_locales/en/messages.json` 的 `extDesc` 改成
 `Batch and bulk image downloader. Finds every image on a page, saves as ZIP, multi-tab extract, AI tags, duplicate detection.`（124/132 字符），
@@ -438,10 +446,11 @@ Expected: `sentiment=up` 占比与 `up → rate` 转化分开看。硬指标：`
 所以这一步只能在提审时随包生效——当时 `v1.2.15` 已打完 tag，为此重打了一次（`c836bb8` → `1cc4f3b`）。
 不改标题。
 
-剩余人工动作：
+**2026-11-27 已过审上线**（公开页 `Version 1.2.15 / Updated November 27`，新 Summary 文案已实测出现在前台页面），本步骤完成。
 
-- 上传 Release 页的 `image-harvest-v1.2.15.zip` 并提交审核；
-- 截图首图文案若要露出 `batch` / `bulk`：素材变更同样走审核，攒在这次提审一起换，不单独提。
+唯一未做的可选动作：
+
+- 截图首图文案若要露出 `batch` / `bulk`：素材变更同样走审核，留到下一次素材变更一起过审，不单独提。
 
 - [x] **Step 4: 记录到快照文件（§5.4 已写，待过审后补回读）**
 
@@ -494,6 +503,26 @@ context, not a gate: all-time active paid 80.00% (4/5) lifetime, but the gate ab
 licenses created on/after 2026-11-24.
 computed gates: 1/3 measured, 0 pass · plus the completion gate
 ```
+
+**11-30 预读（各脚本实跑；四天后 12-03 还有一次正式回读）：**
+
+```
+lifetime share of new paid  — (0/0)                 >= 80%       UNTESTED
+  11-24 后 licenses 表至今 0 新行；11-27 有一次 yearly checkout_created 事件但
+  未成单（无对应 license 行）——弃单，不是付款延误
+
+trial -> paid (all-time)    0.12% (3/2587)          >= 0.40%     FAIL
+  分母较 11-26（2524）增 63 个新 trial，分子未动
+
+trial badge reach           53.43% (530/992)        >= 60%       FAIL（接近）
+  窗口自 11-27 起算仅 3 天，比率仍在快速攀升，12-10 采样大概率可达 ≥60%
+
+24h checkout completion     1.9% (1/53, 24h)        >= 20%       FAIL
+  但 attribution health 仅 3.8%（4/106 licenses 带渠道单号），此读数是下界不是事实
+computed gates: 2/3 measured, 0 pass · plus the completion gate
+```
+
+两步式评分的 11-30 中期读数：`rating_prompt_sentiment` 仅 4 个事件（4 up / 0 down），`up → rate` 0/4，提示曝光 16 installs/4 天。样本不足不能下结论，但曝光速度与「先投 50 次下载才问」的高门槛一致。
 
 - [ ] **Step 2: 只看四个数**
 
