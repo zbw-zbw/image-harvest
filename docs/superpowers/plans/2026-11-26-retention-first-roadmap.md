@@ -428,6 +428,8 @@ Ratings   6
 
 **更新（2026-11-30 中期回读，未满 7 天）：** 11-26 过审后 4 天，`rating_prompt_sentiment` 共 4 个事件（4 up / 0 down），`up → rate` 转化 0/4，同窗口 prompt shown 16 installs。样本太小不能下结论，但两步式触达速度（~4 shown/天）值得注意——它与「先攒到 50 次下载才问」的高门槛一致。正式回读仍在 12-03。
 
+**排名复测（2026-11-30，未登录浏览器同口径）：** `batch image downloader` 第 11 → **10**（进前十），`bulk` 59 → **53**，`image downloader` 100+ → **80**。三个词全部前移——新短描述（batch/bulk 关键词）上线 3 天后的第一个正向信号，但幅度小，抬排名的主力仍靠评分数与用户数。详情记入快照 §5.3.1。
+
 - [ ] **Step 2: 两步式评分的转化回读（上传过审后 7 天）**
 
 ```bash
@@ -508,14 +510,17 @@ computed gates: 1/3 measured, 0 pass · plus the completion gate
 
 ```
 lifetime share of new paid  — (0/0)                 >= 80%       UNTESTED
-  11-24 后 licenses 表至今 0 新行；11-27 有一次 yearly checkout_created 事件但
-  未成单（无对应 license 行）——弃单，不是付款延误
+  11-24 后 licenses 表至今 0 新行；11-27 那笔 yearly 已实锤弃单：checkout_started
+  （50% 折扣卡、creem、direct 来源）→ 同秒 checkout_created(ch_3LFJmrWel4MPGqyKRU7TMN)，
+  此后无任何 completed/cancelled 事件——不是付款延误
 
 trial -> paid (all-time)    0.12% (3/2587)          >= 0.40%     FAIL
   分母较 11-26（2524）增 63 个新 trial，分子未动
 
 trial badge reach           53.43% (530/992)        >= 60%       FAIL（接近）
   窗口自 11-27 起算仅 3 天，比率仍在快速攀升，12-10 采样大概率可达 ≥60%
+  分母结构：已点亮 530 里 68.5% 是 >30 天过期实例（补触达机制点亮的历史装户）；
+  窗口内新到期仅 2 个实例且均已点亮（2/2），reach 会随补触达爬完逼近上限
 
 24h checkout completion     1.9% (1/53, 24h)        >= 20%       FAIL
   但 attribution health 仅 3.8%（4/106 licenses 带渠道单号），此读数是下界不是事实
