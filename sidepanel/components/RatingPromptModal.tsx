@@ -64,6 +64,9 @@ export function RatingPromptModal() {
       // Poll state.isScanning and state.isFetching with a short delay.
       // Give up after 30s to avoid infinite polling if scan gets stuck.
       let waitMs = 0;
+      // `cancelled` is set by the effect cleanup below; ESLint only inspects
+      // the loop body and misses the enclosing closure write.
+      // eslint-disable-next-line no-unmodified-loop-condition
       while (!cancelled && (state.isScanning || state.isFetching) && waitMs < 30000) {
         await new Promise((r) => setTimeout(r, 300));
         waitMs += 300;
@@ -80,7 +83,9 @@ export function RatingPromptModal() {
       // from the legacy panel-open check so the funnel can compare their
       // CTA conversion rates.
       void track(EVENTS.RATING_PROMPT_SHOWN, {
-        trigger: ratingCheckTick > 0 ? 'download' : 'mount',
+        // shownCount is read before markRatingPromptShown(), so a non-zero
+        // value means this is a return visit rather than the first ask.
+        trigger: rs.shownCount > 0 ? 'reminder' : ratingCheckTick > 0 ? 'download' : 'mount',
       });
       setStep('sentiment');
       setVisible(true);

@@ -20,6 +20,7 @@ import { cleanup, render, fireEvent } from '@testing-library/preact';
 import {
   RATING_PROMPT_THRESHOLD,
   RATING_PROMPT_COOLDOWN_MS,
+  RATING_PROMPT_REMINDER_DOWNLOAD_DELTA,
   recordDownloadForRating,
   shouldShowRatingPrompt,
   markRatingPromptShown,
@@ -140,6 +141,40 @@ describe('rating-prompt-state', () => {
     await markRatingPromptDismissed();
     fakeNow += RATING_PROMPT_COOLDOWN_MS + 1;
     expect(await shouldShowRatingPrompt()).toBe(true);
+  });
+
+  it('re-arms early when the user completes another reminder delta after "later"', async () => {
+    await recordDownloadForRating(RATING_PROMPT_THRESHOLD);
+    await markRatingPromptDismissed();
+    // Two days later — still inside the 14-day cooldown.
+    fakeNow += 2 * 24 * 60 * 60 * 1000;
+    expect(await shouldShowRatingPrompt()).toBe(false);
+
+    await recordDownloadForRating(RATING_PROMPT_REMINDER_DOWNLOAD_DELTA);
+    expect(await shouldShowRatingPrompt()).toBe(true);
+  });
+
+  it('does not re-arm on a smaller download bump inside the cooldown', async () => {
+    await recordDownloadForRating(RATING_PROMPT_THRESHOLD);
+    await markRatingPromptDismissed();
+    fakeNow += 2 * 24 * 60 * 60 * 1000;
+    await recordDownloadForRating(RATING_PROMPT_REMINDER_DOWNLOAD_DELTA - 1);
+    expect(await shouldShowRatingPrompt()).toBe(false);
+  });
+
+  it('falls back to the time-based path for state written before the milestone field existed', async () => {
+    // Simulates an install that dismissed under the old shape: the new field
+    // is 0, which must NOT be read as "dismissed at zero downloads".
+    ratingTestHooks.setCache({
+      downloadCount: RATING_PROMPT_THRESHOLD * 4,
+      shownCount: 1,
+      shownAt: fakeNow - 1_000,
+      dismissedAt: fakeNow,
+      dismissedAtDownloadCount: 0,
+      resolved: false,
+    });
+    fakeNow += 2 * 24 * 60 * 60 * 1000;
+    expect(await shouldShowRatingPrompt()).toBe(false);
   });
 
   it('never shows again after markRatingPromptResolved (sticky terminal state)', async () => {

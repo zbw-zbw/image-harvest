@@ -44,6 +44,15 @@ export const RATING_PROMPT_THRESHOLD = 50;
 export const RATING_PROMPT_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 
 /**
+ * A "Maybe later" dismissal also re-arms once the user has completed this
+ * many more downloads, even inside the cooldown. 83% of trial installs are
+ * active for a single day (2026-11-26 baseline), so a pure time-based cooldown
+ * means a dismissed prompt never returns for most users. A fresh block of work
+ * is a new value moment, not the same ask repeated.
+ */
+export const RATING_PROMPT_REMINDER_DOWNLOAD_DELTA = 50;
+
+/**
  * Persisted shape. Same conventions as SoftPaywallState.
  */
 export interface RatingPromptState {
@@ -56,6 +65,13 @@ export interface RatingPromptState {
   /** Last time the user explicitly dismissed it (epoch ms). 0 = never. */
   dismissedAt: number;
   /**
+   * downloadCount at the moment of the last dismissal. Together with the
+   * current count it measures how much more work the user did since saying
+   * "later". 0 means the row predates this field; those installs stay on the
+   * time-based cooldown only.
+   */
+  dismissedAtDownloadCount: number;
+  /**
    * Sticky terminal flag. True after either "Rate now" or "Don't ask
    * again" — both intentions mean we should never bring this back up.
    */
@@ -67,6 +83,7 @@ const DEFAULT_STATE: RatingPromptState = {
   shownCount: 0,
   shownAt: 0,
   dismissedAt: 0,
+  dismissedAtDownloadCount: 0,
   resolved: false,
 };
 
@@ -134,7 +151,11 @@ export async function shouldShowRatingPrompt(): Promise<boolean> {
 
   const now = nowImpl();
   if (s.dismissedAt > 0 && now - s.dismissedAt < RATING_PROMPT_COOLDOWN_MS) {
-    return false;
+    // Inside the cooldown the prompt can still come back when the user has
+    // done enough new work to make the ask timely again.
+    const sinceDismissal =
+      s.dismissedAtDownloadCount > 0 ? s.downloadCount - s.dismissedAtDownloadCount : 0;
+    if (sinceDismissal < RATING_PROMPT_REMINDER_DOWNLOAD_DELTA) return false;
   }
   if (s.shownAt > 0 && now - s.shownAt < 60_000) return false;
   return true;
@@ -146,10 +167,15 @@ export async function markRatingPromptShown(): Promise<void> {
   await save({ ...s, shownCount: s.shownCount + 1, shownAt: nowImpl() });
 }
 
-/** "Maybe later" dismissal — starts the cooldown. */
+/** "Maybe later" dismissal — starts the cooldown and snapshots the download
+ *  count so a later milestone can re-arm it early. */
 export async function markRatingPromptDismissed(): Promise<void> {
   const s = await load();
-  await save({ ...s, dismissedAt: nowImpl() });
+  await save({
+    ...s,
+    dismissedAt: nowImpl(),
+    dismissedAtDownloadCount: s.downloadCount,
+  });
 }
 
 /**
