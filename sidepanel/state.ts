@@ -238,6 +238,8 @@ export interface EmptyScreenInfo {
   isNoResults: boolean;
   /** Number of images hidden by current filters (shown as hint). */
   hiddenCount?: number;
+  /** A deep scan already ran on this tab and still found nothing. */
+  afterDeepScan?: boolean;
 }
 
 export interface ScanProgressState {
@@ -273,6 +275,13 @@ export interface ToastItem {
   type: ToastType;
   /** When true the component should add a `fade-out` class for CSS animation. */
   fadingOut: boolean;
+  /** Optional inline action (e.g. "Retry") — keeps the toast on screen longer. */
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
 }
 
 // ── Generic modal visibility ────────────────────────────────────────────────
@@ -357,6 +366,12 @@ export interface SidepanelState {
   isScanning: boolean;
   /** True while a deep scan (auto-scroll extraction) is running. */
   isDeepScanning: boolean;
+  /**
+   * Tab the last completed deep scan ran on. An empty state on that same tab
+   * means even auto-scroll found nothing, so the "try deep scan" nudge is
+   * replaced by the "page truly has no images" copy.
+   */
+  deepScannedTabId: number | null;
   isSilentScanning: boolean;
   isInitialized: boolean;
   isTabSwitching: boolean;
@@ -571,6 +586,7 @@ function createInitialState(): SidepanelState {
     isFetching: false,
     isScanning: false,
     isDeepScanning: false,
+    deepScannedTabId: null,
     isSilentScanning: false,
     isInitialized: false,
     isTabSwitching: false,

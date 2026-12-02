@@ -126,7 +126,7 @@
     "message": "現在のフィルターにより{count}枚の画像が非表示"
   },
   "empty_no_images_desc": {
-    "message": "ページをスクロールするか、再スキャンをクリックしてください。"
+    "message": "このページの画像はスクロールで読み込まれる可能性があります。ディープスキャンが自動でスクロールして収集します。"
   },
   "empty_no_results_desc": {
     "message": "フィルターを調整して、より多くの結果を表示してください。"
@@ -1965,5 +1965,44 @@
   },
   "trial_weekly_winback_cta": {
     "message": "Pro を再開"
+  },
+  "empty_no_images_after_deep_desc": {
+    "message": "ディープスキャンでも画像は見つかりませんでした。このページにはダウンロード可能な画像がないか、canvas/動画で描画されている可能性があります。"
+  },
+  "toast_download_partial": {
+    "message": "{count} 枚をダウンロード · {failed} 枚失敗"
+  },
+  "toast_retry_failed": {
+    "message": "{count} 枚を再試行"
+  },
+  "shortcuts_title": {
+    "message": "キーボードショートカット"
+  },
+  "shortcuts_jk": {
+    "message": "画像間を移動"
+  },
+  "shortcuts_space": {
+    "message": "フォーカス中の画像を選択 / 解除"
+  },
+  "shortcuts_enter": {
+    "message": "選択した画像を ZIP でダウンロード"
+  },
+  "shortcuts_select_all": {
+    "message": "すべて選択"
+  },
+  "shortcuts_search": {
+    "message": "URL キーワードで絞り込み"
+  },
+  "shortcuts_esc": {
+    "message": "ダイアログを閉じ、ページのハイライトを解除"
+  },
+  "shortcuts_help": {
+    "message": "この一覧を表示"
+  },
+  "settings_shortcuts": {
+    "message": "パネル内ショートカット："
+  },
+  "settings_shortcuts_view": {
+    "message": "一覧を見る"
   }
 }

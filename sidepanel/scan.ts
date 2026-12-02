@@ -518,6 +518,8 @@ export async function deepScan(tabId: number, tabUrl: string): Promise<void> {
 
       const previousSelection = new Set(state.selectedImages);
       state.allImages = preserveInjectedItems(mergedImages, tabId);
+      // Remember the tab so a still-empty result stops offering deep scan.
+      state.deepScannedTabId = tabId;
 
       // Restore persisted AI tags into the merged list.
       const tagMap = await loadAiTagsMap();

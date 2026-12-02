@@ -659,6 +659,8 @@ export function handleTabUpdated(
     if (state.isFetching) return;
     state.tabCache.delete(tabId);
     clearTabImageCache(tabId);
+    // Same tab, new page: the previous deep-scan verdict no longer applies.
+    state.deepScannedTabId = null;
     state.allImages = [];
     state.selectedImages.clear();
     state.filteredImages = [];

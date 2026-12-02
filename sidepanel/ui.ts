@@ -461,7 +461,11 @@ export type { ToastType } from './state';
 
 let toastIdCounter = 0;
 
-export function showToast(message: string, type?: import('./state').ToastType): void {
+export function showToast(
+  message: string,
+  type?: import('./state').ToastType,
+  action?: import('./state').ToastAction
+): void {
   // Match legacy "only one toast visible at a time" behavior by replacing
   // the entire list. The `id` ensures Preact's keyed reconciliation treats
   // each push as a fresh node (so the fade-in animation re-runs).
@@ -471,9 +475,12 @@ export function showToast(message: string, type?: import('./state').ToastType): 
     message,
     type: type || 'info',
     fadingOut: false,
+    action,
   };
   state.toasts = [toast];
 
+  // An action needs time to be read and clicked; plain toasts stay snappy.
+  const life = action ? 8000 : 3000;
   setTimeout(() => {
     // Mark for fade-out only if this exact toast is still on screen — a
     // newer toast may have replaced it already.
@@ -481,10 +488,10 @@ export function showToast(message: string, type?: import('./state').ToastType): 
     if (cur) {
       state.toasts = state.toasts.map((t) => (t.id === id ? { ...t, fadingOut: true } : t));
     }
-  }, 2500);
+  }, life - 500);
   setTimeout(() => {
     state.toasts = state.toasts.filter((t) => t.id !== id);
-  }, 3000);
+  }, life);
 }
 
 // ============================================
@@ -601,7 +608,14 @@ export function showEmpty(isNoResults?: boolean, hiddenCount?: number): void {
   if (gridWrapper) gridWrapper.classList.add('hidden');
   // <EmptyScreen> derives its title / description / button label from
   // emptyInfo.isNoResults — see StateScreens.tsx.
-  state.emptyInfo = { isNoResults: !!isNoResults, hiddenCount };
+  state.emptyInfo = {
+    isNoResults: !!isNoResults,
+    hiddenCount,
+    afterDeepScan:
+      !isNoResults &&
+      state.deepScannedTabId != null &&
+      state.deepScannedTabId === state.currentTabId,
+  };
   state.uiScreen = 'empty';
 }
 

@@ -1116,6 +1116,11 @@ function bindEvents(): void {
   // Hotkey link - open browser shortcut settings
   const hotkeyLink = document.getElementById('hotkey-link');
   if (hotkeyLink) hotkeyLink.addEventListener('click', openShortcutSettings);
+  // In-panel cheat sheet shares the lazy module the `?` shortcut uses.
+  document.getElementById('btn-shortcuts-help')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    void import('./components/ShortcutsHelp').then((m) => m.openShortcutsHelp());
+  });
 
   // Pro features
   if (elements.btnCollection) elements.btnCollection.addEventListener('click', showCollectionModal);

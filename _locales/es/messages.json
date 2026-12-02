@@ -127,7 +127,7 @@
     "message": "{count} imágenes ocultas por filtros actuales"
   },
   "empty_no_images_desc": {
-    "message": "Intente desplazarse por la página o haga clic en Reescanear para descubrir más imágenes."
+    "message": "Las imágenes de esta página pueden cargarse al desplazarte. El escaneo profundo se desplaza y las recoge por ti."
   },
   "empty_no_results_desc": {
     "message": "Intente ajustar los filtros para ver más resultados."
@@ -1968,5 +1968,44 @@
   },
   "trial_weekly_winback_cta": {
     "message": "Recuperar Pro"
+  },
+  "empty_no_images_after_deep_desc": {
+    "message": "El escaneo profundo no encontró más imágenes. Esta página probablemente no tiene imágenes descargables o están dibujadas en canvas/vídeo."
+  },
+  "toast_download_partial": {
+    "message": "{count} imágenes descargadas · {failed} fallidas"
+  },
+  "toast_retry_failed": {
+    "message": "Reintentar {count}"
+  },
+  "shortcuts_title": {
+    "message": "Atajos de teclado"
+  },
+  "shortcuts_jk": {
+    "message": "Moverse entre imágenes"
+  },
+  "shortcuts_space": {
+    "message": "Seleccionar / deseleccionar la imagen enfocada"
+  },
+  "shortcuts_enter": {
+    "message": "Descargar las imágenes seleccionadas como ZIP"
+  },
+  "shortcuts_select_all": {
+    "message": "Seleccionar todas las imágenes"
+  },
+  "shortcuts_search": {
+    "message": "Filtrar por palabra clave de URL"
+  },
+  "shortcuts_esc": {
+    "message": "Cerrar diálogos y quitar resaltados"
+  },
+  "shortcuts_help": {
+    "message": "Mostrar esta lista"
+  },
+  "settings_shortcuts": {
+    "message": "Atajos del panel:"
+  },
+  "settings_shortcuts_view": {
+    "message": "Ver atajos"
   }
 }

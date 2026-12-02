@@ -9,6 +9,7 @@ import {
   hideDownloadDropdown,
   removeAllHighlightsOnPage,
   selectAll,
+  toggleSelection,
 } from './actions';
 import { applyFilters } from './filter';
 import { mergeContextItem, PENDING_CONTEXT_ITEMS_KEY } from './injected-items';
@@ -354,4 +355,76 @@ export function handleKeyDown(e: KeyboardEvent): void {
     e.preventDefault();
     downloadSelectedAsZip(null);
   }
+
+  // Plain-key shortcuts only — Ctrl/Cmd/Alt + letter belongs to the browser.
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (e.key === 'j' || e.key === 'k') {
+    e.preventDefault();
+    focusAdjacentCard(e.key === 'j' ? 1 : -1);
+    return;
+  }
+
+  if (e.key === ' ') {
+    const target = e.target as HTMLElement | null;
+    const card = target?.closest<HTMLElement>('.image-card');
+    // Inner controls (checkbox, action buttons) keep their native Space.
+    if (card?.dataset.id && !target?.closest('button, input, a, textarea, select')) {
+      e.preventDefault();
+      toggleSelection(card.dataset.id);
+    }
+    return;
+  }
+
+  if (e.key === '/') {
+    e.preventDefault();
+    // Same path as a toolbar click so the dropdown positioning stays in one
+    // place; the click toggles, so skip it when the dropdown is already open.
+    const dropdown = document.getElementById('filter-url');
+    if (dropdown?.classList.contains('hidden')) {
+      document.querySelector<HTMLElement>('.filter-btn[data-filter="url"]')?.click();
+    }
+    document.getElementById('filter-url-input')?.focus();
+    return;
+  }
+
+  if (e.key === '?') {
+    e.preventDefault();
+    // Cheat sheet is lazy-loaded: only users who ask for it pay for it.
+    void import('./components/ShortcutsHelp').then((m) => m.openShortcutsHelp());
+  }
+}
+
+/**
+ * Move focus to the next/previous rendered `.image-card` (j/k). Cards are
+ * tabIndex=-1, so this is a roving focus outside the Tab order. With nothing
+ * focused, j lands on the first card and k on the last.
+ *
+ * In list view with >VIRTUAL_THRESHOLD images virtua only mounts a window of
+ * cards, so the neighbour may not exist yet: bring the edge card fully into
+ * view so virtua mounts the next row, then focus the neighbour once it
+ * exists (a couple of frames are enough; otherwise the next key press
+ * continues from the edge).
+ */
+export function focusAdjacentCard(dir: 1 | -1): void {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.image-card'));
+  if (cards.length === 0) return;
+  const current = document.activeElement?.closest<HTMLElement>('.image-card') ?? null;
+  const base =
+    current && cards.includes(current) ? cards.indexOf(current) : dir === 1 ? -1 : cards.length;
+  const next = cards[base + dir];
+  if (next) {
+    next.focus();
+    next.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  const edge = cards[base];
+  edge.scrollIntoView({ block: dir === 1 ? 'end' : 'start' });
+  const focusNeighbour = (retries: number): void => {
+    const refreshed = Array.from(document.querySelectorAll<HTMLElement>('.image-card'));
+    const neighbour = refreshed[refreshed.indexOf(edge) + dir];
+    if (neighbour) neighbour.focus();
+    else if (retries > 0) requestAnimationFrame(() => focusNeighbour(retries - 1));
+  };
+  requestAnimationFrame(() => focusNeighbour(2));
 }

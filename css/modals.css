@@ -258,6 +258,45 @@
   opacity: 1;
 }
 
+/* Keyboard shortcuts cheat sheet (ShortcutsHelp.tsx). */
+.shortcuts-help-content {
+  max-width: 360px;
+  padding: 20px 24px;
+}
+
+.shortcuts-help-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.shortcuts-table td {
+  padding: 6px 4px;
+  border-top: 1px solid var(--border-color);
+}
+
+.shortcuts-table td:first-child {
+  width: 110px;
+  white-space: nowrap;
+}
+
+.shortcut-key {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--border-color);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .confirm-dialog-body {
   display: flex;
   flex-direction: column;

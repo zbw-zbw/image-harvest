@@ -549,7 +549,7 @@
     "message": "批量下载图片"
   },
   "empty_no_images_desc": {
-    "message": "尝试滚动页面或点击重新扫描以找到更多图片。"
+    "message": "页面图片可能随滚动加载，深度扫描会自动滚动页面并帮你收集。"
   },
   "empty_no_results_desc": {
     "message": "尝试调整筛选条件以查看更多结果。"
@@ -1965,5 +1965,44 @@
   },
   "trial_weekly_winback_cta": {
     "message": "恢复 Pro"
+  },
+  "empty_no_images_after_deep_desc": {
+    "message": "深度扫描也没有发现更多图片。这个页面可能没有可下载的图片，或者图片是 canvas/视频绘制的。"
+  },
+  "toast_download_partial": {
+    "message": "已下载 {count} 张 · {failed} 张失败"
+  },
+  "toast_retry_failed": {
+    "message": "重试 {count} 张"
+  },
+  "shortcuts_title": {
+    "message": "键盘快捷键"
+  },
+  "shortcuts_jk": {
+    "message": "在图片间移动焦点"
+  },
+  "shortcuts_space": {
+    "message": "勾选 / 取消勾选当前图片"
+  },
+  "shortcuts_enter": {
+    "message": "下载已选图片（ZIP）"
+  },
+  "shortcuts_select_all": {
+    "message": "全选"
+  },
+  "shortcuts_search": {
+    "message": "按 URL 关键词筛选"
+  },
+  "shortcuts_esc": {
+    "message": "关闭弹窗、清除页面高亮"
+  },
+  "shortcuts_help": {
+    "message": "显示本面板"
+  },
+  "settings_shortcuts": {
+    "message": "面板内快捷键："
+  },
+  "settings_shortcuts_view": {
+    "message": "查看快捷键"
   }
 }

@@ -176,6 +176,40 @@ describe('initDisplayMode — top-level error swallowed', () => {
   });
 });
 
+// Firefox MV3 ships no chrome.sidePanel API at all; the stored setting is
+// irrelevant there because the popup is the only surface.
+describe('initDisplayMode — no sidePanel API (Firefox)', () => {
+  // The stub IS globalThis.chrome, so hold on to the sidePanel fns before
+  // deleting the API from it — assertions below still read their call logs.
+  let sidePanelFns: SidePanelStub;
+
+  beforeEach(() => {
+    sidePanelFns = chromeStub.sidePanel;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    delete (globalThis as any).chrome.sidePanel;
+  });
+
+  it('forces the popup surface without touching sidePanel or tabs.query', async () => {
+    await initDisplayMode();
+
+    expect(chromeStub.action.setPopup).toHaveBeenCalledWith({ popup: 'pages/popup.html' });
+    expect(sidePanelFns.setPanelBehavior).not.toHaveBeenCalled();
+    expect(sidePanelFns.setOptions).not.toHaveBeenCalled();
+    expect(chromeStub.tabs.query).not.toHaveBeenCalled();
+  });
+
+  it('onActivated is a no-op instead of throwing on the missing API', async () => {
+    initTabActivationListener();
+
+    const onActivated = chromeStub.tabs.onActivated.addListener.mock.calls[0][0] as (info: {
+      tabId: number;
+    }) => Promise<void>;
+
+    await expect(onActivated({ tabId: 555 })).resolves.toBeUndefined();
+    expect(sidePanelFns.setOptions).not.toHaveBeenCalled();
+  });
+});
+
 describe('initTabActivationListener', () => {
   it('registers both onActivated and onRemoved listeners', () => {
     initTabActivationListener();

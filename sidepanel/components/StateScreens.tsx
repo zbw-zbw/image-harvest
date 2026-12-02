@@ -64,12 +64,24 @@ function EmptyScreen({ visible }: ScreenProps) {
   // Two textual variants distinguish "filtered to nothing" from "page has
   // zero images". The button label shifts accordingly so users can tell
   // whether clicking will reset filters or rescan from scratch.
-  const desc = info.isNoResults ? t('empty_no_results_desc') : t('empty_no_images_desc');
+  // Zero images splits again: before a deep scan the copy points at lazy
+  // loading (with a deep-scan shortcut); once even auto-scroll found nothing
+  // the page truly has no images and the shortcut goes away.
+  const desc = info.isNoResults
+    ? t('empty_no_results_desc')
+    : info.afterDeepScan
+      ? t('empty_no_images_after_deep_desc')
+      : t('empty_no_images_desc');
   const buttonLabel = info.isNoResults ? t('empty_reset_filters') : t('empty_rescan_images');
+  const showDeepScan = !info.isNoResults && !info.afterDeepScan;
   const hiddenHint =
     info.isNoResults && info.hiddenCount
       ? t('empty_hidden_count', { count: String(info.hiddenCount) })
       : null;
+
+  // Reuse the toolbar button so the free-tier quota gate and upgrade modal
+  // stay in one place (init.ts owns that handler).
+  const triggerDeepScan = () => document.getElementById('btn-deep-scan')?.click();
   return (
     <div id="empty-state" class={`empty-state${visible ? '' : ' hidden'}`}>
       <div class="empty-state-visual">
@@ -100,21 +112,40 @@ function EmptyScreen({ visible }: ScreenProps) {
       <h3 class="empty-state-title">{t('empty_title')}</h3>
       <p class="empty-state-desc">{desc}</p>
       {hiddenHint && <p class="empty-state-hidden-hint">{hiddenHint}</p>}
-      <button id="btn-reset-filters" class="rescan-btn rescan-btn-lg">
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-        >
-          <path d="M23 4v6h-6" />
-          <path d="M1 20v-6h6" />
-          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
-        </svg>
-        <span>{buttonLabel}</span>
-      </button>
+      <div class="empty-state-actions">
+        {showDeepScan && (
+          <button class="rescan-btn rescan-btn-lg" onClick={triggerDeepScan}>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+            <span>{t('toolbar_deep_scan')}</span>
+          </button>
+        )}
+        <button id="btn-reset-filters" class="rescan-btn rescan-btn-lg">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M23 4v6h-6" />
+            <path d="M1 20v-6h6" />
+            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+          </svg>
+          <span>{buttonLabel}</span>
+        </button>
+      </div>
     </div>
   );
 }

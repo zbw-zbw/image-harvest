@@ -838,6 +838,27 @@ describe('showSettings', () => {
     expect((document.getElementById('setting-side-panel') as HTMLInputElement).checked).toBe(true);
   });
 
+  it('hides the side-panel row when the browser has no sidePanel API (Firefox)', () => {
+    // The shared chrome mock ships no chrome.sidePanel, i.e. the Firefox shape.
+    document.body.innerHTML = `
+      <input type="checkbox" id="setting-side-panel" />
+      <div id="setting-side-panel-row"></div>
+    `;
+
+    showSettings();
+    expect(document.getElementById('setting-side-panel-row')!.classList.contains('hidden')).toBe(
+      true
+    );
+
+    (globalThis as unknown as { chrome: { sidePanel?: unknown } }).chrome.sidePanel = {
+      open: vi.fn(),
+    };
+    showSettings();
+    expect(document.getElementById('setting-side-panel-row')!.classList.contains('hidden')).toBe(
+      false
+    );
+  });
+
   it('shows live-monitor toggle as-is for free users (no longer forced off)', () => {
     document.body.innerHTML = `
       <input type="checkbox" id="setting-live-monitor" />

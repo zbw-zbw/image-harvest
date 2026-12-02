@@ -455,7 +455,7 @@ export async function downloadSelectedAsZip(
       .replace('{title}', pageInfo.title.replace(/[/\\:*?"<>|]/g, '_').substring(0, 50));
     const folder = subfolder ? zip.folder(subfolder) : zip;
     if (!folder) throw new Error('Failed to create ZIP folder');
-    const failed: string[] = [];
+    const failed: { img: ImageItem; reason: string }[] = [];
 
     // Concurrent sliding window — uses LIMITS.CONCURRENT_FETCHES (default 3)
     // to download multiple images in parallel, reducing total ZIP time by 60-80%.
@@ -482,8 +482,10 @@ export async function downloadSelectedAsZip(
         }
         const filename = generateFilename(img, index, targetFormat, pageInfo);
         folder!.file(filename, blob);
-      } catch {
-        failed.push(img.url);
+      } catch (error) {
+        // A non-Error rejection (string / undefined) must not end up as "undefined" in _failed.txt.
+        const reason = error instanceof Error ? error.message : String(error ?? 'Unknown error');
+        failed.push({ img, reason });
       }
       completed++;
       updateProgress(completed, selected.length, truncateUrl(img.url, 50));
@@ -514,7 +516,10 @@ export async function downloadSelectedAsZip(
     if (aborted) return;
 
     if (failed.length > 0) {
-      zip.file('_failed.txt', 'Failed to download:\n' + failed.join('\n'));
+      zip.file(
+        '_failed.txt',
+        'Failed to download:\n' + failed.map((f) => `${f.img.url}\n  ${f.reason}`).join('\n')
+      );
     }
 
     const content = await zip.generateAsync({ type: 'blob' });
@@ -534,8 +539,28 @@ export async function downloadSelectedAsZip(
       URL.revokeObjectURL(blobUrl);
     }
     const successCount = selected.length - failed.length;
+    // A partial failure gets its own toast with a retry of just the failed
+    // items (through the `images` parameter); the trial value line only
+    // rides a clean completion.
+    const retryAction =
+      failed.length > 0
+        ? {
+            label: t('toast_retry_failed', { count: failed.length }),
+            onClick: () =>
+              void downloadSelectedAsZip(
+                targetFormat,
+                failed.map((f) => f.img)
+              ),
+          }
+        : undefined;
     if (successCount === 0) {
-      showToast(t('toast_download_all_failed'), 'error');
+      showToast(t('toast_download_all_failed'), 'error', retryAction);
+    } else if (failed.length > 0) {
+      showToast(
+        t('toast_download_partial', { count: successCount, failed: failed.length }),
+        'warning',
+        retryAction
+      );
     } else {
       // v1.2.5 trial value toast: every trial-user batch completion carries
       // "saved N · X trial days left" — no ≥50 threshold or daily cap (the

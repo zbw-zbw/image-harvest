@@ -10,7 +10,7 @@
 // clearing the container before each push); `showToast` enforces that by
 // replacing state.toasts wholesale rather than appending.
 import type { VNode } from 'preact';
-import type { ToastType } from '../state';
+import { store, type ToastAction, type ToastType } from '../state';
 import { useStoreSelector } from './storeHook';
 
 /** Semantic 14px stroke icons per toast type (currentColor = white label). */
@@ -84,8 +84,28 @@ export function ToastContainer() {
         <div key={t.id} class={`toast ${t.type}${t.fadingOut ? ' fade-out' : ''}`}>
           <span class="toast-icon">{TOAST_ICONS[t.type] ?? TOAST_ICONS.info}</span>
           {t.message}
+          {t.action && <ToastActionButton id={t.id} action={t.action} />}
         </div>
       ))}
     </div>
+  );
+}
+
+function ToastActionButton({ id, action }: { id: number; action: ToastAction }) {
+  return (
+    <button
+      class="toast-action"
+      onClick={() => {
+        // Dismiss first so a retry that fires its own toast doesn't race
+        // with this one.
+        store.set(
+          'toasts',
+          store.state.toasts.filter((x) => x.id !== id)
+        );
+        action.onClick();
+      }}
+    >
+      {action.label}
+    </button>
   );
 }

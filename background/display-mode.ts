@@ -1,10 +1,17 @@
 // Display mode control (side panel vs popup).
+import { supportsSidePanel } from '../shared/compat';
 import { getAppSettings } from '../shared/storage';
 import { sidePanelOpenedTabs } from './utils';
 
 /** Configure the action surface (side panel vs popup) on startup. */
 export async function initDisplayMode(): Promise<void> {
   try {
+    // No sidePanel API (Firefox): popup is the only surface, regardless of
+    // the stored setting.
+    if (!supportsSidePanel()) {
+      await chrome.action.setPopup({ popup: 'pages/popup.html' });
+      return;
+    }
     const settings = await getAppSettings();
     const useSidePanel = settings.useSidePanel !== false;
 
@@ -41,6 +48,7 @@ export async function initDisplayMode(): Promise<void> {
  */
 export function initTabActivationListener(): void {
   chrome.tabs.onActivated.addListener(async (activeInfo) => {
+    if (!supportsSidePanel()) return;
     try {
       const settings = await getAppSettings();
       if (!settings.useSidePanel) return;

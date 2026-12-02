@@ -117,7 +117,7 @@
     "message": "Viele Bilder herunterladen"
   },
   "empty_no_images_desc": {
-    "message": "Versuchen Sie, die Seite zu scrollen, oder klicken Sie auf Erneut scannen, um weitere Bilder zu finden."
+    "message": "Images on this page may load as you scroll. Deep scan scrolls and collects them for you."
   },
   "empty_no_results_desc": {
     "message": "Passen Sie Ihre Filter an, um mehr Ergebnisse zu sehen."
@@ -1760,5 +1760,44 @@
   },
   "trial_weekly_winback_cta": {
     "message": "Pro zurückholen"
+  },
+  "empty_no_images_after_deep_desc": {
+    "message": "Deep scan found nothing more. This page likely has no downloadable images, or they are drawn in canvas/video."
+  },
+  "toast_download_partial": {
+    "message": "Downloaded {count} images · {failed} failed"
+  },
+  "toast_retry_failed": {
+    "message": "Retry {count} failed"
+  },
+  "shortcuts_title": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcuts_jk": {
+    "message": "Move between images"
+  },
+  "shortcuts_space": {
+    "message": "Select / deselect the focused image"
+  },
+  "shortcuts_enter": {
+    "message": "Download selected images as ZIP"
+  },
+  "shortcuts_select_all": {
+    "message": "Select all images"
+  },
+  "shortcuts_search": {
+    "message": "Filter by URL keyword"
+  },
+  "shortcuts_esc": {
+    "message": "Close dialogs, clear page highlights"
+  },
+  "shortcuts_help": {
+    "message": "Show this cheat sheet"
+  },
+  "settings_shortcuts": {
+    "message": "In-panel shortcuts:"
+  },
+  "settings_shortcuts_view": {
+    "message": "View shortcuts"
   }
 }

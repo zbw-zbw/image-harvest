@@ -23,6 +23,7 @@ import { EVENTS } from '../shared/telemetry-events';
 import { startOnboarding } from '../shared/onboarding-state';
 import { matchReferral } from '../shared/referral';
 import { getBrowserFamily } from '../shared/browser-family';
+import { supportsSidePanel } from '../shared/compat';
 
 import { uiPorts, sidePanelOpenedTabs, getAccessibleTabId, broadcastToPopup } from './utils';
 import { initLicenseAlarm } from './license';
@@ -199,13 +200,17 @@ async function handleContextMenuClick(
   // menu items looked dead whenever the panel was closed (v1.1.1 bug).
   // open() resolves its path from the manifest's side_panel.default_path,
   // so it fires synchronously first; per-tab options are refreshed after.
-  try {
-    void chrome.sidePanel.open({ tabId }).catch(() => {
-      /* restricted page etc. — item still lands via the session queue */
-    });
-    await chrome.sidePanel.setOptions({ tabId, path: 'pages/sidepanel.html', enabled: true });
-  } catch {
-    /* options write may fail on restricted tabs — the queue path still delivers */
+  // Firefox has no sidePanel API to open; the item lands via the session
+  // queue and shows up the next time the popup opens.
+  if (supportsSidePanel()) {
+    try {
+      void chrome.sidePanel.open({ tabId }).catch(() => {
+        /* restricted page etc. — item still lands via the session queue */
+      });
+      await chrome.sidePanel.setOptions({ tabId, path: 'pages/sidepanel.html', enabled: true });
+    } catch {
+      /* options write may fail on restricted tabs — the queue path still delivers */
+    }
   }
 
   if (info.menuItemId === CONTEXT_MENU_EXTRACT_IMAGE) {
@@ -489,6 +494,15 @@ async function handleMessage(
           sendResponse({ success: false, error: 'no_tab' });
           break;
         }
+        if (!supportsSidePanel()) {
+          // Firefox: openPopup() is the popup-mode equivalent and needs the
+          // same sync-first call while the sendMessage gesture is still live.
+          chrome.action.openPopup().then(
+            () => sendResponse({ success: true }),
+            () => sendResponse({ success: false, error: 'openPopup_failed' })
+          );
+          break;
+        }
         // Sync-first open (v1.1.1): the gesture carried by sendMessage only
         // survives the synchronous call stack — awaiting setOptions first
         // let it expire, so open() threw and the CTA silently did nothing.
@@ -598,6 +612,17 @@ async function handleMessage(
         // valid — every await below (settings read/write, popup/behavior
         // flips) would expire it and open() would throw "no user gesture",
         // leaving the mode switched but the panel never shown.
+        // Must run before the sidePanel.open() below: Firefox has no sidePanel
+        // API, so popup is the only mode there regardless of the stored setting.
+        if (!supportsSidePanel()) {
+          if (message.useSidePanel === true) {
+            sendResponse({ success: false, error: 'side_panel_unsupported' });
+            break;
+          }
+          await chrome.action.setPopup({ popup: 'pages/popup.html' });
+          sendResponse({ success: true });
+          break;
+        }
         const openPanelPromise =
           message.useSidePanel === true && message.openSidePanel === true && message.tabId != null
             ? chrome.sidePanel.open({ tabId: message.tabId as number }).catch(() => {

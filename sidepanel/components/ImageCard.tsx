@@ -462,11 +462,14 @@ export function ImageCard({ img, index }: Props) {
     t.parentElement?.classList.add('loaded');
   };
 
+  // Root is tabIndex -1 so j/k (message.ts) can focus it programmatically
+  // without adding hundreds of Tab stops.
   return (
     <div
       class={`image-card${isSelected ? ' selected' : ''}`}
       data-id={img.id}
       data-index={index}
+      tabIndex={-1}
       onClick={handleCardClick}
     >
       <div class="card-header">

@@ -241,6 +241,29 @@ describe('showToast', () => {
     expect(b).toBeGreaterThan(a);
     expect(c).toBeGreaterThan(b);
   });
+
+  it('with an action the toast lives 8000ms (fade at 7500) instead of 3000', () => {
+    vi.useFakeTimers();
+    const onClick = vi.fn();
+    showToast('retry?', 'warning', { label: 'Retry 3', onClick });
+    const id = state.toasts[0].id;
+    expect(state.toasts[0].action).toEqual({ label: 'Retry 3', onClick });
+
+    vi.advanceTimersByTime(3000);
+    expect(state.toasts.find((t) => t.id === id)).toBeDefined();
+    expect(state.toasts.find((t) => t.id === id)?.fadingOut).toBe(false);
+
+    vi.advanceTimersByTime(4500);
+    expect(state.toasts.find((t) => t.id === id)?.fadingOut).toBe(true);
+
+    vi.advanceTimersByTime(500);
+    expect(state.toasts.find((t) => t.id === id)).toBeUndefined();
+  });
+
+  it('without an action the toast has no action field', () => {
+    showToast('plain');
+    expect(state.toasts[0].action).toBeUndefined();
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────
@@ -273,6 +296,22 @@ describe('showError / showEmpty / showRestricted', () => {
   it('showEmpty(true) marks isNoResults=true (filter returned empty vs. truly no images)', () => {
     showEmpty(true);
     expect(state.emptyInfo.isNoResults).toBe(true);
+  });
+
+  it('showEmpty marks afterDeepScan only when the deep scan ran on the current tab', () => {
+    state.currentTabId = 7;
+    state.deepScannedTabId = 7;
+    showEmpty();
+    expect(state.emptyInfo.afterDeepScan).toBe(true);
+
+    // Filters emptied the list → never "after deep scan" copy.
+    showEmpty(true);
+    expect(state.emptyInfo.afterDeepScan).toBe(false);
+
+    // Deep scan on another tab doesn't count.
+    state.currentTabId = 8;
+    showEmpty();
+    expect(state.emptyInfo.afterDeepScan).toBe(false);
   });
 
   it('showEmpty hides the .image-grid-wrapper so empty-state can center-fill', () => {

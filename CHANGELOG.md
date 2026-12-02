@@ -58,7 +58,29 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ### ✨ Added
 
+- **Groundwork for a Firefox build.** Every side-panel code path is now guarded
+  by a runtime capability check, so the same bundle no longer throws on
+  browsers without the `sidePanel` API: the popup is the only surface there,
+  the "Display in Side Panel" switch is hidden, and the welcome-page CTA opens
+  the popup instead. No behaviour change on Chrome or Edge.
+
+- **Keyboard navigation in the panel.** `J` / `K` move between image cards,
+  `Space` toggles the focused card, `/` jumps to the URL filter and `?` opens
+  a shortcuts cheat sheet (also reachable from Settings → "In-panel
+  shortcuts"). `Enter` (download selected), `Ctrl/⌘ A` and `Esc` keep working
+  as before.
+
 ### 🔄 Changed
+
+- **Empty state now tells you which "no images" you're looking at.** A first
+  scan that finds nothing suggests lazy loading and offers a one-click Deep
+  scan; after a deep scan still finds nothing, the copy says the page simply
+  has no downloadable images and stops offering the scan. Filtered-to-empty
+  and restricted-page states keep their own copy.
+- **Partial ZIP failures are recoverable.** When some images fail to download,
+  the toast now reports how many succeeded vs. failed and carries a "Retry N"
+  button that re-downloads only the failed items. `_failed.txt` in the ZIP now
+  lists the reason next to each failed URL.
 
 ### 🐛 Fixed
 

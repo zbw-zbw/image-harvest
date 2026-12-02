@@ -18,6 +18,7 @@
 //       → multitab → dropdowns → clearSelection)
 //     * INPUT/TEXTAREA/SELECT bubble-out (no shortcut hijack while typing)
 //     * Ctrl/Cmd+A → selectAll, Enter (with selection) → ZIP
+//     * j/k roving focus, Space toggle, / URL filter, ? cheat sheet
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MESSAGE_TYPES } from '../shared/constants';
@@ -31,6 +32,7 @@ vi.mock('../sidepanel/actions', () => ({
   hideDownloadDropdown: vi.fn(),
   removeAllHighlightsOnPage: vi.fn(),
   selectAll: vi.fn(),
+  toggleSelection: vi.fn(),
 }));
 vi.mock('../sidepanel/filter', () => ({
   applyFilters: vi.fn(),
@@ -59,7 +61,12 @@ vi.mock('../sidepanel/ui', () => ({
   updateProgress: vi.fn(),
 }));
 
-import { showDiscoveredToastDebounced, handleMessage, handleKeyDown } from '../sidepanel/message';
+import {
+  showDiscoveredToastDebounced,
+  focusAdjacentCard,
+  handleMessage,
+  handleKeyDown,
+} from '../sidepanel/message';
 import { state, store, elements } from '../sidepanel/state';
 import { markSelfReportedDownload } from '../shared/self-downloads';
 import type { ImageItem } from '../shared/types';
@@ -718,5 +725,161 @@ describe('handleKeyDown — Ctrl/Cmd+A + Enter', () => {
     const actMod = await import('../sidepanel/actions');
     expect(actMod.selectAll).not.toHaveBeenCalled();
     expect(actMod.downloadSelectedAsZip).not.toHaveBeenCalled();
+  });
+});
+
+describe('handleKeyDown — j/k, Space, /', () => {
+  function press(key: string, target?: HTMLElement, opts: KeyboardEventInit = {}): KeyboardEvent {
+    const e = new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true, ...opts });
+    // Dispatch to populate e.target (handleKeyDown reads it for Space), then
+    // drive the handler directly — this test never wires the document listener.
+    (target ?? document.body).dispatchEvent(e);
+    handleKeyDown(e);
+    return e;
+  }
+
+  function card(id: string): HTMLElement {
+    const el = document.createElement('div');
+    el.className = 'image-card';
+    el.dataset.id = id;
+    el.tabIndex = -1;
+    document.body.appendChild(el);
+    return el;
+  }
+
+  // jsdom has no layout, so scrollIntoView is missing there.
+  const scrollIntoView = vi.fn();
+  beforeEach(() => {
+    scrollIntoView.mockClear();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    document.body.innerHTML =
+      '<div class="filter-btn" data-filter="url"></div>' +
+      '<div id="filter-url" class="hidden"><input id="filter-url-input" /></div>';
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('j focuses the first card, then the next; k goes back', () => {
+    const a = card('a');
+    const b = card('b');
+    expect(document.activeElement).not.toBe(a);
+
+    press('j');
+    expect(document.activeElement).toBe(a);
+    press('j');
+    expect(document.activeElement).toBe(b);
+    press('k');
+    expect(document.activeElement).toBe(a);
+  });
+
+  it('k with nothing focused lands on the last card; edges are clamped', () => {
+    const a = card('a');
+    const b = card('b');
+    press('k');
+    expect(document.activeElement).toBe(b);
+    press('k');
+    expect(document.activeElement).toBe(a);
+    press('k');
+    expect(document.activeElement).toBe(a);
+  });
+
+  it('at the rendered-window edge (virtualization) scrolls the edge card so more cards mount', async () => {
+    const a = card('a');
+    a.focus();
+    // Simulate virtua mounting the next row one frame after the scroll.
+    requestAnimationFrame(() => card('b'));
+
+    press('j');
+    expect(document.activeElement).toBe(a);
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'end' });
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('data-id')).toBe('b'));
+  });
+
+  it('j/k are ignored with Ctrl/Cmd modifiers (browser owns those combos)', () => {
+    const a = card('a');
+    const e = press('j', undefined, { ctrlKey: true });
+    expect(e.defaultPrevented).toBe(false);
+    expect(document.activeElement).not.toBe(a);
+  });
+
+  it('focusAdjacentCard with no cards is a no-op', () => {
+    document.body.innerHTML = '';
+    expect(() => focusAdjacentCard(1)).not.toThrow();
+  });
+
+  it('Space on a focused card toggles its selection and does not scroll', async () => {
+    const a = card('a');
+    a.focus();
+    const e = press(' ', a);
+    expect(e.defaultPrevented).toBe(true);
+    const actMod = await import('../sidepanel/actions');
+    expect(actMod.toggleSelection).toHaveBeenCalledWith('a');
+  });
+
+  it('Space on an inner control (checkbox / action button) is left alone', async () => {
+    const a = card('a');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    a.appendChild(checkbox);
+    checkbox.focus();
+
+    const e = press(' ', checkbox);
+    expect(e.defaultPrevented).toBe(false);
+    const actMod = await import('../sidepanel/actions');
+    expect(actMod.toggleSelection).not.toHaveBeenCalled();
+  });
+
+  it('? lazy-loads the cheat sheet; a second ? or Escape closes it without leaking to document handlers', async () => {
+    // While the sheet is open its capture-phase handler owns the key, so the
+    // closing keystrokes are dispatched only — calling handleKeyDown directly
+    // would re-open the sheet the handler just closed.
+    const dispatchOnly = (key: string) =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true })
+      );
+
+    expect(document.getElementById('shortcuts-help-host')).toBeNull();
+
+    press('?');
+    await vi.waitFor(() => expect(document.getElementById('shortcuts-help-host')).not.toBeNull());
+
+    dispatchOnly('?');
+    await vi.waitFor(() => expect(document.getElementById('shortcuts-help-host')).toBeNull());
+
+    press('?');
+    await vi.waitFor(() => expect(document.getElementById('shortcuts-help-host')).not.toBeNull());
+
+    // The sheet listens in the capture phase and stops the event, so this
+    // bubble-phase handler must never see the closing Escape.
+    const leaked = vi.fn();
+    document.addEventListener('keydown', leaked);
+    dispatchOnly('Escape');
+    await vi.waitFor(() => expect(document.getElementById('shortcuts-help-host')).toBeNull());
+    expect(leaked).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', leaked);
+  });
+
+  it('/ opens the URL filter dropdown (toolbar click path) and focuses its input', () => {
+    const btn = document.querySelector<HTMLElement>('.filter-btn[data-filter="url"]')!;
+    const clicked = vi.fn();
+    btn.addEventListener('click', clicked);
+
+    const e = press('/');
+    expect(e.defaultPrevented).toBe(true);
+    expect(clicked).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(document.getElementById('filter-url-input'));
+  });
+
+  it('/ with the dropdown already open only refocuses the input (the click would toggle it shut)', () => {
+    const btn = document.querySelector<HTMLElement>('.filter-btn[data-filter="url"]')!;
+    const clicked = vi.fn();
+    btn.addEventListener('click', clicked);
+    document.getElementById('filter-url')!.classList.remove('hidden');
+
+    press('/');
+    expect(clicked).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(document.getElementById('filter-url-input'));
   });
 });

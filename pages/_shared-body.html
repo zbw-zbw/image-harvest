@@ -1537,7 +1537,7 @@ HTML document — it omits the surrounding
                   </div>
                 </div>
                 <!-- Display in Side Panel -->
-                <div class="setting-group">
+                <div class="setting-group" id="setting-side-panel-row">
                   <label class="checkbox-label">
                     <input type="checkbox" id="setting-side-panel" checked />
                     <span class="settings-checkbox"
@@ -1781,6 +1781,16 @@ HTML document — it omits the surrounding
                   <div class="hotkey-row" id="hotkey-link">
                     <label data-i18n="settings_hotkey">Hotkey:</label>
                     <span class="hotkey-keys" id="hotkey-keys"></span>
+                  </div>
+                  <div class="hotkey-row">
+                    <label data-i18n="settings_shortcuts">In-panel shortcuts:</label>
+                    <button
+                      class="hotkey-set-btn"
+                      id="btn-shortcuts-help"
+                      data-i18n="settings_shortcuts_view"
+                    >
+                      View shortcuts
+                    </button>
                   </div>
                 </div>
               </div>

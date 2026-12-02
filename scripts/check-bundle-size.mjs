@@ -69,7 +69,14 @@ const BUDGETS = {
   // (step-1 markup + two thumb SVG icons) pushes init to ~135.37 kB gzip.
   // Conversion work backed by the 90d funnel (62% "later" on the direct ask),
   // accepted — 0.63 kB headroom left.
-  'init.js': { gzipKb: 136, label: 'sidepanel main' },
+  // Bumped 136 → 138 kB for UX sprint #1 (empty-state three-way copy + deep
+  // scan shortcut, toast retry action on partial ZIP failure, j/k + Space + /
+  // keyboard navigation): pushes init to ~137.74 kB gzip (incl. the review
+  // follow-ups: virtualization-edge scroll in focusAdjacentCard, deep-scan
+  // reset on same-tab navigation). The ? cheat sheet is lazy-loaded so it
+  // stays out of this chunk. Roadmap §7.1 Q1 UX work, accepted — 0.26 kB
+  // headroom left.
+  'init.js': { gzipKb: 138, label: 'sidepanel main' },
   // Background service worker entry. Currently ~5.6 kB gzip.
   'index.ts.js': { gzipKb: 12, label: 'background SW' },
   // Content script entry. Currently ~7.7 kB gzip.

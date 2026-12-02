@@ -1206,6 +1206,96 @@ describe('sidePanel.open() sync-first timing (v1.1.1)', () => {
   });
 });
 
+// Firefox MV3 ships no chrome.sidePanel API. Every call site is gated by
+// shared/compat supportsSidePanel() and falls back to the popup surface —
+// an ungated call would throw and kill the whole service-worker handler.
+describe('no sidePanel API (Firefox fallback)', () => {
+  type FirefoxChrome = Omit<typeof chrome, 'sidePanel'> & {
+    sidePanel?: Record<string, ReturnType<typeof vi.fn>>;
+  };
+  let chromeObj: FirefoxChrome;
+  let originalSidePanel: FirefoxChrome['sidePanel'];
+
+  beforeEach(() => {
+    chromeObj = (globalThis as unknown as { chrome: FirefoxChrome }).chrome;
+    originalSidePanel = chromeObj.sidePanel;
+    delete chromeObj.sidePanel;
+    // The shared stub has no openPopup; Firefox's popup-mode equivalent.
+    (chromeObj.action as unknown as { openPopup: ReturnType<typeof vi.fn> }).openPopup = vi.fn(() =>
+      Promise.resolve()
+    );
+  });
+
+  afterEach(() => {
+    chromeObj.sidePanel = originalSidePanel;
+    delete (chromeObj.action as unknown as { openPopup?: unknown }).openPopup;
+  });
+
+  it('OPEN_SIDE_PANEL → openPopup() fires synchronously and responds success', async () => {
+    const openPopup = chromeObj.action.openPopup as ReturnType<typeof vi.fn>;
+
+    const p = dispatch(
+      { type: MESSAGE_TYPES.OPEN_SIDE_PANEL },
+      { tab: { id: 42 } as chrome.tabs.Tab }
+    );
+
+    // Sync-first, same gesture constraint as sidePanel.open() on Chrome.
+    expect(openPopup).toHaveBeenCalledTimes(1);
+    expect((await p) as { success: boolean }).toEqual({ success: true });
+  });
+
+  it('OPEN_SIDE_PANEL → openPopup() rejection is reported, not thrown', async () => {
+    (chromeObj.action.openPopup as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('no user gesture')
+    );
+
+    const result = (await dispatch(
+      { type: MESSAGE_TYPES.OPEN_SIDE_PANEL },
+      { tab: { id: 42 } as chrome.tabs.Tab }
+    )) as { success: boolean; error: string };
+
+    expect(result).toEqual({ success: false, error: 'openPopup_failed' });
+  });
+
+  it('SET_DISPLAY_MODE useSidePanel=true → rejected as unsupported, no surface touched', async () => {
+    const result = (await dispatch({
+      type: MESSAGE_TYPES.SET_DISPLAY_MODE,
+      useSidePanel: true,
+      tabId: 42,
+    })) as { success: boolean; error: string };
+
+    expect(result).toEqual({ success: false, error: 'side_panel_unsupported' });
+    expect(chrome.action.setPopup).not.toHaveBeenCalled();
+    expect(storage.saveAppSettings).not.toHaveBeenCalled();
+  });
+
+  it('SET_DISPLAY_MODE useSidePanel=false → popup registered without sidePanel calls', async () => {
+    const result = (await dispatch({
+      type: MESSAGE_TYPES.SET_DISPLAY_MODE,
+      useSidePanel: false,
+    })) as { success: boolean };
+
+    expect(result).toEqual({ success: true });
+    expect(chrome.action.setPopup).toHaveBeenCalledWith({ popup: 'pages/popup.html' });
+    expect(chrome.tabs.query).not.toHaveBeenCalled();
+  });
+
+  it('context-menu click → no open() attempt; item still lands via the live broadcast', async () => {
+    onContextMenuClick!(
+      {
+        menuItemId: 'ih-context-extract-image',
+        srcUrl: 'https://a.com/pic.png',
+      } as chrome.contextMenus.OnClickData,
+      { id: 7, title: 'Smoke page', index: 0 } as chrome.tabs.Tab
+    );
+
+    await new Promise((r) => setTimeout(r, 0));
+    expect(bgUtils.broadcastToPopup).toHaveBeenCalledWith(
+      expect.objectContaining({ type: MESSAGE_TYPES.CONTEXT_ITEM_INJECTED })
+    );
+  });
+});
+
 // ─────────────────────────────────────────────────────────────────────
 // Default + error handling
 // ─────────────────────────────────────────────────────────────────────

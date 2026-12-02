@@ -11,6 +11,7 @@ import { EVENTS } from '../shared/telemetry-events';
 import { getLocale, t } from '../shared/i18n';
 import { recordProFeatureUse } from '../shared/trial-pro-usage';
 import { checkNarrowMode, showConfirmDialog, showToast, updateFilterButtonLabels } from './ui';
+import { supportsSidePanel } from '../shared/compat';
 
 // ============================================
 // Hotkey Display
@@ -107,6 +108,10 @@ export function showSettings(): void {
 
   // Fill current values
   setToggle('setting-side-panel', state.appSettings.useSidePanel !== false);
+  // Firefox has no sidePanel API; the toggle is meaningless there (popup is the
+  // only mode), so hide the row instead of offering a dead switch.
+  const sidePanelRow = document.getElementById('setting-side-panel-row');
+  if (sidePanelRow) sidePanelRow.classList.toggle('hidden', !supportsSidePanel());
   setRadio('layout-density', (state.appSettings.density as string) || 'standard');
   setRadio('theme', (state.appSettings.theme as string) || 'system');
   setSelect('setting-default-group', (state.appSettings.defaultGroup as string) || 'none');

@@ -594,7 +594,7 @@
     "message": "대량 이미지 다운로드"
   },
   "empty_no_images_desc": {
-    "message": "페이지를 스크롤하거나 재스캔을 클릭하여 더 많은 이미지를 찾아보세요."
+    "message": "이 페이지의 이미지는 스크롤할 때 로드될 수 있습니다. 딥 스캔이 자동으로 스크롤하며 수집합니다."
   },
   "empty_no_results_desc": {
     "message": "필터를 조정하여 더 많은 결과를 확인하세요."
@@ -1967,5 +1967,44 @@
   },
   "trial_weekly_winback_cta": {
     "message": "Pro 다시 켜기"
+  },
+  "empty_no_images_after_deep_desc": {
+    "message": "딥 스캔에서도 이미지를 찾지 못했습니다. 이 페이지에는 다운로드 가능한 이미지가 없거나 canvas/동영상으로 그려져 있을 수 있습니다."
+  },
+  "toast_download_partial": {
+    "message": "{count}장 다운로드 · {failed}장 실패"
+  },
+  "toast_retry_failed": {
+    "message": "{count}장 재시도"
+  },
+  "shortcuts_title": {
+    "message": "키보드 단축키"
+  },
+  "shortcuts_jk": {
+    "message": "이미지 간 이동"
+  },
+  "shortcuts_space": {
+    "message": "포커스된 이미지 선택 / 해제"
+  },
+  "shortcuts_enter": {
+    "message": "선택한 이미지 ZIP 다운로드"
+  },
+  "shortcuts_select_all": {
+    "message": "전체 선택"
+  },
+  "shortcuts_search": {
+    "message": "URL 키워드로 필터"
+  },
+  "shortcuts_esc": {
+    "message": "대화상자 닫기, 페이지 하이라이트 해제"
+  },
+  "shortcuts_help": {
+    "message": "이 패널 표시"
+  },
+  "settings_shortcuts": {
+    "message": "패널 내 단축키:"
+  },
+  "settings_shortcuts_view": {
+    "message": "단축키 보기"
   }
 }
