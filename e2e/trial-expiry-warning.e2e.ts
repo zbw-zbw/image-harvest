@@ -26,7 +26,6 @@ import {
   type LaunchedExtension,
 } from './_helpers/launchExtension';
 
-const DAY_MS = 86_400_000;
 const WARNING_DAY_KEY = '_trial_expiry_warning_day';
 
 let ext: LaunchedExtension;

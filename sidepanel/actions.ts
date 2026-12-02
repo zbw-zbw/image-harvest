@@ -489,7 +489,12 @@ export async function downloadSelectedAsZip(
       updateProgress(completed, selected.length, truncateUrl(img.url, 50));
     }
 
+    // `aborted` is flipped by the progress-overlay cancel callback, and the
+    // loop only ever yields at the Promise.race below — so ESLint cannot see
+    // the write that the condition depends on.
+    // eslint-disable-next-line no-unmodified-loop-condition
     while (nextIdx < selected.length && !aborted) {
+      // eslint-disable-next-line no-unmodified-loop-condition
       while (executing.size < concurrency && nextIdx < selected.length && !aborted) {
         const idx = nextIdx++;
         const promise = downloadOne(selected[idx], idx).then(() => {
