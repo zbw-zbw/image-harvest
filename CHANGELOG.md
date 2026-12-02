@@ -64,6 +64,18 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ---
 
+## [1.2.16] — 2026-12-02
+
+### 🔄 Changed
+
+- **"Maybe later" is now a real pause, not a permanent goodbye.** Dismissing the
+  review request used to mean it stayed away for 14 days. Most people finish
+  their work in a single day, so it never came back for them. Once you have
+  saved another 50 images after saying "later", it asks again — because by then
+  the answer may honestly be different.
+
+---
+
 ## [1.2.15] — 2026-11-26
 
 ### ✨ Added
