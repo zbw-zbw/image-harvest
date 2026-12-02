@@ -62,7 +62,8 @@ HOW TO ADD A NEW RELEASE ENTRY
   by a runtime capability check, so the same bundle no longer throws on
   browsers without the `sidePanel` API: the popup is the only surface there,
   the "Display in Side Panel" switch is hidden, and the welcome-page CTA opens
-  the popup instead. No behaviour change on Chrome or Edge.
+  the popup instead. No behaviour change on Chrome or Edge. `npm run
+zip:firefox` builds the popup-only AMO package into `dist-firefox/`.
 
 - **Keyboard navigation in the panel.** `J` / `K` move between image cards,
   `Space` toggles the focused card, `/` jumps to the URL filter and `?` opens

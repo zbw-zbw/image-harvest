@@ -17,6 +17,12 @@
 import { defineManifest } from '@crxjs/vite-plugin';
 import pkg from './package.json' with { type: 'json' };
 
+// `VITE_TARGET=firefox` builds the popup-only AMO package
+// (docs/firefox-store/spike-2026-12-02.md §3.2): Firefox has no
+// chrome.sidePanel API, warns on unknown permissions, and AMO signing
+// requires a gecko id.
+const firefox = process.env.VITE_TARGET === 'firefox';
+
 export default defineManifest({
   manifest_version: 3,
   // Localized via _locales/<locale>/messages.json (extName / extDesc) so the
@@ -33,7 +39,7 @@ export default defineManifest({
     'downloads',
     'scripting',
     'tabs',
-    'sidePanel',
+    ...(firefox ? [] : ['sidePanel']),
     'webNavigation',
     'alarms',
     'contextMenus',
@@ -66,9 +72,7 @@ export default defineManifest({
     },
   },
 
-  side_panel: {
-    default_path: 'pages/sidepanel.html',
-  },
+  ...(firefox ? {} : { side_panel: { default_path: 'pages/sidepanel.html' } }),
 
   background: {
     service_worker: 'background/index.ts',
@@ -97,4 +101,13 @@ export default defineManifest({
       matches: ['<all_urls>'],
     },
   ],
+
+  // The gecko id is ours to pick; AMO only confirms it is unique at registration.
+  ...(firefox
+    ? {
+        browser_specific_settings: {
+          gecko: { id: 'image-harvest@kyriewen.cn', strict_min_version: '128.0' },
+        },
+      }
+    : {}),
 });

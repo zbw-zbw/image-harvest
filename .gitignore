@@ -10,12 +10,14 @@ logs/
 
 # Build output (Vite + crxjs)
 dist/
+dist-firefox/
 .vite/
 
 # Release artifacts (produced by `npm run zip` or the release workflow)
 # Ignore zips in the repo root (transient local builds), but keep archived
 # zips under /releases/ checked in for historical reference.
 /image-harvest-v*.zip
+/image-harvest-firefox-v*.zip
 !/releases/image-harvest-v*.zip
 
 # Playwright e2e artifacts

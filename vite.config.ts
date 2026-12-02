@@ -21,14 +21,18 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import manifest from './manifest.config';
 import { htmlIncludePlugin } from './vite-html-include';
 
-/** Copy static directories that crxjs doesn't handle into dist/. */
+// Firefox builds (VITE_TARGET=firefox, see manifest.config.ts) land in their
+// own folder so a Chrome dist/ is never packed into an AMO package.
+const outDir = process.env.VITE_TARGET === 'firefox' ? 'dist-firefox' : 'dist';
+
+/** Copy static directories that crxjs doesn't handle into the build output. */
 function copyStaticAssetsPlugin(): Plugin {
   const staticDirs = ['_locales'];
   return {
     name: 'copy-static-assets',
     closeBundle() {
       for (const dir of staticDirs) {
-        cpSync(resolve(__dirname, dir), resolve(__dirname, 'dist', dir), {
+        cpSync(resolve(__dirname, dir), resolve(__dirname, outDir, dir), {
           recursive: true,
           force: true,
         });
@@ -54,7 +58,7 @@ function e2eMarkerPlugin(): Plugin {
     closeBundle() {
       if (e2eBuild) {
         writeFileSync(
-          resolve(__dirname, 'dist', '.e2e-build'),
+          resolve(__dirname, outDir, '.e2e-build'),
           'e2e build: telemetry + trial network writes disabled at compile time\n'
         );
       }
@@ -110,7 +114,7 @@ export default defineConfig(({ mode }) => ({
       ? [
           // Treemap for human eyeballing.
           visualizer({
-            filename: 'dist/stats.html',
+            filename: `${outDir}/stats.html`,
             template: 'treemap',
             gzipSize: true,
             brotliSize: true,
@@ -118,7 +122,7 @@ export default defineConfig(({ mode }) => ({
           }),
           // Plain-text list for diffing in CI / commit messages.
           visualizer({
-            filename: 'dist/stats.txt',
+            filename: `${outDir}/stats.txt`,
             template: 'list',
             gzipSize: true,
             brotliSize: true,
@@ -128,7 +132,7 @@ export default defineConfig(({ mode }) => ({
       : []),
   ],
   build: {
-    outDir: 'dist',
+    outDir,
     emptyOutDir: true,
     sourcemap: true,
     target: 'es2022',

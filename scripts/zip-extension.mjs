@@ -9,16 +9,27 @@
 // Important: the Chrome Web Store rejects archives whose top-level entry
 // is a directory. We therefore zip the *contents* of dist/ from inside it,
 // not the dist/ directory itself.
+//
+// `node scripts/zip-extension.mjs firefox` packs dist-firefox/ (built by
+// `npm run build:firefox`) into the popup-only AMO package instead.
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const distDir = resolve(repoRoot, 'dist');
+const target = process.argv[2] ?? 'chrome';
+if (target !== 'chrome' && target !== 'firefox') {
+  console.error(`Unknown target "${target}" — expected "chrome" or "firefox".`);
+  process.exit(1);
+}
+const distDirName = target === 'firefox' ? 'dist-firefox' : 'dist';
+const distDir = resolve(repoRoot, distDirName);
 
 if (!existsSync(distDir)) {
-  console.error('dist/ not found — run `npm run build` first.');
+  console.error(
+    `${distDirName}/ not found — run \`npm run build${target === 'firefox' ? ':firefox' : ''}\` first.`
+  );
   process.exit(1);
 }
 
@@ -60,7 +71,10 @@ function scanForLocalhost(dir) {
 scanForLocalhost(distDir);
 
 const pkg = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8'));
-const zipName = `image-harvest-v${pkg.version}.zip`;
+const zipName =
+  target === 'firefox'
+    ? `image-harvest-firefox-v${pkg.version}.zip`
+    : `image-harvest-v${pkg.version}.zip`;
 const zipPath = resolve(repoRoot, zipName);
 
 // Replace any stale archive with the same name to avoid `zip` appending
