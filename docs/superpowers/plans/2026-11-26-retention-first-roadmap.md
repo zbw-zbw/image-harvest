@@ -726,3 +726,13 @@ pnpm exec tsx scripts/scan-behavior.ts
 ```
 
 订阅/试用表的其余聚合查询不入库（一次性分析），结论已固化在 §基线证据。
+
+---
+
+## 口径修正记录（2026-12-02）
+
+`pay-attribution.ts` 的 attribution health 曾打印 `4/106 (3.8%)`，Task 1/7 据此推断「完成率只是下界」。复核发现 106 条 licenses 里有 100 条是 2026-05 批量发放的试用 key：全部 `expired`、99 条从未激活、创建时不经过任何 checkout。把它们放进分母使指标失真。
+
+修正后脚本只以 `status = active` 的授权为分母：**3/5 = 60%**，高于 50% 阈值；101 条非 active 授权中有 1 条带单号，作为 context 单独打印。
+
+影响：completion rate 的分母一直是 `checkout_created`（52 条），不受本次修改影响；受影响的只是健康度判断。12-10 决策引用归因结论时以本次口径为准。
