@@ -108,7 +108,7 @@ test('empty screen — isNoResults=true → "Reset Filters" + filter-tuned copy'
   await expect(sidepanel.locator('#btn-reset-filters span')).toHaveText('Reset filters');
 });
 
-test('empty screen — isNoResults=false → "Rescan Images" + page-tuned copy', async () => {
+test('empty screen — isNoResults=false → lazy-load copy + Deep scan shortcut + "Rescan Images"', async () => {
   const { sidepanel } = await openSidepanelWithImages(ext.context, fixtureServer, ext.extensionId);
 
   await sidepanel.evaluate(() => {
@@ -124,8 +124,36 @@ test('empty screen — isNoResults=false → "Rescan Images" + page-tuned copy',
     timeout: 2_000,
   });
   await expect(sidepanel.locator('.empty-state-desc')).toContainText(
-    'Try scrolling the page or click Rescan'
+    'Images on this page may load as you scroll'
   );
+  // The shortcut reuses the toolbar button's label; it has no id of its own.
+  await expect(
+    sidepanel.locator('#empty-state .empty-state-actions button', { hasText: 'Deep scan' })
+  ).toBeVisible();
+  await expect(sidepanel.locator('#btn-reset-filters span')).toHaveText('Rescan images');
+});
+
+test('empty screen — afterDeepScan=true → "no images" copy and no Deep scan shortcut', async () => {
+  const { sidepanel } = await openSidepanelWithImages(ext.context, fixtureServer, ext.extensionId);
+
+  await sidepanel.evaluate(() => {
+    interface IH {
+      store: { set: (k: string, v: unknown) => void };
+    }
+    const w = window as unknown as { __IH__: IH };
+    w.__IH__.store.set('emptyInfo', { isNoResults: false, afterDeepScan: true });
+    w.__IH__.store.set('uiScreen', 'empty');
+  });
+
+  await expect(sidepanel.locator('#empty-state')).not.toHaveClass(/hidden/, {
+    timeout: 2_000,
+  });
+  await expect(sidepanel.locator('.empty-state-desc')).toContainText(
+    'Deep scan found nothing more'
+  );
+  await expect(
+    sidepanel.locator('#empty-state .empty-state-actions button', { hasText: 'Deep scan' })
+  ).toHaveCount(0);
   await expect(sidepanel.locator('#btn-reset-filters span')).toHaveText('Rescan images');
 });
 
