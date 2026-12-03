@@ -1,6 +1,7 @@
 # Don't reformat third-party code or generated artifacts.
 node_modules/
 dist/
+dist-firefox/
 coverage/
 lib/
 website/
