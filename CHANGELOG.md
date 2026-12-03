@@ -56,6 +56,10 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ## [Unreleased]
 
+---
+
+## [1.2.17] — 2026-12-03
+
 ### ✨ Added
 
 - **Groundwork for a Firefox build.** Every side-panel code path is now guarded
@@ -82,8 +86,6 @@ zip:firefox` builds the popup-only AMO package into `dist-firefox/`.
   the toast now reports how many succeeded vs. failed and carries a "Retry N"
   button that re-downloads only the failed items. `_failed.txt` in the ZIP now
   lists the reason next to each failed URL.
-
-### 🐛 Fixed
 
 ---
 
