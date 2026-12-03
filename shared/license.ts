@@ -17,6 +17,7 @@ import { verifyLicenseSignature } from './license-verify';
 const TRIAL_EXPIRY_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 import { track, setEnvelopeMeta, flushNow, trackLicenseLink } from './telemetry';
 import { EVENTS } from './telemetry-events';
+import { markResolved as markPaywallResolved } from './paywall-state';
 
 interface DeactivationResult {
   success: boolean;
@@ -286,6 +287,15 @@ export async function activateLicense(licenseKey: string): Promise<LicenseActiva
   };
 
   await saveLicenseData(licenseData);
+
+  // paywall-state.ts documents this as a markResolved() call site: a paid
+  // conversion retires the soft banner for good on this install. Non-fatal —
+  // losing the flag only risks one stale banner, never the activation itself.
+  try {
+    await markPaywallResolved();
+  } catch {
+    /* see above: cosmetic only */
+  }
 
   // Telemetry: this is the FINAL conversion event in the funnel — every
   // success here is a real paid customer. Update envelope plan first so

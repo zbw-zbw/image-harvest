@@ -56,6 +56,13 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ## [Unreleased]
 
+### 🐛 Fixed
+
+- **Buying a license now retires the upgrade banner for good.** Activating a
+  license through the app now records that the upgrade prompt has been
+  answered, so it can't come back later if a subscription lapses. Trial
+  starts already did this; direct license activation was missed.
+
 ---
 
 ## [1.2.18] — 2026-12-03

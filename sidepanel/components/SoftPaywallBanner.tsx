@@ -25,8 +25,9 @@ import { useStoreSelector } from './storeHook';
 /**
  * Open the Pro upgrade modal. We DO NOT call markResolved() here — the
  * user might still abandon the modal without converting. resolved is set
- * only when a trial actually starts (ProUpgradeModal's trial branch and
- * background/auto-trial.ts both mark it on success).
+ * only on an actual conversion: a started trial (ProUpgradeModal's trial
+ * branch, background/auto-trial.ts) or an activated license
+ * (activateLicense in shared/license.ts).
  */
 function openUpgradeModal(): void {
   state.proUpgradeModalState = { open: true, errorText: '' };

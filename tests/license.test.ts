@@ -14,6 +14,10 @@ import {
   resetLicenseInstancesRemote,
 } from '../shared/license';
 import { LICENSE_CHECK_INTERVAL, LICENSE_GRACE_PERIOD, LICENSE_STATUS } from '../shared/constants';
+import {
+  getState as getSoftPaywallState,
+  __test as softPaywallTest,
+} from '../shared/paywall-state';
 import type { LicenseData } from '../shared/types';
 
 interface FetchCall {
@@ -150,6 +154,26 @@ describe('activateLicense', () => {
     const result = await activateLicense('aaaa-bbbb-cccc-dddd');
     expect(result.success).toBe(false);
     expect(result.error).toMatch(/instance limit/);
+  });
+
+  // paywall-state.ts names this flow as a markResolved() call site; the
+  // banner must never nag a paying user again on this install.
+  it('resolves the soft paywall on a successful activation', async () => {
+    softPaywallTest.reset();
+    const result = await activateLicense('aaaa-bbbb-cccc-dddd');
+    expect(result.success).toBe(true);
+    expect((await getSoftPaywallState()).resolved).toBe(true);
+  });
+
+  it('leaves the soft paywall armed when activation fails', async () => {
+    softPaywallTest.reset();
+    installFetchMock((call) => {
+      if (call.url.includes('/verify')) return { valid: false, error: 'bad key' };
+      throw new Error('should not reach activate');
+    });
+    const result = await activateLicense('xxxx-yyyy-zzzz-wwww');
+    expect(result.success).toBe(false);
+    expect((await getSoftPaywallState()).resolved).toBe(false);
   });
 });
 
