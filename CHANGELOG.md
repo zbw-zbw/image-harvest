@@ -56,12 +56,16 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ## [Unreleased]
 
+---
+
+## [1.2.18] — 2026-12-03
+
 ### 🔄 Changed
 
-- The first rating ask after a successful download is now a small
-  non-blocking card near the download toast instead of a full-screen
-  dialog, so it never gets in the way of the next batch. Later reminders
-  still open the dialog as before.
+- **The review ask after a download no longer blocks you.** The first time it
+  appears after a successful download it is now a small card next to the
+  download toast instead of a full-screen dialog, so you can keep going with
+  the next batch. Later reminders still open the dialog as before.
 
 ### 🐛 Fixed
 
@@ -70,6 +74,12 @@ HOW TO ADD A NEW RELEASE ENTRY
   verifying, so every Pro install looked like a free one for the first second
   after opening. The banner now waits for the verification result, and it also
   disappears right away if you activate a license while the panel is open.
+
+### 🧹 Housekeeping
+
+- Both READMEs now link to the store review pages from the top row, and the
+  Firefox build output is excluded from lint/format so a local AMO build no
+  longer reports thousands of errors on generated files.
 
 ---
 
