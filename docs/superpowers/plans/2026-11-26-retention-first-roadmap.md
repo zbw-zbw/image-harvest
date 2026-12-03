@@ -428,13 +428,13 @@ Ratings   6
 
 **排名复测（2026-11-30，未登录浏览器同口径）：** `batch image downloader` 第 11 → **10**（进前十），`bulk` 59 → **53**，`image downloader` 100+ → **80**。三个词全部前移——新短描述（batch/bulk 关键词）上线 3 天后的第一个正向信号，但幅度小，抬排名的主力仍靠评分数与用户数。详情记入快照 §5.3.1。
 
-- [ ] **Step 2: 两步式评分的转化回读（上传过审后 7 天）**
+- [x] **Step 2: 两步式评分的转化回读（2026-12-03 完成）**
 
 ```bash
-cd image-harvest-backend/website && pnpm exec tsx scripts/rating-funnel.ts
+cd image-harvest-backend/website && pnpm exec tsx scripts/rating-funnel.ts 8
 ```
 
-Expected: `sentiment=up` 占比与 `up → rate` 转化分开看。硬指标：`up → rate` ≥ 25%（旧路径直接问时 rate 只有 4%）。
+结果：两步式构建 shown 19、投票 8（8 up / 0 down）、`up → rate` 2/8 = 25.0%，恰好等于 ≥25% 的硬指标但样本太小；端到端 `shown → rate` 10.5% vs 旧路径 3.8%。读数与新发现（拇指步 58% 关闭率）记在长期路线 Task 9。脚本补了 H3 段（官网仓 `9d3d660`），之后按版本切分母。
 
 - [x] **Step 3: 标题/简介加入主搜索词（已随 1.2.15 过审上线）**
 
@@ -624,9 +624,18 @@ computed gates: 2/3 measured, 0 pass · plus the completion gate
 
 **Task 9：评分观察（零代码）**
 
-两步式评分已随 1.2.14 提审。W5 只做过审后 7 天回读。
+两步式评分已随 1.2.15 过审（11-26）。W5 的 7 天回读已于 12-03 完成：
 
-判据：`up → rate` ≥ 25%（旧路径 4%）。不达标就停在这一层，不往下加分发动作。
+```text
+pnpm exec tsx scripts/rating-funnel.ts 8      # 窗口 11-25 → 12-03，H3 段为两步式
+shown on two-step build: 19   (one-step build: 10)
+voted:     8 of 19 shown  42.1%
+  up      : 8  100.0%
+  down    : 0
+up -> rate: 2 of 8  25.0%
+```
+
+读法：判据 `up → rate ≥ 25%` 恰好擦线（2/8），按二值信号算到达标，但 n=8 的置信区间宽到没有结论力；端到端 `shown → rate` 两步式 2/19 = 10.5%，旧一步式 90 天 8/209 = 3.8%，方向对、样本小。两条新信息：① 8 票全 up、0 down，拇指步在起「过滤差评」的作用；② **两步式曝光里 11/19（58%）在拇指步直接关掉、没投票**——如果 `up → rate` 站得住，下一个杠杆在拇指步的关闭率，不在商店步。12-10 go/no-go 时再读一次合并样本，之前不加分发动作。
 
 ### W7-W10（12-25 → 01-21）：产品层，先验证再建
 
