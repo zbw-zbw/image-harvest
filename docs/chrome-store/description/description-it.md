@@ -66,7 +66,7 @@ Image Harvest elabora tutto localmente nel tuo browser. Nessuna immagine, URL o 
 
 ⌨️ Scorciatoie da Tastiera
 
-Ctrl+Shift+S (Cmd+Shift+S su Mac): mostra/nascondi Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S su Mac): mostra/nascondi Image Harvest. Nel pannello, J / K spostano tra le schede delle immagini, Space alterna la scheda selezionata, / passa al filtro URL e ? apre il riepilogo delle scorciatoie. Enter scarica la selezione; Ctrl/⌘ A ed Esc funzionano come sempre.
 
 🌐 Sito web: https://image-harvest.kyriewen.cn
 📧 Assistenza: support@kyriewen.cn

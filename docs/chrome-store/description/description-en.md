@@ -66,7 +66,7 @@ Image Harvest processes everything locally in your browser. No images, URLs, or 
 
 ⌨️ Keyboard Shortcuts
 
-Ctrl+Shift+S (Cmd+Shift+S on Mac): Toggle Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S on Mac): Toggle Image Harvest. Inside the panel, J / K move between image cards, Space toggles the focused card, / jumps to the URL filter and ? opens a shortcuts cheat sheet. Enter downloads the selection; Ctrl/⌘ A and Esc work as usual.
 
 🌐 Website: https://image-harvest.kyriewen.cn
 📧 Support: support@kyriewen.cn

@@ -66,7 +66,7 @@ Image Harvest traite tout localement dans votre navigateur. Aucune image, URL ni
 
 ⌨️ Raccourcis Clavier
 
-Ctrl+Shift+S (Cmd+Shift+S sur Mac) : afficher/masquer Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S sur Mac) : afficher/masquer Image Harvest. Dans le panneau, J / K naviguent entre les vignettes, Space bascule la vignette ciblée, / accède au filtre d'URL et ? ouvre l'aide-mémoire des raccourcis. Enter télécharge la sélection ; Ctrl/⌘ A et Esc fonctionnent comme avant.
 
 🌐 Site web : https://image-harvest.kyriewen.cn
 📧 Assistance : support@kyriewen.cn

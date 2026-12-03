@@ -66,7 +66,7 @@ Image Harvest ประมวลผลทุกอย่างภายในเ
 
 ⌨️ คีย์ลัด
 
-Ctrl+Shift+S (Cmd+Shift+S บน Mac): เปิด/ปิด Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S บน Mac): เปิด/ปิด Image Harvest ภายในแผง ใช้ J / K เลื่อนระหว่างการ์ดรูปภาพ, Space สลับการ์ดที่โฟกัส, / ไปที่ตัวกรอง URL และ ? เปิดตารางทางลัด กด Enter เพื่อดาวน์โหลดรายการที่เลือก ส่วน Ctrl/⌘ A และ Esc ใช้งานได้ตามปกติ
 
 🌐 เว็บไซต์: https://image-harvest.kyriewen.cn
 📧 ฝ่ายสนับสนุน: support@kyriewen.cn

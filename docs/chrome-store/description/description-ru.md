@@ -66,7 +66,7 @@ Image Harvest обрабатывает всё локально в вашем б�
 
 ⌨️ Горячие клавиши
 
-Ctrl+Shift+S (Cmd+Shift+S на Mac): открыть/закрыть Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S на Mac): открыть/закрыть Image Harvest. В панели J / K перемещают между карточками изображений, Space отмечает карточку в фокусе, / переходит к фильтру URL, а ? открывает шпаргалку горячих клавиш. Enter скачивает выбранное; Ctrl/⌘ A и Esc работают как раньше.
 
 🌐 Сайт: https://image-harvest.kyriewen.cn
 📧 Поддержка: support@kyriewen.cn

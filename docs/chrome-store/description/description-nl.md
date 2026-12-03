@@ -66,7 +66,7 @@ Image Harvest verwerkt alles lokaal in je browser. Geen enkele afbeelding, URL o
 
 ⌨️ Sneltoetsen
 
-Ctrl+Shift+S (Cmd+Shift+S op Mac): Image Harvest tonen/verbergen
+Ctrl+Shift+S (Cmd+Shift+S op Mac): Image Harvest tonen/verbergen. In het paneel verplaatsen J / K je tussen afbeeldingskaarten, schakelt Space de gefocuste kaart om, springt / naar het URL-filter en opent ? het overzicht met sneltoetsen. Enter downloadt de selectie; Ctrl/⌘ A en Esc werken zoals gewoonlijk.
 
 🌐 Website: https://image-harvest.kyriewen.cn
 📧 Support: support@kyriewen.cn

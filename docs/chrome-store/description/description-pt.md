@@ -66,7 +66,7 @@ O Image Harvest processa tudo localmente no seu navegador. Nenhuma imagem, URL o
 
 ⌨️ Atalhos de Teclado
 
-Ctrl+Shift+S (Cmd+Shift+S no Mac): alternar o Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S no Mac): alternar o Image Harvest. Dentro do painel, J / K navegam entre os cartões de imagem, Space alterna o cartão em foco, / vai para o filtro de URL e ? abre a folha de atalhos. Enter baixa a seleção; Ctrl/⌘ A e Esc continuam funcionando.
 
 🌐 Site: https://image-harvest.kyriewen.cn
 📧 Suporte: support@kyriewen.cn

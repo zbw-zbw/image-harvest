@@ -66,7 +66,7 @@ Image Harvest محمّل صور ذكي يعثر على كل صورة في أي �
 
 ⌨️ اختصارات لوحة المفاتيح
 
-Ctrl+Shift+S (Cmd+Shift+S على Mac): فتح/إغلاق Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S على Mac): فتح/إغلاق Image Harvest. داخل اللوحة، J / K للتنقل بين بطاقات الصور، وSpace لتبديل البطاقة المحددة، و/ للانتقال إلى تصفية الروابط، و؟ لفتح ورقة الاختصارات. Enter لتنزيل المحدد؛ Ctrl/⌘ A وEsc يعملان كالمعتاد.
 
 🌐 الموقع: https://image-harvest.kyriewen.cn
 📧 الدعم: support@kyriewen.cn

@@ -66,7 +66,7 @@ Image Harvest procesa todo localmente en tu navegador. Ninguna imagen, URL ni da
 
 ⌨️ Atajos de Teclado
 
-Ctrl+Shift+S (Cmd+Shift+S en Mac): mostrar/ocultar Image Harvest
+Ctrl+Shift+S (Cmd+Shift+S en Mac): mostrar/ocultar Image Harvest. Dentro del panel, J / K mueven entre tarjetas de imagen, Space alterna la tarjeta enfocada, / salta al filtro de URL y ? abre la guía de atajos. Enter descarga la selección; Ctrl/⌘ A y Esc funcionan como siempre.
 
 🌐 Sitio web: https://image-harvest.kyriewen.cn
 📧 Soporte: support@kyriewen.cn

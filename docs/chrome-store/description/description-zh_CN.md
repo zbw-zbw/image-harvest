@@ -66,7 +66,7 @@ Image Harvest 在浏览器本地完成所有处理。图片、网址和个人数
 
 ⌨️ 快捷键
 
-Ctrl+Shift+S（Mac 上为 Cmd+Shift+S）：打开/关闭 Image Harvest
+Ctrl+Shift+S（Mac 上为 Cmd+Shift+S）：打开/关闭 Image Harvest。面板内可用 J / K 在图片卡片间移动、空格勾选当前卡片、/ 跳到 URL 筛选、? 打开快捷键速查表。Enter 下载所选，Ctrl/⌘ A 与 Esc 照常可用。
 
 🌐 官网：https://image-harvest.kyriewen.cn
 📧 技术支持：support@kyriewen.cn

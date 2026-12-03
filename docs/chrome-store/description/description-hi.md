@@ -66,7 +66,7 @@ Image Harvest सब कुछ आपके ब्राउज़र में �
 
 ⌨️ कीबोर्ड शॉर्टकट
 
-Ctrl+Shift+S (Mac पर Cmd+Shift+S): Image Harvest चालू/बंद
+Ctrl+Shift+S (Mac पर Cmd+Shift+S): Image Harvest चालू/बंद। पैनल में J / K से इमेज कार्ड के बीच जाएँ, Space से फ़ोकस किया गया कार्ड चुनें, / से URL फ़िल्टर पर जाएँ और ? से शॉर्टकट चीट शीट खोलें। Enter चयन डाउनलोड करता है; Ctrl/⌘ A और Esc पहले की तरह काम करते हैं।
 
 🌐 वेबसाइट: https://image-harvest.kyriewen.cn
 📧 सहायता: support@kyriewen.cn

@@ -66,7 +66,7 @@ Image Harvest verarbeitet alles lokal in deinem Browser. Keine Bilder, URLs oder
 
 ⌨️ Tastenkürzel
 
-Ctrl+Shift+S (Cmd+Shift+S auf dem Mac): Image Harvest ein-/ausblenden
+Ctrl+Shift+S (Cmd+Shift+S auf dem Mac): Image Harvest ein-/ausblenden. Im Panel bewegen J / K dich zwischen Bildkarten, Space schaltet die fokussierte Karte um, / springt zum URL-Filter und ? öffnet die Kurzübersicht der Tastenkürzel. Enter lädt die Auswahl herunter; Ctrl/⌘ A und Esc funktionieren wie gewohnt.
 
 🌐 Webseite: https://image-harvest.kyriewen.cn
 📧 Support: support@kyriewen.cn
