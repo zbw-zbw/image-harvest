@@ -61,6 +61,10 @@
   <a href="./docs/README.md">
     <strong>📖 Documentation</strong>
   </a>
+  &nbsp;·&nbsp;
+  <a href="https://chromewebstore.google.com/detail/iecgnjidmogebokcfnejncgnelcepffo/reviews">
+    <strong>⭐ Rate us</strong>
+  </a>
 </p>
 
 ---
@@ -449,7 +453,7 @@ The Chrome Web Store has dozens of "image downloader" extensions, most released 
 - **FAQ**: [image-harvest.kyriewen.cn/faq](https://image-harvest.kyriewen.cn/faq)
 - **Support Email**: [support@kyriewen.cn](mailto:support@kyriewen.cn)
 - **Bug Reports & Feature Requests**: [GitHub Issues](https://github.com/zbw-zbw/image-harvest/issues)
-- **Leave a Review**: [Chrome Web Store Reviews](https://chromewebstore.google.com/detail/iecgnjidmogebokcfnejncgnelcepffo/reviews)
+- **Leave a Review**: [Chrome Web Store Reviews](https://chromewebstore.google.com/detail/iecgnjidmogebokcfnejncgnelcepffo/reviews) · [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/image-harvest-download-/ldcpblieinfbpgachbnnbaphkagfemaj)
 
 ### About the Marketing Website
 

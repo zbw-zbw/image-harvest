@@ -61,6 +61,10 @@
   <a href="https://image-harvest.kyriewen.cn/pricing">
     <strong>💎 定价方案</strong>
   </a>
+  &nbsp;·&nbsp;
+  <a href="https://chromewebstore.google.com/detail/iecgnjidmogebokcfnejncgnelcepffo/reviews">
+    <strong>⭐ 给我们评分</strong>
+  </a>
 </p>
 
 ---
@@ -203,6 +207,8 @@
 1. 访问 [Edge 加载项页面](https://microsoftedge.microsoft.com/addons/detail/image-harvest-download-/ldcpblieinfbpgachbnnbaphkagfemaj)
 2. 点击 **获取**
 3. 将插件固定到工具栏以便快速访问
+
+> 喜欢 Image Harvest？欢迎 [留下一条评价](https://microsoftedge.microsoft.com/addons/detail/image-harvest-download-/ldcpblieinfbpgachbnnbaphkagfemaj) —— 这对一个独立开发的小项目意义重大。🙏
 
 ### 方式三：源码加载（开发者模式）
 
@@ -348,7 +354,7 @@ Chrome 商店有几十个"图片下载器"扩展，大多是 2014–2018 年的�
 - **常见问题**：[image-harvest.kyriewen.cn/faq](https://image-harvest.kyriewen.cn/faq)
 - **支持邮箱**：[support@kyriewen.cn](mailto:support@kyriewen.cn)
 - **Bug 反馈与功能建议**：[GitHub Issues](https://github.com/zbw-zbw/image-harvest/issues)
-- **留下评价**：[Chrome Web Store 评价页](https://chromewebstore.google.com/detail/iecgnjidmogebokcfnejncgnelcepffo/reviews)
+- **留下评价**：[Chrome Web Store 评价页](https://chromewebstore.google.com/detail/iecgnjidmogebokcfnejncgnelcepffo/reviews) · [Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/image-harvest-download-/ldcpblieinfbpgachbnnbaphkagfemaj)
 
 ### 关于营销网站
 
