@@ -76,7 +76,12 @@ const BUDGETS = {
   // reset on same-tab navigation). The ? cheat sheet is lazy-loaded so it
   // stays out of this chunk. Roadmap §7.1 Q1 UX work, accepted — 0.26 kB
   // headroom left.
-  'init.js': { gzipKb: 138, label: 'sidepanel main' },
+  // Bumped 138 → 139 kB for the non-blocking rating nudge (first ask on the
+  // download trigger renders as a bottom card instead of the modal): the
+  // nudge render branch, its close handler and the surface state push init
+  // to ~138.03 kB gzip. Roadmap Phase 1 A-line rating work, accepted —
+  // 0.97 kB headroom left.
+  'init.js': { gzipKb: 139, label: 'sidepanel main' },
   // Background service worker entry. Currently ~5.6 kB gzip.
   'index.ts.js': { gzipKb: 12, label: 'background SW' },
   // Content script entry. Currently ~7.7 kB gzip.
