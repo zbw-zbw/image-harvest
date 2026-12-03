@@ -63,6 +63,14 @@ HOW TO ADD A NEW RELEASE ENTRY
   dialog, so it never gets in the way of the next batch. Later reminders
   still open the dialog as before.
 
+### 🐛 Fixed
+
+- **Pro users no longer see the "Your trial has ended" upgrade banner.** The
+  panel decided whether to show that banner before your license had finished
+  verifying, so every Pro install looked like a free one for the first second
+  after opening. The banner now waits for the verification result, and it also
+  disappears right away if you activate a license while the panel is open.
+
 ---
 
 ## [1.2.17] — 2026-12-03

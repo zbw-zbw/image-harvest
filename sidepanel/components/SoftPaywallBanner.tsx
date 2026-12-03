@@ -13,20 +13,20 @@
 // The banner state (visible / hidden) lives in this component as a useState
 // hook because it's purely transient UI and never read by anyone else.
 // Persistent decisions go through shared/paywall-state.ts.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { markDismissed, markShown, shouldShowBanner } from '../../shared/paywall-state';
 import { state } from '../state';
 import { track } from '../../shared/telemetry';
 import { EVENTS } from '../../shared/telemetry-events';
 import { t } from '../../shared/i18n';
 import { isTrialEligible } from '../../shared/trial';
+import { useStoreSelector } from './storeHook';
 
 /**
  * Open the Pro upgrade modal. We DO NOT call markResolved() here — the
  * user might still abandon the modal without converting. resolved is set
- * only when a trial actually starts or a license activates (handled by
- * trial.ts and license.ts respectively, both of which mark the soft
- * paywall resolved on success).
+ * only when a trial actually starts (ProUpgradeModal's trial branch and
+ * background/auto-trial.ts both mark it on success).
  */
 function openUpgradeModal(): void {
   state.proUpgradeModalState = { open: true, errorText: '' };
@@ -36,19 +36,20 @@ function openUpgradeModal(): void {
 export function SoftPaywallBanner() {
   const [visible, setVisible] = useState(false);
   const [trialEligible, setTrialEligible] = useState(false);
+  const isPro = useStoreSelector((s) => s.isProUser);
+  const proStatusResolved = useStoreSelector((s) => s.proStatusResolved);
+  const decided = useRef(false);
 
-  // Decide visibility and trial eligibility once per mount. The decisions
-  // are async (chrome.storage round-trips) so we render hidden first and
-  // pop in afterward — visually identical to "no banner" for users who
-  // don't qualify.
+  // One-shot decision, but only once the plan is KNOWN. This component
+  // mounts ~1.5s before VALIDATE_LICENSE resolves, so the old mount-time
+  // `if (state.isProUser) return` read the free-tier default and showed
+  // every Pro install the "trial ended, upgrade" banner. Subscribing also
+  // retracts the banner if the user activates a license mid-session.
   useEffect(() => {
+    if (isPro || !proStatusResolved || decided.current) return;
+    decided.current = true;
     let cancelled = false;
     void (async () => {
-      // Pro users never see the soft paywall. Reading state.isProUser
-      // here (rather than subscribing to it) is intentional: the soft
-      // paywall is a one-shot decision at panel open time, not a live
-      // reaction to plan changes mid-session.
-      if (state.isProUser) return;
       const ok = await shouldShowBanner();
       if (cancelled || !ok) return;
       const eligible = await isTrialEligible();
@@ -61,7 +62,7 @@ export function SoftPaywallBanner() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isPro, proStatusResolved]);
 
   function handleDismiss(): void {
     void markDismissed();
@@ -80,7 +81,7 @@ export function SoftPaywallBanner() {
     setVisible(false);
   }
 
-  if (!visible) return null;
+  if (!visible || isPro) return null;
 
   const ctaKey = trialEligible ? 'paywall_banner_try_cta' : 'paywall_banner_upgrade_cta';
   const descKey = trialEligible ? 'paywall_banner_desc' : 'paywall_banner_upgrade_desc';

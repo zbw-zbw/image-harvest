@@ -506,6 +506,9 @@ export async function applyProFeatureVisibility(): Promise<void> {
     state.trialGraceDaysRemaining = 0;
     state.trialDaysLeft = null;
   }
+  // Both paths count as "plan is known" — a failed check degrades to free,
+  // which is the same answer the gates below act on.
+  state.proStatusResolved = true;
 
   // When user just became Pro, auto-enable Pro default features and persist
   if (state.isProUser && !wasPro) {

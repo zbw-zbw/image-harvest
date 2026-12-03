@@ -411,6 +411,15 @@ export interface SidepanelState {
 
   // License
   isProUser: boolean;
+  /**
+   * True once applyProFeatureVisibility has finished its first
+   * VALIDATE_LICENSE round-trip (success or failure). isProUser alone is
+   * ambiguous before that: false means both "free" and "not known yet",
+   * and the round-trip lands ~1.5s after the Preact components mount.
+   * One-shot gates that must not mistake a Pro install for a free one
+   * (SoftPaywallBanner) wait on this flag.
+   */
+  proStatusResolved: boolean;
   inTrialGracePeriod: boolean;
   trialGraceDaysRemaining: number;
   /**
@@ -604,6 +613,7 @@ function createInitialState(): SidepanelState {
     currentTabTitle: '',
 
     isProUser: false,
+    proStatusResolved: false,
     inTrialGracePeriod: false,
     trialGraceDaysRemaining: 0,
     trialDaysLeft: null,

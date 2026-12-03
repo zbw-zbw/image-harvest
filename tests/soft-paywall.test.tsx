@@ -82,6 +82,10 @@ beforeEach(() => {
   paywallTest.setNow(() => now);
   installTelemetryNoOp();
   state.isProUser = false;
+  // Production mounts the banner before VALIDATE_LICENSE resolves; these
+  // cases exercise the decision itself, so start from "plan is known".
+  // The race is covered explicitly below.
+  state.proStatusResolved = true;
 });
 
 afterEach(async () => {
@@ -271,5 +275,60 @@ describe('<SoftPaywallBanner>', () => {
     });
     const s = await getState();
     expect(s.dismissedAt).toBe(now);
+  });
+
+  // Regression: the banner mounts ~1.5s before VALIDATE_LICENSE resolves,
+  // so a mount-time isProUser read saw the free-tier default on every Pro
+  // install and showed them "Your trial has ended — upgrade".
+  test('does not decide before the license check resolves', async () => {
+    state.proStatusResolved = false;
+    await recordDownloads(SOFT_PAYWALL_THRESHOLD);
+    render(<SoftPaywallBanner />);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(screen.queryByText(/Upgrade to Pro/i)).toBeNull();
+    // The show slot must not be burned either — markShown is what makes
+    // the impression permanent and feeds the soft-paywall funnel.
+    expect((await getState()).shownCount).toBe(0);
+  });
+
+  test('Pro resolved after mount never shows the banner', async () => {
+    state.proStatusResolved = false;
+    await recordDownloads(SOFT_PAYWALL_THRESHOLD);
+    render(<SoftPaywallBanner />);
+
+    // License round-trip lands: this install is Pro (trial already used,
+    // so isTrialEligible() would have picked the "upgrade" copy).
+    state.isProUser = true;
+    state.proStatusResolved = true;
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(screen.queryByText(/Upgrade to Pro/i)).toBeNull();
+    expect((await getState()).shownCount).toBe(0);
+  });
+
+  test('free user sees the banner once the license check resolves', async () => {
+    state.proStatusResolved = false;
+    await recordDownloads(SOFT_PAYWALL_THRESHOLD);
+    render(<SoftPaywallBanner />);
+    expect(screen.queryByText(/Upgrade to Pro/i)).toBeNull();
+
+    state.proStatusResolved = true;
+    await waitFor(() => {
+      expect(screen.queryByText(/Upgrade to Pro/i)).not.toBeNull();
+    });
+  });
+
+  test('retracts when the user activates Pro mid-session', async () => {
+    await recordDownloads(SOFT_PAYWALL_THRESHOLD);
+    render(<SoftPaywallBanner />);
+    await screen.findByText(/Upgrade to Pro/i);
+
+    state.isProUser = true;
+    await waitFor(() => {
+      expect(screen.queryByText(/Upgrade to Pro/i)).toBeNull();
+    });
   });
 });
