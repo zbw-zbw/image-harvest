@@ -139,7 +139,7 @@
 | 0.6     | 12-03 评分漏斗回读、12-24 lifetime `checkout_started` 二值信号                                      | `up → rate` ≥25%；lifetime > 0                                                                                                                                                                                                                                                          |
 | 0.7     | Firefox 可行性 spike（**已决策要做**）：`chrome.sidePanel` 在 Firefox 不可用                        | **差异清单已出**（`docs/firefox-store/spike-2026-12-02.md`）：唯一不兼容 API 即 sidePanel，业务代码 100% 共享，到可装包约 1 天 + 实机矩阵。**§3.1 运行时守卫 + §3.2 构建目标已落地**（12-02，随 1.2.17 发；`npm run zip:firefox` 出 AMO 包，Chrome 构建零影响）；下一步 §5 实机矩阵验证 |
 | ~~0.8~~ | ~~SEO 内容体系设计：支柱页 / 平台指南 / 站点指南 / 对比页四层模板~~                                 | **已出**（12-03，官网仓 `website/docs/SEO-CONTENT-SYSTEM-2026-12.md`）：四层模板 + Q1 日历（博客 21 → 37、对比页 7 → 15，13 周 16 篇 + 8 页）+ C 层 6 条薄内容红线。盘点修正：博客实为 21 篇（原文写 23）                                                                               |
-| ~~0.9~~ | ~~Creem 支付方式调研与含税定价~~ 12-03 结论已出（官网仓 `docs/DECISION-2026-12-CREEM-PAYMENTS.md`） | 支付方式：Creem 结账无支付方式参数，按地区自动展示；支付宝在官方列表、微信不支持、无代码可写。税费：产品级 `tax_mode` 开关，建议三个产品切 `inclusive`（待 owner 在 Dashboard 操作后改文案）。修正：GB 2 单失败是风控被拒，非税因                                                       |
+| ~~0.9~~ | ~~Creem 支付方式调研与含税定价~~ 12-03 结论已出（官网仓 `docs/DECISION-2026-12-CREEM-PAYMENTS.md`） | 支付方式：Creem 结账无支付方式参数，按地区自动展示；支付宝在官方列表、微信不支持、无代码可写。税费：产品级 `tax_mode` 开关，**12-03 三个 live 产品已切 `inclusive`（API）**，官网文案同步（`cd0846a`）；剩 live 结账页人工验证。修正：GB 2 单失败是风控被拒，非税因                     |
 
 **退出条件。** WSH 有基线、go/no-go 有决策、Firefox 有结论、内容日历就绪。
 

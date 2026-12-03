@@ -290,9 +290,9 @@ Actual: **36 files / 281 tests 全绿**；`pnpm typecheck` 与 `eslint` 干净�
 
 注：`openSpy` 需 `let openSpy: any` + 单行 `eslint-disable`，原因是 `vi.spyOn(window, "open")` 的重载推断不接受窄化的测试替身（沿用扩展仓 rating-prompt 测试的做法）。
 
-- [x] **Step 4: 在 Creem 后台确认税费展示方式（2026-12-03 调研完成，切换待人工）**
+- [x] **Step 4: 在 Creem 后台确认税费展示方式（2026-12-03 调研完成并切换）**
 
-Creem 产品带 `tax_mode` 字段（`inclusive | exclusive`，官方 SDK `creem@2.3.0` `TaxMode`），live 三个产品当前全部 `exclusive`。结论与建议见官网仓 `docs/DECISION-2026-12-CREEM-PAYMENTS.md`：建议三个产品切 `inclusive`，切换后 `taxNotice` / `proTaxNote` 改为「Prices include taxes where applicable.」。同时修正了本 Task 基线里「2 条因 GB 增值税 +20% 失败」的归因，见文末口径修正记录（2026-12-03）。
+Creem 产品带 `tax_mode` 字段（`inclusive | exclusive`，官方 SDK `creem@2.3.0` `TaxMode`）。12-03 live 三个产品已经 API 从 `exclusive` 切为 `inclusive`，官网 `taxNotice` / `proTaxNote` 改为「Prices include taxes where applicable.」/「页面价格已含税费（适用地区）。」（官网仓 `cd0846a`）。执行记录见官网仓 `docs/DECISION-2026-12-CREEM-PAYMENTS.md` §3。同时修正了本 Task 基线里「2 条因 GB 增值税 +20% 失败」的归因，见文末口径修正记录（2026-12-03）。
 
 - [x] **Step 5: 提交**
 
