@@ -348,19 +348,23 @@ describe('<RatingPromptModal/>', () => {
 
   // ── Telemetry + delight-moment re-check (growth B2) ──────────────────
 
-  it('emits rating_prompt_shown with trigger=mount for the panel-open check', async () => {
+  it('emits rating_prompt_shown with trigger=mount, surface=modal for the panel-open check', async () => {
     vi.spyOn(ratingState, 'shouldShowRatingPrompt').mockResolvedValue(true);
     vi.spyOn(ratingState, 'markRatingPromptShown').mockResolvedValue();
-    const { findByText } = render(<RatingPromptModal />);
+    const { findByText, container } = render(<RatingPromptModal />);
     await findByText("How's Image Harvest working for you?");
-    expect(mockTrack).toHaveBeenCalledWith('rating_prompt_shown', { trigger: 'mount' });
+    expect(mockTrack).toHaveBeenCalledWith('rating_prompt_shown', {
+      trigger: 'mount',
+      surface: 'modal',
+    });
+    expect(container.querySelector('#rating-prompt-nudge')).toBeNull();
   });
 
   it('re-evaluates the gate when ratingCheckTick bumps (download completed)', async () => {
     // Gate closed at mount — below threshold.
     const gate = vi.spyOn(ratingState, 'shouldShowRatingPrompt').mockResolvedValue(false);
     vi.spyOn(ratingState, 'markRatingPromptShown').mockResolvedValue();
-    const { container, findByText } = render(<RatingPromptModal />);
+    const { container, findByText, queryByText } = render(<RatingPromptModal />);
     await Promise.resolve();
     await Promise.resolve();
     expect(container.querySelector('#rating-prompt-modal')).toBeNull();
@@ -370,8 +374,55 @@ describe('<RatingPromptModal/>', () => {
     gate.mockResolvedValue(true);
     state.ratingCheckTick += 1;
 
-    await findByText("How's Image Harvest working for you?");
-    expect(mockTrack).toHaveBeenCalledWith('rating_prompt_shown', { trigger: 'download' });
+    await findByText(/You've saved \d+ images so far/);
+    expect(mockTrack).toHaveBeenCalledWith('rating_prompt_shown', {
+      trigger: 'download',
+      surface: 'nudge',
+    });
+    // First ask on the download trigger is the non-blocking card, not the
+    // overlay: no modal, no "Works great" label (icon-only buttons).
+    expect(container.querySelector('#rating-prompt-modal')).toBeNull();
+    expect(container.querySelector('#rating-prompt-nudge')).not.toBeNull();
+    expect(queryByText('Works great')).toBeNull();
+
+    // Thumbs-up still advances to the store step, which is always the modal.
+    fireEvent.click(container.querySelector('#btn-rating-thumbs-up')!);
+    await findByText('Write a review');
+    expect(container.querySelector('#rating-prompt-nudge')).toBeNull();
+    expect(container.querySelector('#rating-prompt-modal')).not.toBeNull();
+  });
+
+  it('reminder impressions (already shown before) keep the modal surface', async () => {
+    vi.spyOn(ratingState, 'shouldShowRatingPrompt').mockResolvedValue(true);
+    vi.spyOn(ratingState, 'markRatingPromptShown').mockResolvedValue();
+    const base = await getRatingPromptState();
+    vi.spyOn(ratingState, 'getRatingPromptState').mockResolvedValue({
+      ...base,
+      shownCount: 1,
+    });
+    const { container, findByText } = render(<RatingPromptModal />);
+    await findByText('Works great');
+    expect(mockTrack).toHaveBeenCalledWith('rating_prompt_shown', {
+      trigger: 'reminder',
+      surface: 'modal',
+    });
+    expect(container.querySelector('#rating-prompt-nudge')).toBeNull();
+  });
+
+  it('closing the nudge is a "later" dismissal and removes the card', async () => {
+    const gate = vi.spyOn(ratingState, 'shouldShowRatingPrompt').mockResolvedValue(false);
+    vi.spyOn(ratingState, 'markRatingPromptShown').mockResolvedValue();
+    const markDismissed = vi.spyOn(ratingState, 'markRatingPromptDismissed').mockResolvedValue();
+    const { container, findByText } = render(<RatingPromptModal />);
+    await Promise.resolve();
+    // Gate closed at mount so the bump below is what triggers the ask.
+    gate.mockResolvedValue(true);
+    state.ratingCheckTick += 1;
+    await findByText(/You've saved \d+ images so far/);
+    fireEvent.click(container.querySelector('.rating-nudge-close')!);
+    expect(markDismissed).toHaveBeenCalledTimes(1);
+    expect(mockTrack).toHaveBeenCalledWith('rating_prompt_cta', { action: 'later' });
+    expect(container.querySelector('#rating-prompt-nudge')).toBeNull();
   });
 
   it.each([

@@ -56,6 +56,13 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ## [Unreleased]
 
+### 🔄 Changed
+
+- The first rating ask after a successful download is now a small
+  non-blocking card near the download toast instead of a full-screen
+  dialog, so it never gets in the way of the next batch. Later reminders
+  still open the dialog as before.
+
 ---
 
 ## [1.2.17] — 2026-12-03

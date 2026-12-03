@@ -16,6 +16,13 @@
 // Pro users are NOT exempted (a happy Pro user is exactly who we want
 // reviewing the listing); the gate is purely behavioral.
 //
+// Surface (2026-12): the first impression on the download trigger renders
+// the thumbs step as a NON-blocking bottom card ("nudge") instead of the
+// modal. 12-03 readout: 68% of two-step impressions already fire right after
+// a download, and 62% of them were closed at the thumbs step — a modal that
+// interrupts the user exactly when they want to move on. Mount / reminder
+// impressions keep the modal; the store step is always the modal.
+//
 // We defer the visibility check until the current scan has finished to
 // avoid overlapping with the loading overlay.
 import { useEffect, useState } from 'preact/hooks';
@@ -53,6 +60,8 @@ export function RatingPromptModal() {
   // no concrete reason to engage. Grounding the ask in their own number
   // reframes it as feedback on work they actually did.)
   const [downloadCount, setDownloadCount] = useState(0);
+  // Which surface the thumbs step uses for THIS impression (see header).
+  const [surface, setSurface] = useState<'modal' | 'nudge'>('modal');
   // Re-run the gate check when a download completes (see actions.ts).
   const ratingCheckTick = useStoreSelector((s) => s.ratingCheckTick);
 
@@ -82,11 +91,14 @@ export function RatingPromptModal() {
       // trigger distinguishes the "moment of delight" re-check (download)
       // from the legacy panel-open check so the funnel can compare their
       // CTA conversion rates.
-      void track(EVENTS.RATING_PROMPT_SHOWN, {
-        // shownCount is read before markRatingPromptShown(), so a non-zero
-        // value means this is a return visit rather than the first ask.
-        trigger: rs.shownCount > 0 ? 'reminder' : ratingCheckTick > 0 ? 'download' : 'mount',
-      });
+      // shownCount is read before markRatingPromptShown(), so a non-zero
+      // value means this is a return visit rather than the first ask.
+      const trigger = rs.shownCount > 0 ? 'reminder' : ratingCheckTick > 0 ? 'download' : 'mount';
+      // Only the FIRST download-triggered ask gets the nudge; a reminder is
+      // a second chance and keeps the modal so it is not missed.
+      const nextSurface = trigger === 'download' ? 'nudge' : 'modal';
+      setSurface(nextSurface);
+      void track(EVENTS.RATING_PROMPT_SHOWN, { trigger, surface: nextSurface });
       setStep('sentiment');
       setVisible(true);
     })();
@@ -134,6 +146,87 @@ export function RatingPromptModal() {
   }
 
   if (!visible) return null;
+
+  // Non-blocking first ask: same question, same actions, no overlay.
+  if (surface === 'nudge' && step === 'sentiment') {
+    return (
+      <div
+        id="rating-prompt-nudge"
+        class="rating-prompt-nudge"
+        role="dialog"
+        aria-labelledby="rating-prompt-nudge-title"
+      >
+        <p id="rating-prompt-nudge-title" class="rating-prompt-nudge-text">
+          {t('rating_sentiment_desc', { count: String(downloadCount) })}
+        </p>
+        <div class="rating-prompt-nudge-actions">
+          <button
+            id="btn-rating-thumbs-up"
+            type="button"
+            class="icon-btn rating-nudge-thumb"
+            aria-label={t('rating_thumbs_up')}
+            title={t('rating_thumbs_up')}
+            onClick={handleThumbsUp}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+            </svg>
+          </button>
+          <button
+            id="btn-rating-thumbs-down"
+            type="button"
+            class="icon-btn rating-nudge-thumb"
+            aria-label={t('rating_thumbs_down')}
+            title={t('rating_thumbs_down')}
+            onClick={handleThumbsDown}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn rating-nudge-close"
+            aria-label={t('rating_close')}
+            title={t('rating_close')}
+            onClick={handleLater}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

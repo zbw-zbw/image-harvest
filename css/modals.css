@@ -1529,6 +1529,52 @@
   text-decoration: underline;
 }
 
+/* Non-blocking first ask (thumbs step on the download trigger). Sits above
+   the download toast (.toast-container is bottom: 60px, toast ~36px tall) and
+   below the modal layer; same slide-in as the toast so the two read as one
+   stack. No overlay on purpose: the user keeps clicking cards behind it. */
+.rating-prompt-nudge {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 104px;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease;
+}
+
+.rating-prompt-nudge-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-color);
+}
+
+.rating-prompt-nudge-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.rating-nudge-thumb:hover {
+  color: var(--primary-color);
+  background: var(--bg-tertiary);
+}
+
+.rating-nudge-close {
+  color: var(--text-tertiary);
+}
+
 /* Cramped sidepanel — keep the modal usable at 280px. */
 @media (max-width: 320px) {
   .rating-prompt-content {
