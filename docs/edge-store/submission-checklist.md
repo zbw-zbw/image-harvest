@@ -1,7 +1,6 @@
 # Microsoft Edge Add-ons 上架核对单（v1.2.0 → 1.2.16）
 
-> 状态：**已上架**。**Edge 线上 1.2.15**（2026-12-02 商店接口实测 version 1.2.15、lastUpdate 2026-11-26）；**CWS 线上 1.2.15**（同日 CRX 实测）。1.2.16 的 GitHub Release 已产出，两家商店均待提交。
-> 提交队列：1.2.16 待提交（Edge Partner Center 上传 `image-harvest-v1.2.16.zip`）。下一次发版从 1.2.17 起。
+> 状态：**已上架**。**Edge 线上 1.2.16**（2026-12-03 商店接口实测 version 1.2.16、lastUpdate 2026-12-02 16:12）；**CWS 线上 1.2.16**（同日 CRX 实测 manifest version 1.2.16、含 `side_panel`；详情页 Updated December 2, 2026，913 users）。下一次发版从 1.2.17 起。
 > Edge 列表图：2026-11-25 提交的 5 张截图 + 两张 tile 已生效——2026-12-02 接口实测 `screenshots` 为 5 项，不再是那张手工拼的「Visual Moods」渐变色块页。复核方法见文末。
 > 正式 URL：https://microsoftedge.microsoft.com/addons/detail/image-harvest-download-/ldcpblieinfbpgachbnnbaphkagfemaj
 > 目标：把 Image Harvest 提交到 Microsoft Edge Add-ons（Partner Center）。
@@ -56,7 +55,7 @@
 | 2026-11-25 | 1.2.12 | 待提交    | 两条可见缺陷修复：批量 ZIP 完成提示的计数被 background 回声覆盖成 1；400px 面板下 Pro 对比卡徽章挤压描述。无新增权限。认证说明存底 `docs/edge-store/certification-notes-v1.2.12.md`（正文 1,904 字符）；若 Edge 线上仍为 1.2.10，本次同时带上 1.2.11 的额度统一与配额实验移除。zip 用 tag `v1.2.12` 的 Release 产物（Edge-clean）                                                                                                                                          |
 | 2026-11-25 | 1.2.13 | Approved  | 两处「宽面板仍按 400px 计算」的布局修补：列表缩略图固定 160px（600px 面板下两边各空 ~120px）、Collection 弹窗退回单列。无新增权限、无新界面。认证说明存底 `docs/edge-store/certification-notes-v1.2.13.md`（正文 1,975 字符 / 限额 2,000）。zip 用 tag `v1.2.13` 的 Release 产物（Edge-clean），当日审核通过；接口实测 `version` = 1.2.13、`lastUpdateDate` = 2026-11-25 16:05（UTC+8）。列表素材未随之更新，见文末                                                        |
 | 2026-11-26 | 1.2.15 | Approved  | 试用到期后工具栏图标显示一次「!」；包内同时含 1.2.14（评价提示先问 works great / needs work）。本次提交当时未登记，2026-12-02 按商店事实回填：Edge version=1.2.15、lastUpdate 2026-11-26；同日 CWS CRX 实测同为 1.2.15。1.2.14 / 1.2.15 的认证说明未单独存底，内容已含在 1.2.16 稿的第 3 条。                                                                                                                                                                              |
-| 2026-12-02 | 1.2.16 | 待提交    | 评价提示「Maybe later」从纯 14 天冷却改为「14 天或再存 50 张图」二选一先到；无新增权限、无新界面。认证说明存底 `docs/edge-store/certification-notes-v1.2.16.md`（正文 1,721 字符 / 限额 2,000）。zip 用 tag `v1.2.16` 的 Release 产物（Edge-clean，排除 `.vite/`），CWS 与 Edge 共用同一份。                                                                                                                                                                               |
+| 2026-12-02 | 1.2.16 | Approved  | 评价提示「Maybe later」从纯 14 天冷却改为「14 天或再存 50 张图」二选一先到；无新增权限、无新界面。认证说明存底 `docs/edge-store/certification-notes-v1.2.16.md`（正文 1,721 字符 / 限额 2,000）。zip 用 tag `v1.2.16` 的 Release 产物（Edge-clean，排除 `.vite/`），CWS 与 Edge 共用同一份。2026-12-03 回填：当日提交当日过审（Edge lastUpdate 2026-12-02 16:12）；CWS 同步分发 1.2.16。                                                                                   |
 
 Edge 后台关键凭据（过审后回填官网/README 用）：
 
@@ -72,10 +71,12 @@ Edge 后台关键凭据（过审后回填官网/README 用）：
   返回 JSON，看 `version`、`lastUpdateDate`（epoch 秒）、`screenshots[]`、`largePromotionImage.uri`。
   2026-11-25 18:37 实测：`version` 1.2.13；`screenshots` 只有 1 项，且仍是旧图。
   2026-12-02 实测：`version` 1.2.15、`lastUpdate` 2026-11-26；`screenshots` 已为 5 项（列表素材更新已生效）。
+  2026-12-03 实测：`version` 1.2.16、`lastUpdate` 2026-12-02 16:12；`screenshots` 5 项。
 - **CWS 包版本**：`https://clients2.google.com/service/update2/crx?response=redirect&prodversion=120&acceptformat=crx2,crx3&x=id%3Diecgnjidmogebokcfnejncgnelcepffo%26uc`。
   返回的就是当前分发的 CRX；跳过 CRX3 头（`12 + header_len`）后当 zip 打开，读 `manifest.json` 的 `version`，这是浏览器真实拿到的版本。
   2026-11-25 18:37 实测：1.2.11。
   2026-12-02 实测：1.2.15。
+  2026-12-03 实测：1.2.16（1,228,077 B，manifest 含 `side_panel`，4 个 html 页面齐全）。
 - **CWS 图片是否已切**：详情页轮播数。现在是 6 项（1 视频 + 5 截图）；待审核期间一定还是旧图，审过后再核。注意第一格是视频，搜索结果的 275×175 很可能取视频海报而不是新首图——通过后要么删视频，要么把它挪到最后。
 
 判断新图是否真的上线的唯一可靠办法：取商店返回的图片字节，和仓库里的 `assets/screenshots/hero-1280.png` / `assets/promo/top-new.png` 做对比，尺寸一致且缩到 8×8 后逐格均色差 < 10 才算命中。文件名不同、数量相同都不能证明已替换。
