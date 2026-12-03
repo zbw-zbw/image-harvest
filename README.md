@@ -94,11 +94,14 @@
 
 ---
 
-## 🆕 What's New (v1.2.15)
+## 🆕 What's New (v1.2.17)
 
 > The fast-changing summary that lives at the top so you don't have to scroll to [CHANGELOG.md](./CHANGELOG.md).
 
-- 🔔 **The toolbar icon tells you when your trial ends.** If your free trial lapses and you haven't upgraded, the icon shows a small `!` once, so you can find your way back to the panel without remembering to open it. Opening the panel clears it for good.
+- ⌨️ **Keyboard navigation in the panel.** `J` / `K` move between image cards, `Space` toggles the focused card, `/` jumps to the URL filter and `?` opens a shortcuts cheat sheet (also in Settings → "In-panel shortcuts").
+- 🔍 **The empty state now says which "no images" you're looking at.** A first scan that finds nothing suggests lazy loading and offers a one-click Deep scan; if Deep scan still finds nothing, the page simply has no downloadable images.
+- ♻️ **Partial ZIP failures are recoverable.** When some images fail, the toast reports how many succeeded vs. failed and carries a "Retry N" button that re-downloads only those.
+- 🦊 **Groundwork for a Firefox build.** Every side-panel code path now checks what the browser supports, so the same bundle no longer breaks on browsers without a side panel — the popup is the only surface there. No behaviour change on Chrome or Edge.
 
 ---
 
@@ -458,7 +461,7 @@ The marketing site for Image Harvest (landing page, pricing, FAQ, license activa
 
 See [CHANGELOG.md](./CHANGELOG.md) for the full release history.
 
-**Latest**: `v1.2.14` — 👍 Two-step review prompt: a quick thumbs up/down before the store ask; "Needs work" opens the feedback form instead. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
+**Latest**: `v1.2.17` — ⌨️ Keyboard navigation in the panel (`J` / `K` / `Space` / `/` / `?`), a smarter empty state, "Retry N" for partial ZIP failures, and the Firefox groundwork. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
 
 ---
 
