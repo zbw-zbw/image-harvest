@@ -24,7 +24,7 @@
 | 1    | 统一结账归因口径          | ✅ `d51abd9`                                                                    |
 | 2    | 首日激活                  | ⛔ 前提被证伪，不产出代码                                                       |
 | 3    | SKU 结构（lifetime 主推） | ✅ 早于本计划已完成 `8127294`                                                   |
-| 4    | 同 tab 结账               | ✅ `64169eb`；税费确认待人工                                                    |
+| 4    | 同 tab 结账               | ✅ `64169eb`；税费：Creem 支持含税（产品级 `tax_mode`），切换待人工（12-03）    |
 | 5    | 到期 toolbar badge        | ✅ `463ff45` + 官网 `8b915cb`                                                   |
 | 6    | 商店分发                  | ✅ 1.2.14 于 2026-11-26 上线；1.2.15 于 2026-11-27 上线（含 batch/bulk 短描述） |
 | 7    | 12-10 复核与 go/no-go     | ⏳ 等数据                                                                       |
@@ -235,7 +235,7 @@ git commit -m "feat(analytics): unify checkout attribution across creem and payp
 
 ---
 
-## Task 4：结账 —— 同 tab 跳转（代码已完成，税费项待人工）
+## Task 4：结账 —— 同 tab 跳转（代码已完成；税费调研 12-03 完成，切换待人工）
 
 **Files:**
 
@@ -290,11 +290,9 @@ Actual: **36 files / 281 tests 全绿**；`pnpm typecheck` 与 `eslint` 干净�
 
 注：`openSpy` 需 `let openSpy: any` + 单行 `eslint-disable`，原因是 `vi.spyOn(window, "open")` 的重载推断不接受窄化的测试替身（沿用扩展仓 rating-prompt 测试的做法）。
 
-- [ ] **Step 4: 在 Creem 后台确认税费展示方式（需人工，唯一未完成项）**
+- [x] **Step 4: 在 Creem 后台确认税费展示方式（2026-12-03 调研完成，切换待人工）**
 
-登录 Creem Dashboard → 产品价格设置，确认是否支持「价格含税」。若支持，改为含税定价，价格页文案同步改为 `Prices include taxes where applicable.`；若不支持，保留 Task 3 已有的「税费在结账时计算」预告（`taxNotice`）。
-
-**此项无法由代码完成，做完在计划里打勾并记录结论。**
+Creem 产品带 `tax_mode` 字段（`inclusive | exclusive`，官方 SDK `creem@2.3.0` `TaxMode`），live 三个产品当前全部 `exclusive`。结论与建议见官网仓 `docs/DECISION-2026-12-CREEM-PAYMENTS.md`：建议三个产品切 `inclusive`，切换后 `taxNotice` / `proTaxNote` 改为「Prices include taxes where applicable.」。同时修正了本 Task 基线里「2 条因 GB 增值税 +20% 失败」的归因，见文末口径修正记录（2026-12-03）。
 
 - [x] **Step 5: 提交**
 
@@ -736,3 +734,11 @@ pnpm exec tsx scripts/scan-behavior.ts
 修正后脚本只以 `status = active` 的授权为分母：**3/5 = 60%**，高于 50% 阈值；101 条非 active 授权中有 1 条带单号，作为 context 单独打印。
 
 影响：completion rate 的分母一直是 `checkout_created`（52 条），不受本次修改影响；受影响的只是健康度判断。12-10 决策引用归因结论时以本次口径为准。
+
+---
+
+## 口径修正记录（2026-12-03）
+
+§基线证据结论 4 与 Task 4 基线都写「2 条 `payment_failed` 是 GB 增值税 +20% 在支付环节失败」。工单 `archive/creem-ticket-20261124-gb-lifetime.md` 的订单明细显示第二次尝试税为 0、应付就是 $49.99，同样 `failed`；Creem 11-24 回复不暴露拒绝码。买家看到全价照付被拒，归因应为卡或风控（商户账户 09-08 起为 elevated risk），不是价格差。
+
+影响：含税定价仍建议切（理由见官网仓 `docs/DECISION-2026-12-CREEM-PAYMENTS.md`），但它不是「GB 失败归零」的手段，后者靠 PayPal 兜底。12-10 复核读结账完成率时，这 2 条失败不应计入「税费断点」。
