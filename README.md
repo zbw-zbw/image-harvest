@@ -98,14 +98,13 @@
 
 ---
 
-## 🆕 What's New (v1.2.17)
+## 🆕 What's New (v1.2.18)
 
 > The fast-changing summary that lives at the top so you don't have to scroll to [CHANGELOG.md](./CHANGELOG.md).
 
-- ⌨️ **Keyboard navigation in the panel.** `J` / `K` move between image cards, `Space` toggles the focused card, `/` jumps to the URL filter and `?` opens a shortcuts cheat sheet (also in Settings → "In-panel shortcuts").
-- 🔍 **The empty state now says which "no images" you're looking at.** A first scan that finds nothing suggests lazy loading and offers a one-click Deep scan; if Deep scan still finds nothing, the page simply has no downloadable images.
-- ♻️ **Partial ZIP failures are recoverable.** When some images fail, the toast reports how many succeeded vs. failed and carries a "Retry N" button that re-downloads only those.
-- 🦊 **Groundwork for a Firefox build.** Every side-panel code path now checks what the browser supports, so the same bundle no longer breaks on browsers without a side panel — the popup is the only surface there. No behaviour change on Chrome or Edge.
+- 🐛 **Pro users no longer get the "Your trial has ended" banner.** The panel used to decide before your license finished verifying, so paying customers saw an upgrade nag for the first second after opening. It now waits for the verification result, and retracts immediately if you activate a license mid-session.
+- 💬 **The review ask after a download no longer blocks you.** The first ask after a successful download is a small card beside the download toast instead of a full-screen dialog, so the next batch isn't interrupted. Later reminders still open the dialog.
+- ⭐ **Easier to leave a review.** Both READMEs link to the Chrome Web Store and Edge review pages from the top row.
 
 ---
 
@@ -465,7 +464,7 @@ The marketing site for Image Harvest (landing page, pricing, FAQ, license activa
 
 See [CHANGELOG.md](./CHANGELOG.md) for the full release history.
 
-**Latest**: `v1.2.17` — ⌨️ Keyboard navigation in the panel (`J` / `K` / `Space` / `/` / `?`), a smarter empty state, "Retry N" for partial ZIP failures, and the Firefox groundwork. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
+**Latest**: `v1.2.18` — 🐛 Pro users no longer see the "Your trial has ended" upgrade banner, and 💬 the first review ask after a download is a non-blocking card instead of a dialog. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
 
 ---
 
