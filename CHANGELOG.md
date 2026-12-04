@@ -56,6 +56,10 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ## [Unreleased]
 
+---
+
+## [1.2.19] — 2026-12-03
+
 ### 🐛 Fixed
 
 - **Buying a license now retires the upgrade banner for good.** Activating a
@@ -66,6 +70,8 @@ HOW TO ADD A NEW RELEASE ENTRY
 ---
 
 ## [1.2.18] — 2026-12-03
+
+> Never submitted to a store. Its changes are included in 1.2.19.
 
 ### 🔄 Changed
 
