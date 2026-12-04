@@ -62,8 +62,9 @@ HOW TO ADD A NEW RELEASE ENTRY
   `background.service_worker`, and crxjs rewrote the manifest to that key
   alone, so the background page never started there. The Firefox build now
   adds the `scripts` fallback, declares the AMO-required data-collection
-  consent (`technicalAndInteraction`, optional) and raises the Firefox floor
-  to 140. Chrome and Edge bundles are byte-for-byte unchanged.
+  consent (`technicalAndInteraction`, optional), drops crxjs's Chrome-only
+  `use_dynamic_url` (Firefox warned about it on every load) and raises the
+  Firefox floor to 140. Chrome and Edge bundles are byte-for-byte unchanged.
 
 ---
 

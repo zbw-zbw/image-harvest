@@ -76,7 +76,7 @@ export default defineManifest({
 
   // crxjs always rewrites this key to service_worker-only, so the Firefox
   // scripts fallback is injected after bundling in vite.config.ts
-  // (firefoxBackgroundFallbackPlugin).
+  // (firefoxManifestFixupsPlugin).
   background: {
     service_worker: 'background/index.ts',
     type: 'module',

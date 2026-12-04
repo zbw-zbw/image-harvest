@@ -67,14 +67,21 @@ function e2eMarkerPlugin(): Plugin {
 }
 
 /**
- * Firefox has no background.service_worker (bug 1573659) and runs
- * background.scripts instead. crxjs rewrites the key to service_worker-only,
- * so re-add scripts after bundling; it points at the same ESM loader and
- * `type: module` still applies. Chrome builds never reach this branch.
+ * Firefox-only manifest fixups applied after crxjs writes the bundle:
+ *
+ * - Firefox has no background.service_worker (bug 1573659) and runs
+ *   background.scripts instead. crxjs rewrites the key to service_worker-only,
+ *   so re-add scripts; it points at the same ESM loader and `type: module`
+ *   still applies.
+ * - crxjs stamps `use_dynamic_url` on web_accessible_resources, which Firefox
+ *   does not know; it only logs "unexpected property" warnings on every load.
+ *   The flag is Chrome-only randomisation, so dropping it here is inert.
+ *
+ * Chrome builds never reach this branch.
  */
-function firefoxBackgroundFallbackPlugin(): Plugin {
+function firefoxManifestFixupsPlugin(): Plugin {
   return {
-    name: 'firefox-background-fallback',
+    name: 'firefox-manifest-fixups',
     closeBundle() {
       if (process.env.VITE_TARGET !== 'firefox') return;
       const file = resolve(__dirname, outDir, 'manifest.json');
@@ -83,6 +90,10 @@ function firefoxBackgroundFallbackPlugin(): Plugin {
         ...(built.background as Record<string, unknown>),
         scripts: ['service-worker-loader.js'],
       };
+      const resources = built.web_accessible_resources as Record<string, unknown>[] | undefined;
+      if (Array.isArray(resources)) {
+        for (const entry of resources) delete entry.use_dynamic_url;
+      }
       writeFileSync(file, `${JSON.stringify(built, null, 2)}\n`);
     },
   };
@@ -131,7 +142,7 @@ export default defineConfig(({ mode }) => ({
     // Copy _locales and other static dirs that crxjs doesn't handle.
     copyStaticAssetsPlugin(),
     // Re-add background.scripts for the Firefox build (see the plugin comment).
-    firefoxBackgroundFallbackPlugin(),
+    firefoxManifestFixupsPlugin(),
     // Write dist/.e2e-build when building with VITE_E2E=1 (see above).
     e2eMarkerPlugin(),
     ...(analyze
