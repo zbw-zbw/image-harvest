@@ -56,6 +56,15 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ## [Unreleased]
 
+### ✨ Added
+
+- **The Firefox package now actually loads.** Firefox has no
+  `background.service_worker`, and crxjs rewrote the manifest to that key
+  alone, so the background page never started there. The Firefox build now
+  adds the `scripts` fallback, declares the AMO-required data-collection
+  consent (`technicalAndInteraction`, optional) and raises the Firefox floor
+  to 140. Chrome and Edge bundles are byte-for-byte unchanged.
+
 ---
 
 ## [1.2.19] — 2026-12-03

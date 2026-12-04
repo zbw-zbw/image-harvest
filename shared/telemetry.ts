@@ -234,6 +234,24 @@ export async function flushNow(): Promise<void> {
 }
 
 /**
+ * Firefox 140+ manages data-collection consent itself: the manifest declares
+ * technicalAndInteraction as optional, so the user can switch it off under
+ * about:addons. Returns null when the browser exposes no such flag (Chrome),
+ * leaving the stored telemetryOptIn switch authoritative.
+ */
+async function dataCollectionGranted(): Promise<boolean | null> {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.permissions?.getAll) return null;
+    const all = (await chrome.permissions.getAll()) as unknown as { data_collection?: string[] };
+    if (!Array.isArray(all.data_collection)) return null;
+    return all.data_collection.includes('technicalAndInteraction');
+  } catch {
+    // Older engines or a restricted profile: fall back to the stored flag.
+    return null;
+  }
+}
+
+/**
  * Read the opt-in flag with caching. The first call reads from storage;
  * subsequent calls hit the in-memory cache until setOptIn() invalidates.
  * Defaults to TRUE (opt-in) when the user has never made a choice.
@@ -253,6 +271,11 @@ export async function flushNow(): Promise<void> {
  */
 export async function isOptedIn(): Promise<boolean> {
   if (optInCache !== null) return optInCache;
+  const granted = await dataCollectionGranted();
+  if (granted !== null) {
+    optInCache = granted;
+    return optInCache;
+  }
   const v = await storage.get<boolean>(STORAGE_KEY_OPT_IN);
   optInCache = v === undefined ? true : Boolean(v);
   return optInCache;

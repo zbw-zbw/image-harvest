@@ -13,7 +13,7 @@
 //
 // See `manifest.config.ts` for the typed MV3 manifest used by crxjs.
 
-import { cpSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { crx } from '@crxjs/vite-plugin';
@@ -66,6 +66,28 @@ function e2eMarkerPlugin(): Plugin {
   };
 }
 
+/**
+ * Firefox has no background.service_worker (bug 1573659) and runs
+ * background.scripts instead. crxjs rewrites the key to service_worker-only,
+ * so re-add scripts after bundling; it points at the same ESM loader and
+ * `type: module` still applies. Chrome builds never reach this branch.
+ */
+function firefoxBackgroundFallbackPlugin(): Plugin {
+  return {
+    name: 'firefox-background-fallback',
+    closeBundle() {
+      if (process.env.VITE_TARGET !== 'firefox') return;
+      const file = resolve(__dirname, outDir, 'manifest.json');
+      const built = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      built.background = {
+        ...(built.background as Record<string, unknown>),
+        scripts: ['service-worker-loader.js'],
+      };
+      writeFileSync(file, `${JSON.stringify(built, null, 2)}\n`);
+    },
+  };
+}
+
 // Toggle bundle-size analysis with `ANALYZE=1 npm run build`. The visualizer
 // emits dist/stats.html (treemap) — useful for spotting which deps dominate
 // the largest chunks. Off by default so production builds stay clean.
@@ -108,6 +130,8 @@ export default defineConfig(({ mode }) => ({
     crx({ manifest }),
     // Copy _locales and other static dirs that crxjs doesn't handle.
     copyStaticAssetsPlugin(),
+    // Re-add background.scripts for the Firefox build (see the plugin comment).
+    firefoxBackgroundFallbackPlugin(),
     // Write dist/.e2e-build when building with VITE_E2E=1 (see above).
     e2eMarkerPlugin(),
     ...(analyze

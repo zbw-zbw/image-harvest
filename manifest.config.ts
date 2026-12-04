@@ -74,6 +74,9 @@ export default defineManifest({
 
   ...(firefox ? {} : { side_panel: { default_path: 'pages/sidepanel.html' } }),
 
+  // crxjs always rewrites this key to service_worker-only, so the Firefox
+  // scripts fallback is injected after bundling in vite.config.ts
+  // (firefoxBackgroundFallbackPlugin).
   background: {
     service_worker: 'background/index.ts',
     type: 'module',
@@ -106,7 +109,22 @@ export default defineManifest({
   ...(firefox
     ? {
         browser_specific_settings: {
-          gecko: { id: 'image-harvest@kyriewen.cn', strict_min_version: '128.0' },
+          gecko: {
+            id: 'image-harvest@kyriewen.cn',
+            // 140 is the first desktop release with the built-in data-collection
+            // consent UI. Older builds would need their own consent prompt, and
+            // ESR 128 is past end of life, so raise the floor instead.
+            strict_min_version: '140.0',
+            // Telemetry carries technical/interaction metrics only (version,
+            // locale, plan, event names — never URLs or page content). AMO
+            // forbids making it an install condition, so it is optional and the
+            // user can switch it off under about:addons; shared/telemetry.ts
+            // reads that grant before sending anything.
+            data_collection_permissions: {
+              required: ['none'],
+              optional: ['technicalAndInteraction'],
+            },
+          },
         },
       }
     : {}),

@@ -161,6 +161,40 @@ describe('opt-in semantics', () => {
   });
 });
 
+// ── Firefox data-collection consent ───────────────────────────────────────
+
+describe('Firefox data-collection consent', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function stubChrome(dataCollection: string[] | undefined): void {
+    vi.stubGlobal('chrome', {
+      permissions: {
+        getAll: async () =>
+          dataCollection === undefined ? {} : { data_collection: dataCollection },
+      },
+    });
+  }
+
+  test('the browser grant wins over the stored flag', async () => {
+    await mem.set('telemetryOptIn', false);
+    stubChrome(['technicalAndInteraction']);
+    expect(await isOptedIn()).toBe(true);
+  });
+
+  test('revoking technicalAndInteraction silences telemetry', async () => {
+    stubChrome([]);
+    expect(await isOptedIn()).toBe(false);
+  });
+
+  test('browsers without the flag keep using the stored setting', async () => {
+    await mem.set('telemetryOptIn', false);
+    stubChrome(undefined);
+    expect(await isOptedIn()).toBe(false);
+  });
+});
+
 // ── unknown event + prop sanitization ─────────────────────────────────────
 
 describe('input validation', () => {
