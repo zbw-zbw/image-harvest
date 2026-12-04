@@ -58,6 +58,12 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ### ✨ Added
 
+---
+
+## [1.2.19] — 2026-12-04
+
+### ✨ Added
+
 - **The Firefox package now actually loads.** Firefox has no
   `background.service_worker`, and crxjs rewrote the manifest to that key
   alone, so the background page never started there. The Firefox build now
@@ -65,10 +71,6 @@ HOW TO ADD A NEW RELEASE ENTRY
   consent (`technicalAndInteraction`, optional), drops crxjs's Chrome-only
   `use_dynamic_url` (Firefox warned about it on every load) and raises the
   Firefox floor to 140. Chrome and Edge bundles are byte-for-byte unchanged.
-
----
-
-## [1.2.19] — 2026-12-03
 
 ### 🐛 Fixed
 
