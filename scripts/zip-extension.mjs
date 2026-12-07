@@ -87,7 +87,11 @@ if (existsSync(zipPath)) {
 // and Microsoft Edge's package validator rejects archives containing a
 // second manifest.json ("More than one manifest.json file is present in
 // the package"). Chrome tolerated it; Edge does not.
-execSync(`zip -r ${JSON.stringify(zipPath)} . -x ".vite/*"`, {
+//
+// .DS_Store is excluded because crxjs copies `_locales/` verbatim, so any
+// Finder metadata sitting in that folder ends up in the archive — store
+// reviewers see it as an unexplained binary blob.
+execSync(`zip -r ${JSON.stringify(zipPath)} . -x ".vite/*" "*.DS_Store" "__MACOSX/*"`, {
   cwd: distDir,
   stdio: 'inherit',
 });
