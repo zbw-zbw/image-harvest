@@ -17,8 +17,8 @@
 
 - ✅ Image discovery, perceptual hashing, colour extraction, and format
   conversion happen **entirely in your browser**.
-- ✅ Telemetry is **anonymous and opt-in** — you decide on first launch,
-  and you can change your mind any time in Settings.
+- ✅ Telemetry is **anonymous and on by default** — switch it off any
+  time in **Settings → Privacy**; the change applies immediately.
 - ✅ No browsing history, page URLs, page titles, image URLs, image
   contents, search queries, or text you type is ever sent to our
   servers.
@@ -97,9 +97,12 @@ If you have **never** activated a Pro license, the license server is
 
 ### 3.2 Anonymous telemetry — `image-harvest.kyriewen.cn/api/telemetry`
 
-**When:** if and only if you opted in. The opt-in modal appears on first
-launch with a clear **"Decline"** option. You can flip the switch at any
-time in **Settings → Privacy → Anonymous usage statistics**.
+**When:** by default. The payload is anonymous and disclosed in the store
+listings; no consent modal is shown. You can switch it off at any time in
+**Settings → Privacy → Share anonymous usage data** — the change applies
+immediately and any queued events are discarded. On Firefox 140+ the
+browser's own data-collection permission applies as well: revoking it in
+`about:addons` silences the SDK even if the in-product switch is on.
 
 **Sent (per batch):**
 
@@ -247,8 +250,7 @@ You are in charge of every piece of data the extension touches.
 
 | You want to…                              | Where to do it                                                                                            |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Decline telemetry on first launch         | Click **Decline** in the privacy modal that appears on first open                                         |
-| Toggle telemetry later                    | **Settings → Privacy → Anonymous usage statistics**                                                       |
+| Switch telemetry off                      | **Settings → Privacy → Share anonymous usage data** (applies immediately)                                 |
 | Erase a single download from history      | **Settings → Download History → trash icon** next to the row                                              |
 | Erase all download history                | **Settings → Download History → Clear all**                                                               |
 | Erase all collections (Pro)               | **Collections modal → Clear all**                                                                         |
@@ -320,11 +322,11 @@ When we change this policy, we will:
    change.
 3. For **material** changes (i.e. anything that expands what data we
    collect or what we do with it), surface a notice on the next panel
-   open and re-prompt for telemetry consent.
+   open linking to the updated policy, and bump the schema version.
 
 We will _never_ expand telemetry beyond the whitelist in
-`shared/telemetry-events.ts` without bumping the schema version _and_
-re-prompting.
+`shared/telemetry-events.ts` without bumping the schema version and
+updating this policy first.
 
 ---
 
@@ -335,7 +337,7 @@ can read:
 
 | Claim                                                      | Verify in                                                                                    |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Telemetry is opt-in and silent when off                    | `shared/telemetry.ts > setOptIn`, `track`                                                    |
+| Telemetry is on by default, silent when switched off       | `shared/telemetry.ts > isOptedIn`, `track`                                                   |
 | Event whitelist                                            | `shared/telemetry-events.ts > EVENTS`                                                        |
 | Property whitelist per event                               | `shared/telemetry-events.ts > EVENT_PROP_SCHEMAS`, `sanitizeEventProps`                      |
 | Only two backend endpoints                                 | grep for `kyriewen.cn` across the repo                                                       |

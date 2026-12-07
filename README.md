@@ -439,9 +439,9 @@ The Chrome Web Store has dozens of "image downloader" extensions, most released 
 ## 🔒 Privacy & Security
 
 - **All processing is local** — image extraction, hashing, color analysis, and format conversion happen entirely in your browser
-- **Anonymous usage statistics only** — we collect anonymous feature-usage event counts (no URLs, no images, no personal data) to improve the product; images, page content, and personal data never leave your device
+- **Anonymous usage statistics only** — we collect anonymous feature-usage event counts plus a random install ID hashed on your device (no URLs, no images, no personal data) to improve the product; you can switch this off in Settings → Privacy
 - **No third-party trackers** — no Google Analytics, no Mixpanel, no ad networks; telemetry goes only to our own endpoint
-- **You're always in control** — uninstalling the extension wipes every locally-stored byte
+- **You're always in control** — telemetry is one switch away from off, and uninstalling the extension wipes every locally-stored byte
 
 ---
 

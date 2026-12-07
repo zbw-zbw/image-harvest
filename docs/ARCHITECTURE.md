@@ -312,7 +312,7 @@ image-harvest/
 │   ├── collection.ts           ─   IndexedDB CRUD for the Favorites store (Pro tier 6+)
 │   ├── license.ts              ─   activate / deactivate / isProUser with 7d offline grace
 │   ├── trial.ts                ─   7-day Pro trial sentinel (one-shot per install)
-│   ├── telemetry.ts            ─   Anonymous opt-in event SDK
+│   ├── telemetry.ts            ─   Anonymous usage-event SDK (on by default)
 │   ├── telemetry-events.ts     ─   The whitelist of event names + per-event prop schemas
 │   ├── ab-experiment.ts        ─   Pro-upsell A/B bucket assignment
 │   ├── paywall-state.ts        ─   Paywall display gating state machine
@@ -612,8 +612,9 @@ sequence is:
 3. Seed telemetry envelope (version / locale / plan / A/B bucket).
 4. Fire `EXTENSION_FIRST_OPEN` event exactly once per install (gated by
    `_telemetry_first_open_at` flag in `chrome.storage.local`).
-5. Show the **privacy opt-in modal** if the user has never decided
-   (gated by `_telemetry_opt_in_decided` flag).
+5. Sync the **Settings → Privacy** telemetry switch with `isOptedIn()`.
+   There is no consent modal: telemetry is on by default, the switch is
+   an unconditional opt-out (see §14).
 6. `mountPreactComponents()` — swaps mount points for every modal /
    indicator before any other code reads DOM refs.
 7. `cacheElements()` — populates `elements: {[key]: HTMLElement}` so
@@ -627,8 +628,9 @@ sequence is:
 12. `loadCurrentTab(false, true)` — kick off the first scan.
 
 The order matters. Move step 6 below step 9 and bindings target stale
-DOM nodes; move step 2 below step 5 and the privacy modal renders in
-English regardless of user locale.
+DOM nodes; move step 2 below step 5 and every `data-i18n` label
+(including the Privacy section) renders in English regardless of user
+locale.
 
 ### `state.ts` — the global mutable bag
 
@@ -666,7 +668,7 @@ faster than re-querying the DOM and avoids stale-ref bugs after
 | Image grid render loop                          | Preact `ImageGrid.tsx` (virtua)    | virtualized list of 1000+ cards                |
 | Modals (settings, multi-tab, dedup, collection) | Preact `*Modal.tsx`                | `SettingsModal.tsx`, `MultitabModal.tsx`, etc. |
 | Toasts, badges, indicators                      | Preact `*.tsx`                     | `ToastContainer.tsx`, `LiveIndicator.tsx`      |
-| Privacy / Pro upsell                            | Preact `*Modal.tsx`                | `PrivacyOptInModal.tsx`, `ProUpgradeModal.tsx` |
+| Pro upsell                                      | Preact `*Modal.tsx`                | `ProUpgradeModal.tsx`                          |
 
 The boundary is "components that own complex internal state should be
 Preact; everything else stays vanilla". Don't migrate vanilla code to
@@ -949,22 +951,21 @@ across machines.
 
 The bulk of persistent state.
 
-| Key                         | Shape                                  | Owner                                           | Notes                                                                   |
-| --------------------------- | -------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| `appSettings`               | `AppSettings`                          | `storage.{get,save}AppSettings`                 | Theme / density / display mode / live-monitoring / size limits          |
-| `downloadHistory`           | `DownloadRecord[]`                     | `storage.{get,add,remove,clear}DownloadHistory` | Capped at `LIMITS.MAX_DOWNLOAD_HISTORY = 20`                            |
-| `licenseData`               | `LicenseData`                          | `license.{save,get,clear}LicenseData`           | Pro plan, expiry, instance id, last verified                            |
-| `instanceId`                | `string`                               | `license.getOrCreateInstanceId`                 | Stable per-install id for license activation                            |
-| `telemetryOptIn`            | `boolean`                              | `telemetry.{is,set}OptIn`                       | Defaults to `true` until user makes an explicit choice                  |
-| `telemetryQueue`            | `TelemetryEvent[]`                     | internal to telemetry SDK                       | Persisted retry queue; capped at `TELEMETRY_MAX_QUEUE = 100`            |
-| `telemetryInstanceHash`     | `string`                               | internal to telemetry SDK                       | SHA-256 truncated; never sent raw                                       |
-| `telemetryInstanceId`       | `string`                               | internal to telemetry SDK                       | Source of the hash; **never sent**                                      |
-| `_telemetry_first_open_at`  | `number`                               | `sidepanel/init.ts`                             | Timestamp of first successful boot — gates `EXTENSION_FIRST_OPEN` event |
-| `_telemetry_opt_in_decided` | `boolean`                              | `PrivacyOptInModal`                             | Set to `true` on first user choice; gates the modal                     |
-| `trialState`                | `{startedAt, expiresAt}`               | `shared/trial.ts`                               | One-shot 7-day Pro trial sentinel                                       |
-| `proUpsellBucket`           | `'A' \| 'B'`                           | `shared/ab-experiment.ts`                       | Stable A/B bucket per install                                           |
-| `paywallState`              | `{lastShownAt, dismissals, ...}`       | `shared/paywall-state.ts`                       | Soft vs hard paywall escalation tracking                                |
-| `ratingPromptState`         | `{lastShownAt, dismissals, downloads}` | `shared/rating-prompt-state.ts`                 | "Leave a review" cooldown                                               |
+| Key                        | Shape                                  | Owner                                           | Notes                                                                   |
+| -------------------------- | -------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------- |
+| `appSettings`              | `AppSettings`                          | `storage.{get,save}AppSettings`                 | Theme / density / display mode / live-monitoring / size limits          |
+| `downloadHistory`          | `DownloadRecord[]`                     | `storage.{get,add,remove,clear}DownloadHistory` | Capped at `LIMITS.MAX_DOWNLOAD_HISTORY = 20`                            |
+| `licenseData`              | `LicenseData`                          | `license.{save,get,clear}LicenseData`           | Pro plan, expiry, instance id, last verified                            |
+| `instanceId`               | `string`                               | `license.getOrCreateInstanceId`                 | Stable per-install id for license activation                            |
+| `telemetryOptIn`           | `boolean`                              | `telemetry.{is,set}OptIn`                       | Absent = on; `false` is an unconditional opt-out                        |
+| `telemetryQueue`           | `TelemetryEvent[]`                     | internal to telemetry SDK                       | Persisted retry queue; capped at `TELEMETRY_MAX_QUEUE = 100`            |
+| `telemetryInstanceHash`    | `string`                               | internal to telemetry SDK                       | SHA-256 truncated; never sent raw                                       |
+| `telemetryInstanceId`      | `string`                               | internal to telemetry SDK                       | Source of the hash; **never sent**                                      |
+| `_telemetry_first_open_at` | `number`                               | `sidepanel/init.ts`                             | Timestamp of first successful boot — gates `EXTENSION_FIRST_OPEN` event |
+| `trialState`               | `{startedAt, expiresAt}`               | `shared/trial.ts`                               | One-shot 7-day Pro trial sentinel                                       |
+| `proUpsellBucket`          | `'A' \| 'B'`                           | `shared/ab-experiment.ts`                       | Stable A/B bucket per install                                           |
+| `paywallState`             | `{lastShownAt, dismissals, ...}`       | `shared/paywall-state.ts`                       | Soft vs hard paywall escalation tracking                                |
+| `ratingPromptState`        | `{lastShownAt, dismissals, downloads}` | `shared/rating-prompt-state.ts`                 | "Leave a review" cooldown                                               |
 
 ### `chrome.storage.session` (in-memory, cleared on browser restart)
 

@@ -62,7 +62,7 @@ Vollständig übersetzt in 15 Sprachen: English, 简体中文, 繁體中文, 日
 
 🔒 Privatsphäre zuerst
 
-Image Harvest verarbeitet alles lokal in deinem Browser. Keine Bilder, URLs oder persönlichen Daten verlassen dein Gerät. Anonyme Nutzungsstatistiken (nur Ereigniszähler — keine URLs, Bilder oder Kennungen) werden standardmäßig gesendet, um die Erweiterung zu verbessern; du kannst sie jederzeit unter Einstellungen → Anonyme Nutzungsdaten teilen deaktivieren.
+Image Harvest verarbeitet alles lokal in deinem Browser. Keine Bilder, URLs oder persönlichen Daten verlassen dein Gerät. Anonyme Nutzungsstatistiken (Ereigniszähler plus eine zufällige Installations-ID, auf deinem Gerät gehasht und nie mit dir verknüpft — keine URLs, keine Bilder, kein Konto) werden standardmäßig gesendet, um die Erweiterung zu verbessern; du kannst sie jederzeit unter Einstellungen → Datenschutz → Anonyme Nutzungsdaten teilen deaktivieren.
 
 ⌨️ Tastenkürzel
 

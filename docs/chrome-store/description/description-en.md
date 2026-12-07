@@ -62,7 +62,7 @@ Fully translated into 15 languages: English, 简体中文, 繁體中文, 日本�
 
 🔒 Privacy First
 
-Image Harvest processes everything locally in your browser. No images, URLs, or personal data ever leave your device. Anonymous usage statistics (event counts only — no URLs, no images, no identifiers) are sent by default to help improve the extension; you can switch them off anytime in Settings → Share anonymous usage data.
+Image Harvest processes everything locally in your browser. No images, URLs, or personal data ever leave your device. Anonymous usage statistics (feature event counts plus a random install ID, hashed on your device and never linked to you — no URLs, no images, no account) are sent by default to help improve the extension; you can switch them off anytime in Settings → Privacy → Share anonymous usage data.
 
 ⌨️ Keyboard Shortcuts
 

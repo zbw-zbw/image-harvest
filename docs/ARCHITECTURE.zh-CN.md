@@ -293,7 +293,7 @@ image-harvest/
 │   ├── collection.ts           ─   IndexedDB 收藏库 CRUD（Pro 第 6+ 张时启用）
 │   ├── license.ts              ─   activate / deactivate / isProUser，含 7 天离线宽限
 │   ├── trial.ts                ─   一次性 7 天 Pro 试用哨兵
-│   ├── telemetry.ts            ─   匿名 opt-in 事件 SDK
+│   ├── telemetry.ts            ─   匿名使用事件 SDK（默认开启）
 │   ├── telemetry-events.ts     ─   事件名白名单 + 每事件 prop schema
 │   ├── ab-experiment.ts        ─   Pro 引导 A/B 桶分配
 │   ├── paywall-state.ts        ─   付费墙展示状态机
@@ -564,8 +564,8 @@ export async function extractXxxImages(images: Map<string, ImageItem>): Promise<
 3. 给遥测 envelope 注入元信息（version / locale / plan / A/B 桶）。
 4. 每个安装恰好触发一次 `EXTENSION_FIRST_OPEN` 事件（由
    `chrome.storage.local._telemetry_first_open_at` 标记位守卫）。
-5. 如果用户从未做过选择，弹出**隐私 opt-in 模态框**（由
-   `_telemetry_opt_in_decided` 标记位守卫）。
+5. 用 `isOptedIn()` 同步 **设置 → 隐私** 的遥测开关。没有同意弹窗：
+   遥测默认开启，开关是无条件退出（见 §14）。
 6. `mountPreactComponents()` —— 在其他代码读取 DOM 引用之前，把每个
    模态框 / 指示器的挂载点替换好。
 7. `cacheElements()` —— 填充 `elements: {[key]: HTMLElement}`，让命令式
@@ -578,7 +578,7 @@ export async function extractXxxImages(images: Map<string, ImageItem>): Promise<
 12. `loadCurrentTab(false, true)` —— 启动首次扫描。
 
 顺序很关键。把 6 移到 9 之后，绑定会指向陈旧的 DOM 节点；把 2 移到 5
-之后，无论用户语言是什么，隐私模态框都会以英文渲染。
+之后，包括隐私区在内的所有 `data-i18n` 标签都会以英文渲染。
 
 ### `state.ts` —— 全局可变包
 
@@ -614,7 +614,7 @@ Preact 组件通过 `useStore(selector)`（在 `components/storeHook.ts` 中）
 | 图片网格渲染循环                   | Preact `ImageGrid.tsx`（virtua） | 1000+ 卡片的虚拟化列表                         |
 | 模态框（设置、多标签、去重、收藏） | Preact `*Modal.tsx`              | `SettingsModal.tsx`、`MultitabModal.tsx` 等    |
 | Toast、徽章、指示器                | Preact `*.tsx`                   | `ToastContainer.tsx`、`LiveIndicator.tsx`      |
-| 隐私 / Pro 引导                    | Preact `*Modal.tsx`              | `PrivacyOptInModal.tsx`、`ProUpgradeModal.tsx` |
+| Pro 引导                           | Preact `*Modal.tsx`              | `ProUpgradeModal.tsx`                          |
 
 边界是"持有复杂内部状态的组件应当 Preact；其他都保持原生"。**不要**为
 了一致性而把原生代码迁到 Preact —— bundle 预算是硬约束。
@@ -877,22 +877,21 @@ ERROR_CODES`）。侧边栏 UI 把每个 code 映射到 `_locales/*/messages.jso
 
 绝大部分持久化状态。
 
-| Key                         | 形态                                   | 拥有者                                          | 备注                                                     |
-| --------------------------- | -------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| `appSettings`               | `AppSettings`                          | `storage.{get,save}AppSettings`                 | 主题 / 密度 / 显示模式 / 实时监控 / 尺寸限制             |
-| `downloadHistory`           | `DownloadRecord[]`                     | `storage.{get,add,remove,clear}DownloadHistory` | 上限 `LIMITS.MAX_DOWNLOAD_HISTORY = 20`                  |
-| `licenseData`               | `LicenseData`                          | `license.{save,get,clear}LicenseData`           | Pro 计划、过期时间、实例 id、最后校验                    |
-| `instanceId`                | `string`                               | `license.getOrCreateInstanceId`                 | License 激活用的稳定每安装 id                            |
-| `telemetryOptIn`            | `boolean`                              | `telemetry.{is,set}OptIn`                       | 用户做出明确选择前默认 `true`                            |
-| `telemetryQueue`            | `TelemetryEvent[]`                     | telemetry SDK 内部                              | 持久化的重试队列；上限 `TELEMETRY_MAX_QUEUE = 100`       |
-| `telemetryInstanceHash`     | `string`                               | telemetry SDK 内部                              | SHA-256 截断；永不上报原始值                             |
-| `telemetryInstanceId`       | `string`                               | telemetry SDK 内部                              | 哈希的来源；**永不发送**                                 |
-| `_telemetry_first_open_at`  | `number`                               | `sidepanel/init.ts`                             | 首次成功启动的时间戳 —— 守卫 `EXTENSION_FIRST_OPEN` 事件 |
-| `_telemetry_opt_in_decided` | `boolean`                              | `PrivacyOptInModal`                             | 用户首次选择后置 `true`；守卫弹窗                        |
-| `trialState`                | `{startedAt, expiresAt}`               | `shared/trial.ts`                               | 一次性 7 天 Pro 试用哨兵                                 |
-| `proUpsellBucket`           | `'A' \| 'B'`                           | `shared/ab-experiment.ts`                       | 每安装稳定 A/B 桶                                        |
-| `paywallState`              | `{lastShownAt, dismissals, ...}`       | `shared/paywall-state.ts`                       | 软付费墙 vs 硬付费墙升级跟踪                             |
-| `ratingPromptState`         | `{lastShownAt, dismissals, downloads}` | `shared/rating-prompt-state.ts`                 | "好评请求"冷却                                           |
+| Key                        | 形态                                   | 拥有者                                          | 备注                                                     |
+| -------------------------- | -------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
+| `appSettings`              | `AppSettings`                          | `storage.{get,save}AppSettings`                 | 主题 / 密度 / 显示模式 / 实时监控 / 尺寸限制             |
+| `downloadHistory`          | `DownloadRecord[]`                     | `storage.{get,add,remove,clear}DownloadHistory` | 上限 `LIMITS.MAX_DOWNLOAD_HISTORY = 20`                  |
+| `licenseData`              | `LicenseData`                          | `license.{save,get,clear}LicenseData`           | Pro 计划、过期时间、实例 id、最后校验                    |
+| `instanceId`               | `string`                               | `license.getOrCreateInstanceId`                 | License 激活用的稳定每安装 id                            |
+| `telemetryOptIn`           | `boolean`                              | `telemetry.{is,set}OptIn`                       | 缺省即开启；`false` 是无条件退出                         |
+| `telemetryQueue`           | `TelemetryEvent[]`                     | telemetry SDK 内部                              | 持久化的重试队列；上限 `TELEMETRY_MAX_QUEUE = 100`       |
+| `telemetryInstanceHash`    | `string`                               | telemetry SDK 内部                              | SHA-256 截断；永不上报原始值                             |
+| `telemetryInstanceId`      | `string`                               | telemetry SDK 内部                              | 哈希的来源；**永不发送**                                 |
+| `_telemetry_first_open_at` | `number`                               | `sidepanel/init.ts`                             | 首次成功启动的时间戳 —— 守卫 `EXTENSION_FIRST_OPEN` 事件 |
+| `trialState`               | `{startedAt, expiresAt}`               | `shared/trial.ts`                               | 一次性 7 天 Pro 试用哨兵                                 |
+| `proUpsellBucket`          | `'A' \| 'B'`                           | `shared/ab-experiment.ts`                       | 每安装稳定 A/B 桶                                        |
+| `paywallState`             | `{lastShownAt, dismissals, ...}`       | `shared/paywall-state.ts`                       | 软付费墙 vs 硬付费墙升级跟踪                             |
+| `ratingPromptState`        | `{lastShownAt, dismissals, downloads}` | `shared/rating-prompt-state.ts`                 | "好评请求"冷却                                           |
 
 ### `chrome.storage.session`（内存中，浏览器重启清空）
 
@@ -1688,7 +1687,7 @@ OAuth tokens 而我们刻意没有把它们存到 CI secrets（被盗的 token �
 | **强制（Enforcement）**         | 把 `isPro: false` 的用户挡在功能外（要么禁用按钮，要么弹付费墙）。                                                           |
 | **宽限期（Grace period）**      | 7 天窗口，已知有效但当前离线的 license 仍解析为 `isPro: true`。                                                              |
 | **首日打开（First-day open）**  | 安装后首次成功面板启动；恰好触发一次 `EXTENSION_FIRST_OPEN` 遥测事件。                                                       |
-| **opt-in 遥测**                 | 默认 **on**；用户可在隐私模态框 / 设置里关闭。**永不**收集 PII。                                                             |
+| **匿名遥测**                    | 默认 **on**；用户可在 设置 → 隐私 → 分享匿名使用数据 关闭（改动即生效）。**永不**收集 PII。                                  |
 | **付费墙（Paywall）**           | 用户尝试 Pro 功能时显示的 Pro 升级提示模态框。"软" = 横幅，"硬" = 阻塞模态框。                                               |
 | **A/B 桶**                      | 每安装稳定的 `'A' \| 'B'`，自动盖到声明 `abBucket` schema 的 telemetry 事件上。                                              |
 | **pHash**                       | 感知哈希。从图片中导出的 64-bit DCT-based 哈希；汉明距离衡量视觉相似度。                                                     |

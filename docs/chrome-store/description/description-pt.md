@@ -62,7 +62,7 @@ Totalmente traduzido para 15 idiomas: English, 简体中文, 繁體中文, 日�
 
 🔒 Privacidade em Primeiro Lugar
 
-O Image Harvest processa tudo localmente no seu navegador. Nenhuma imagem, URL ou dado pessoal sai do seu dispositivo. Estatísticas anônimas de uso (apenas contagens de eventos — sem URLs, imagens ou identificadores) são enviadas por padrão para ajudar a melhorar a extensão; você pode desativá-las a qualquer momento em Configurações → Compartilhar dados de uso anônimos.
+O Image Harvest processa tudo localmente no seu navegador. Nenhuma imagem, URL ou dado pessoal sai do seu dispositivo. Estatísticas anônimas de uso (contagens de eventos e um ID de instalação aleatório, com hash no seu dispositivo e nunca vinculado a você — sem URLs, sem imagens, sem conta) são enviadas por padrão para ajudar a melhorar a extensão; você pode desativá-las a qualquer momento em Configurações → Privacidade → Compartilhar dados de uso anônimos.
 
 ⌨️ Atalhos de Teclado
 
