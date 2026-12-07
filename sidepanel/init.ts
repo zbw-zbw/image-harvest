@@ -115,6 +115,16 @@ function isExtensionContextValid(): boolean {
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let reconnectAttempts = 0;
 
+/**
+ * True only in the Firefox build, where the manifest declares gecko
+ * data_collection_permissions. Chrome/Edge builds carry no gecko block, so
+ * asking for a grant there would be a guaranteed error.
+ */
+function needsDataCollectionRequest(): boolean {
+  const manifest = chrome.runtime.getManifest() as { browser_specific_settings?: unknown };
+  return Boolean(manifest.browser_specific_settings);
+}
+
 function connectToBackground(): void {
   try {
     const port = chrome.runtime.connect({ name: 'image-harvest-ui' });
@@ -1027,8 +1037,31 @@ function bindEvents(): void {
   // off the save path is what stops an unrelated settings save from muting
   // an install (the v1.0.6–v1.0.15 bug).
   if (elements.settingTelemetry) {
-    elements.settingTelemetry.addEventListener('change', () => {
-      void setOptIn((elements.settingTelemetry as HTMLInputElement).checked);
+    const telemetryBox = elements.settingTelemetry as HTMLInputElement;
+    telemetryBox.addEventListener('change', () => {
+      void (async () => {
+        // Firefox 140+ gates data_collection on its own grant and only lets us
+        // ask inside a user action — this change handler is one. Asking here is
+        // what makes the checkbox mean something there; a denied prompt turns
+        // the box back off instead of leaving a switch that does nothing.
+        // Chrome/Edge builds have no gecko block, so the request is skipped.
+        if (telemetryBox.checked && needsDataCollectionRequest()) {
+          try {
+            const request = {
+              data_collection: ['technicalAndInteraction'],
+            } as unknown as chrome.permissions.Permissions;
+            if (!(await chrome.permissions.request(request))) {
+              telemetryBox.checked = false;
+              await setOptIn(false);
+              return;
+            }
+          } catch {
+            // Prompt unavailable (locked-down profile): fall through, the
+            // browser grant is still consulted by isOptedIn().
+          }
+        }
+        await setOptIn(telemetryBox.checked);
+      })();
     });
   }
 

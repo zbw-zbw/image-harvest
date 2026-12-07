@@ -102,7 +102,9 @@ listings; no consent modal is shown. You can switch it off at any time in
 **Settings → Privacy → Share anonymous usage data** — the change applies
 immediately and any queued events are discarded. On Firefox 140+ the
 browser's own data-collection permission applies as well: revoking it in
-`about:addons` silences the SDK even if the in-product switch is on.
+`about:addons` silences the SDK even if the in-product switch is on, and
+switching it back on here asks Firefox for that permission — so the
+checkbox always reflects what actually happens.
 
 **Sent (per batch):**
 
