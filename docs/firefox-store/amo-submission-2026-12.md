@@ -26,7 +26,7 @@ cd image-harvest
 npm run build:firefox && npm run zip:firefox   # 产物：image-harvest-firefox-v1.2.20.zip
 ```
 
-- 现成文件：本机构建产物 `image-harvest-firefox-v1.2.20.zip`（1,233,656 B）。Release 只挂 Chrome 包（`release.yml` 只跑 `npm run build`），Firefox 包需从本机上传，或手动补挂到 Release
+- 现成文件：本机构建产物 `image-harvest-firefox-v1.2.20.zip`（1,232,905 B，112 个文件，已排除 `.vite/` 与 `.DS_Store`）。Release 只挂 Chrome 包（`release.yml` 只跑 `npm run build`），Firefox 包从本机上传
 - AMO 接受 zip，不接受 crx
 - 上传前解包核对（grep 一次即可，别靠记忆）：
 
@@ -46,17 +46,20 @@ npm run build:firefox && npm run zip:firefox   # 产物：image-harvest-firefox-
 
 ## 3. Listing 字段（可直接粘贴）
 
-| 字段        | 值                                                                                                                             | 说明                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Name        | `Image Harvest - Batch Image Downloader`                                                                                       | 39 字符，与 CWS 同名，保持品牌一致                                        |
-| Summary     | `Batch and bulk image downloader. Finds every image on a page, saves as ZIP, multi-tab extract, AI tags, duplicate detection.` | 124 字符（AMO 限额 250），真源是 `_locales/en/messages.json` 的 `extDesc` |
-| Description | `docs/chrome-store/description/description-en.md` 全文原样粘贴                                                                 | 纯文本即可；emoji 小标题在 AMO 描述页能正常显示，无需改写成 HTML          |
-| Category    | **Download Management**                                                                                                        | 首选：产品本体是批量下载器。若表单里没有该项，退到 Photos, Music & Videos |
-| Tags        | `image downloader`, `batch download`, `bulk images`, `image extractor`, `save images`, `zip`, `lazy load`, `webp`              | 8 个；上限以提交页为准                                                    |
-| License     | MIT                                                                                                                            | 与仓库 `LICENSE` 一致                                                     |
-| Homepage    | `https://image-harvest.kyriewen.cn`                                                                                            |                                                                           |
-| Support     | `support@kyriewen.cn`（Support site 留官网 `https://image-harvest.kyriewen.cn/faq`）                                           | 官网没有独立的 /support 路由                                              |
-| Privacy     | `https://image-harvest.kyriewen.cn/privacy`                                                                                    | AMO 要求必填                                                              |
+| 字段               | 值                                                                                                                             | 说明                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Name               | `Image Harvest - Batch Image Downloader`                                                                                       | 39 字符，与 CWS 同名，保持品牌一致                                                                                                |
+| Summary            | `Batch and bulk image downloader. Finds every image on a page, saves as ZIP, multi-tab extract, AI tags, duplicate detection.` | 124 字符（AMO 限额 250），真源是 `_locales/en/messages.json` 的 `extDesc`                                                         |
+| Description        | `docs/chrome-store/description/description-en.md` 全文原样粘贴                                                                 | 纯文本即可；emoji 小标题在 AMO 描述页能正常显示，无需改写成 HTML                                                                  |
+| Category           | **Download Management** + **Photos, Music & Videos**                                                                           | Firefox 分类上限 2，两个都选；分类页已核存在                                                                                      |
+| Requires payment   | 勾 **Yes**                                                                                                                     | 拍板结论：Pro（无限 ZIP / Deep Scan / 多引擎反查 / AI 标签）需付费解锁，免费额度只是受限可用；描述里已写明 free with optional Pro |
+| Experimental       | 不勾                                                                                                                           | 正式版                                                                                                                            |
+| Android categories | 留空                                                                                                                           | Firefox 版不支持 Android                                                                                                          |
+| Tags               | `image downloader`, `batch download`, `bulk images`, `image extractor`, `save images`, `zip`, `lazy load`, `webp`              | 8 个；上限以提交页为准                                                                                                            |
+| License            | MIT                                                                                                                            | 与仓库 `LICENSE` 一致                                                                                                             |
+| Homepage           | `https://image-harvest.kyriewen.cn`                                                                                            |                                                                                                                                   |
+| Support            | `support@kyriewen.cn`（Support site 留官网 `https://image-harvest.kyriewen.cn/faq`）                                           | 官网没有独立的 /support 路由                                                                                                      |
+| Privacy            | `https://image-harvest.kyriewen.cn/privacy`                                                                                    | AMO 要求必填                                                                                                                      |
 
 ---
 
@@ -136,25 +139,21 @@ Privacy policy: https://image-harvest.kyriewen.cn/privacy
 
 提交内容：
 
-1. 勾选「This add-on contains minified, generated or otherwise unreadable code」
-2. 源码：仓库 `v1.2.20` tag 的归档（`https://github.com/zbw-zbw/image-harvest/archive/refs/tags/v1.2.20.zip`），或 `git archive --format=zip -o image-harvest-src-v1.2.20.zip v1.2.20`
-3. 构建说明（贴进说明框）：
+1. 勾选「This add-on contains minified, generated or otherwise unreadable code」（向导原文：Does your add-on contain minified, generated or otherwise unreadable code? → Yes）
+2. 源码包已生成：`image-harvest-src-v1.2.20.zip`（22,585,246 B，473 个文件）= tag `v1.2.20` 的 `git archive` + 包内根目录一份 `AMO_BUILD.md`
+3. `AMO_BUILD.md` 的真源是 `docs/firefox-store/amo-build-instructions.md`，写了审核员重建要用到的三件事：Node/npm 版本与命令序列、Firefox 产物与 Chrome 产物的两处 manifest 差异、以及包内唯一无法逐字节复现的文件（crxjs 生成的孤立 `.map`，名字随构建目录深度变化，无代码引用）
+4. 重建已验证（实跑，非纸面）：源码包解到临时目录 → `npm ci`（不加 `--legacy-peer-deps` 也退出 0）→ `npm run build:firefox`，产物与提交包的**文件列表和哈希一致**，差异仅打包时排除的 `.vite/manifest.json` 与上述 `.map`
+5. 需要重新生成源码包时：
 
-```
-Build with Node 24 (tested with v24.14.1).
-
-  npm ci
-  npm run build:firefox     # VITE_TARGET=firefox vite build -> dist-firefox/
-  npm run zip:firefox       # optional: reproduces image-harvest-firefox-v1.2.20.zip
-
-No environment variables are required; VITE_API_BASE defaults to
-https://image-harvest.kyriewen.cn when unset.
-
-Third-party libraries are installed from npm using the committed
-package-lock.json and are unmodified.
+```bash
+git archive --format=zip --prefix=image-harvest-v1.2.20/ -o /tmp/base.zip v1.2.20
+cd /tmp && unzip -q base.zip
+cp <repo>/docs/firefox-store/amo-build-instructions.md image-harvest-v1.2.20/AMO_BUILD.md
+zip -qr <repo>/image-harvest-src-v1.2.20.zip image-harvest-v1.2.20
 ```
 
 > `dist-firefox/` 只多两处 Firefox 专属改动，都在 `vite.config.ts` 的 `firefoxManifestFixupsPlugin` 里：补 `background.scripts`、删 `web_accessible_resources[*].use_dynamic_url`。审核员若问产物与源码差异，指这一处。
+> 若提交页另有说明输入框，粘 `AMO_BUILD.md` 的 Build 段即可，不要与包内版本写成两套说法。
 
 ---
 

@@ -18,6 +18,7 @@ dist-firefox/
 # zips under /releases/ checked in for historical reference.
 /image-harvest-v*.zip
 /image-harvest-firefox-v*.zip
+/image-harvest-src-v*.zip
 !/releases/image-harvest-v*.zip
 
 # Playwright e2e artifacts
