@@ -527,6 +527,31 @@ computed gates: 2/3 measured, 0 pass · plus the completion gate
 
 两步式评分的 11-30 中期读数：`rating_prompt_sentiment` 仅 4 个事件（4 up / 0 down），`up → rate` 0/4，提示曝光 16 installs/4 天。样本不足不能下结论，但曝光速度与「先投 50 次下载才问」的高门槛一致。
 
+**12-07 预读（各脚本实跑；12-10 正式复核前的一次体检）：**
+
+```
+lifetime share of new paid  — (0/0)                 >= 80%       UNTESTED
+  11-24 后仍 0 笔新 license。但 12-03 首次出现切换后的 lifetime checkout_started：
+  ch_49vZwuyIFRdKTlz29vMNLb、ch_WVraMLrCnrrYDzuYHgG0P（03:31 / 03:40，inclusive 计税），
+  两笔都停在 created，没有 completed / cancelled。0.6 的「lifetime checkout_started 二值信号」
+  因此已提前转 TRUE；但「有单开始」 ≠ 「有单成」，lifetime 占比门槛仍缺数据
+
+trial -> paid (all-time)    0.11% (3/2692)          >= 0.40%     FAIL
+  分母较 11-30（2587）增 105 个新 trial，分子仍是 3
+
+trial badge reach           66.16% (690/1043)       >= 60%       PASS
+  11-30 的 53.43% 已越过门槛：分母增 51、分子增 160，补触达仍在爬
+
+24h checkout completion     1.8% (1/56)             >= 20%       FAIL
+  creem 1/22 = 4.5%、paypal 0/34；按套餐 monthly 1/28、lifetime 0/21、yearly 0/7
+  分母含全部历史 created 行，是下界；attribution health 3/5 active = 60%
+
+computed gates: 2/3 measured, 1 pass · plus the completion gate
+→ 门槛内 1 通过 / 1 失败 / 1 未测，加第四个门槛失败：最优也只有 2 个达标，落在灰区
+```
+
+评级漏斗同期（`rating-funnel.ts`，90 天窗口）：两步式构建 shown 34、投票 10（10 up / 0 down）、`up → rate` **2/10 = 20.0%**，低于 ≥25% 硬指标；曝光 11-30 的 19 → 34。`funnel-baseline.ts` 版本渗透已见 1.2.19（594 installs / 7 天）——双商店 12-04 上线后下载触发卡片才开始覆盖到用户，口径从 12-04 起算。
+
 - [ ] **Step 2: 只看四个数**
 
 | 指标              | 11-26 基线                                             | 12-10 门槛 | 未达标的处理                                   |
