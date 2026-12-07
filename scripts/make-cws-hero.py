@@ -50,6 +50,11 @@ SUB = (226, 245, 218)
 PANEL_CROP = (680, 0, 1280, 800)
 PANEL_SRC = SCREENS / "batch-select-1280.png"
 
+# The popup capture: the card sits at x 667-1267, y 10-605, with the page
+# visible around it. Cropping to the card itself is what makes the AMO hero
+# read as the Firefox shape rather than a resized browser window.
+POPUP_CROP = (667, 10, 1268, 606)
+
 
 def font(spec, size):
     path, index = spec
@@ -91,13 +96,14 @@ def backdrop(w, h):
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
-def panel_capture(w, h, crop=PANEL_CROP):
-    shot = Image.open(PANEL_SRC).convert("RGB").crop(crop)
+def panel_capture(w, h, crop=PANEL_CROP, src=PANEL_SRC):
+    shot = Image.open(src).convert("RGB").crop(crop)
     return shot.resize((w, h), Image.LANCZOS).convert("RGBA")
 
 
-def paste_panel(canvas, x, y, w, h, radius=20, crop=PANEL_CROP, shadow_offset=(0, 12)):
-    shot = panel_capture(w, h, crop)
+def paste_panel(canvas, x, y, w, h, radius=20, crop=PANEL_CROP, shadow_offset=(0, 12),
+                src=PANEL_SRC):
+    shot = panel_capture(w, h, crop, src)
     mask = Image.new("L", (w, h), 0)
     box = ImageDraw.Draw(mask)
     if radius:
@@ -148,21 +154,8 @@ def pill(draw, x, baseline, text, size=22, pad_x=22, pad_y=13):
     draw.text((x + pad_x, baseline), text, font=f, fill=(31, 92, 26), anchor="ls")
 
 
-def write_hero(path):
-    W, H = 1280, 800
-    canvas = backdrop(W, H)
-    draw = ImageDraw.Draw(canvas)
-
-    # Panel: 0.94 of its native pixels, inset 24px on three sides so all four
-    # corners stay visible. The right-hand gutter is what keeps it from looking
-    # like a crop that ran off the canvas.
-    pw, ph = 564, 752
-    px, py = W - pw - 24, 24
-    paste_panel(canvas, px, py, pw, ph)
-
-    col = 88
-    col_w = px - 56 - col
-
+def hero_copy(canvas, col, col_w, pill_text):
+    """Icon + brand + headline + subtitle + pill, shared by both heroes."""
     plate = icon_mark(canvas, col, 88, 96)
     draw = ImageDraw.Draw(canvas)
     draw.text((col + plate + 24, 88 + plate / 2), "Image Harvest",
@@ -180,7 +173,47 @@ def write_hero(path):
     for i, text in enumerate(["Select what you want,", "save it all as one ZIP."]):
         draw.text((col, sub_base + i * 38), text, font=font(REG, 27), fill=SUB, anchor="ls")
 
-    pill(draw, col, sub_base + 38 + 62, "Free  ·  Chrome & Edge")
+    pill(draw, col, sub_base + 38 + 62, pill_text)
+    return size
+
+
+def write_hero(path, pill_text="Free  ·  Chrome & Edge"):
+    W, H = 1280, 800
+    canvas = backdrop(W, H)
+
+    # Panel: 0.94 of its native pixels, inset 24px on three sides so all four
+    # corners stay visible. The right-hand gutter is what keeps it from looking
+    # like a crop that ran off the canvas.
+    pw, ph = 564, 752
+    px, py = W - pw - 24, 24
+    paste_panel(canvas, px, py, pw, ph)
+
+    col = 88
+    size = hero_copy(canvas, col, px - 56 - col, pill_text)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.convert("RGB").save(path, "PNG")
+    print("wrote", os.path.relpath(path, ROOT), (W, H), "title", size)
+
+
+def write_firefox_hero(path):
+    """AMO variant: the popup capture, and a pill that names Firefox.
+
+    Firefox has no side panel, so the listing must show the popup; reusing
+    hero-1280.png would advertise a shape the add-on never takes there, and
+    its pill names Chrome & Edge only.
+    """
+    W, H = 1280, 800
+    canvas = backdrop(W, H)
+
+    pw = 564
+    shot_h = round(pw * (POPUP_CROP[3] - POPUP_CROP[1]) / (POPUP_CROP[2] - POPUP_CROP[0]))
+    px, py = W - pw - 24, (H - shot_h) // 2
+    paste_panel(canvas, px, py, pw, shot_h, radius=14, crop=POPUP_CROP,
+                src=SCREENS / "popup-1280.png", shadow_offset=(0, 16))
+
+    col = 88
+    size = hero_copy(canvas, col, px - 56 - col, "Free  ·  Chrome, Edge & Firefox")
 
     path.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").save(path, "PNG")
@@ -259,5 +292,6 @@ def write_top(path):
 
 if __name__ == "__main__":
     write_hero(SCREENS / "hero-1280.png")
+    write_firefox_hero(SCREENS / "amo-hero-1280.png")
     write_small(PROMO / "small-new.png")
     write_top(PROMO / "top-new.png")

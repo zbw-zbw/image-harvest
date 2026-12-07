@@ -64,18 +64,19 @@ npm run build:firefox && npm run zip:firefox   # 产物：image-harvest-firefox-
 
 现有 `assets/screenshots/*-1280.png` 全部是 1280×800，可直接用。建议 6 张、按此顺序：
 
-| #   | 文件                    | 覆盖的功能点               |
-| --- | ----------------------- | -------------------------- |
-| 1   | `popup-1280.png`        | 首图：popup 开在真实页面上 |
-| 2   | `default-1280.png`      | 扫描结果网格 + 筛选条      |
-| 3   | `deepscan-1280.png`     | Deep Scan（懒加载）        |
-| 4   | `batch-select-1280.png` | 多选 + 批量下载            |
-| 5   | `filters-1280.png`      | 尺寸 / 格式 / 布局筛选     |
-| 6   | `ai-tags-1280.png`      | AI 标签与按标签筛选        |
+| #   | 文件                    | 覆盖的功能点                                        |
+| --- | ----------------------- | --------------------------------------------------- |
+| 1   | `amo-hero-1280.png`     | 首图：左文右 popup，`Free · Chrome, Edge & Firefox` |
+| 2   | `popup-1280.png`        | popup 开在真实页面上（未加字）                      |
+| 3   | `default-1280.png`      | 扫描结果网格 + 筛选条                               |
+| 4   | `deepscan-1280.png`     | Deep Scan（懒加载）                                 |
+| 5   | `batch-select-1280.png` | 多选 + 批量下载                                     |
+| 6   | `filters-1280.png`      | 尺寸 / 格式 / 布局筛选                              |
+| 7   | `ai-tags-1280.png`      | AI 标签与按标签筛选                                 |
 
-- **不要用 `hero-1280.png`**：图内文案写着 `Free · Chrome & Edge`，与 Firefox 语境直接冲突
-- 需要补一张 AMO 专用首图：1280×800，沿用 hero 的左文右图构图，右下角改成 `Free · Firefox`（或去掉商店限定），面板换成 popup 造型
-- 其余 5 张（default / deepscan / batch-select / filters / ai-tags）是纯面板 UI，两个浏览器一致，不需要重做
+- **不要用 `hero-1280.png`**：图内是侧栏造型、文案只写 `Chrome & Edge`。AMO 用 `amo-hero-1280.png`（`python3 scripts/make-cws-hero.py` 生成，右图是真实 popup 裁切，见 `POPUP_CROP`）
+- 不是一定要 7 张，AMO 上限 10 张；首图定稿再看要不要砍
+- 其余 6 张（popup / default / deepscan / batch-select / filters / ai-tags）是纯面板 UI，两个浏览器一致，不需要重做
 
 ---
 
@@ -165,13 +166,13 @@ package-lock.json and are unmodified.
 4. 粘贴审核备注（§6）
 5. Submit for Review → 回填下表
 
-| 日期 | 版本   | 形态   | 状态   | 备注                           |
-| ---- | ------ | ------ | ------ | ------------------------------ |
-| —    | 1.2.19 | Listed | 未提交 | 材料见本文件；首图待重做（§4） |
+| 日期 | 版本   | 形态   | 状态   | 备注                       |
+| ---- | ------ | ------ | ------ | -------------------------- |
+| —    | 1.2.19 | Listed | 未提交 | 材料见本文件（首图已重做） |
 
 ---
 
-## 9. 提交前需知的两个口径风险（不在本次修复范围）
+## 9. 两个口径风险（1.2.20 已修）
 
-- **商店描述与真实行为不一致**：CWS / Edge 的完整描述里写了 `no identifiers`、以及「可在 Settings → Share anonymous usage data 关闭」，但遥测实际带截断的 install-id 哈希，且侧栏设置里已没有该开关（`settings_telemetry` 文案在 `_locales` 里孤立、`setOptIn` 只被测试调用）。Firefox 侧靠系统同意不受影响，所以 §6 的审核备注按真实行为写，**不要**照抄 CWS 那段；两处 listing 文案的修正留到下次文案变更随版本一起改。
-- **首图写着 `Free · Chrome & Edge`**：AMO 不能用，需按 §4 单独出一张。
+- **商店描述与真实行为不一致（已修）**：v1.2.19 及以前的完整描述写 `no identifiers`，并声称可在 Settings 关闭遥测，但遥测带截断的 install-id 哈希、侧栏也无该开关。1.2.20 做了两件事：`settings_telemetry` 开关在 设置 → 隐私 下重新上线（改动即生效，写 `telemetryOptIn`，不进 Save 路径）；15 语言描述与隐私页同时改为「随机安装 ID，在设备上哈希、只用于去重计数」。Firefox 侧另外仍受 `about:addons` 的 data_collection 授权约束，两者任一关掉即静默。
+- **首图写着 `Free · Chrome & Edge`（已重做）**：`assets/screenshots/amo-hero-1280.png` 只写 `Free · Chrome · Edge · Firefox`，AMO 用这张，CWS/Edge 继续用 `hero-1280.png`。

@@ -68,5 +68,8 @@ dist.zip
 # AI 个人元数据与复盘报告（含用户对话摘录，请勿入库）
 .specs/
 
+# Python bytecode from local helper scripts (scripts/*.py)
+__pycache__/
+
 # brainstorm visual companion mockups
 .superpowers/
