@@ -172,6 +172,7 @@ export interface ElementsMap {
   settingMinSize: HTMLElement | null;
   settingMinWidth: HTMLElement | null;
   settingMinHeight: HTMLElement | null;
+  settingTelemetry: HTMLElement | null;
   settingMaxSize: HTMLElement | null;
   settingMaxWidth: HTMLElement | null;
   settingMaxHeight: HTMLElement | null;

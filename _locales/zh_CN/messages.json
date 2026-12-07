@@ -38,6 +38,9 @@
   "settings_section_appearance": {
     "message": "外观"
   },
+  "settings_section_privacy": {
+    "message": "隐私"
+  },
   "settings_section_experience": {
     "message": "体验"
   },

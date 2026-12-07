@@ -6,7 +6,7 @@ import { applyFilters, renderColorSwatches, syncCustomSizeInputsFromSettings } f
 import { detectSimilarImages } from './pro-features';
 import { fetchImages, processImageExtras } from './scan';
 import { state } from './state';
-import { track } from '../shared/telemetry';
+import { track, isOptedIn } from '../shared/telemetry';
 import { EVENTS } from '../shared/telemetry-events';
 import { getLocale, t } from '../shared/i18n';
 import { recordProFeatureUse } from '../shared/trial-pro-usage';
@@ -154,6 +154,9 @@ export function showSettings(): void {
     String((state.appSettings.maxHeight as number | undefined) ?? DEFAULT_APP_SETTINGS.maxHeight)
   );
   setToggle('setting-no-warning', !!state.appSettings.noManyFilesWarning);
+  // Telemetry: the checkbox reflects what the SDK will actually do — the
+  // Firefox data-collection grant AND the stored flag must both allow it.
+  void isOptedIn().then((on) => setToggle('setting-telemetry', on));
   // Language: source of truth is `getLocale()` (resolved by detectLocale()
   // at init time), not appSettings — i18n state lives in its own
   // chrome.storage key managed by shared/i18n.ts.
@@ -228,12 +231,11 @@ export async function saveSettings(): Promise<void> {
     ? DEFAULT_APP_SETTINGS.maxHeight
     : parsedMaxHeight;
   state.appSettings.noManyFilesWarning = getToggle('setting-no-warning');
-  // Telemetry: silent by design (zero-PII anonymous events, disclosed in
-  // the Chrome Web Store listing). There is no in-product toggle anymore —
-  // the old #setting-telemetry checkbox was removed with the v1.0.10 UI
-  // revamp, and v1.0.16 made that removal deliberate: no settings write
-  // path touches telemetryOptIn, so saving unrelated settings can never
-  // silently mute an install again (the v1.0.6–v1.0.15 bug).
+  // Telemetry: NOT part of Save. The #setting-telemetry checkbox commits on
+  // change (init.ts) so that saving an unrelated setting can never mute an
+  // install — the v1.0.6–v1.0.15 bug that made v1.0.16 drop the checkbox.
+  // v1.2.20 restores it: the store listing and the privacy policy both
+  // promise an in-product switch, and Chrome/Edge have no other opt-out.
   // Language: now applied immediately on dropdown selection (in init.ts).
   // No need to re-apply here — setLocale() was already called when the
   // user picked a language from the dropdown.

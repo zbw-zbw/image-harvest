@@ -845,6 +845,9 @@
   "settings_section_download": {
     "message": "下載"
   },
+  "settings_section_privacy": {
+    "message": "隱私"
+  },
   "settings_section_experience": {
     "message": "體驗"
   },

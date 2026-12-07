@@ -40,6 +40,9 @@
   "settings_section_appearance": {
     "message": "Appearance"
   },
+  "settings_section_privacy": {
+    "message": "Privacy"
+  },
   "settings_section_experience": {
     "message": "Experience"
   },

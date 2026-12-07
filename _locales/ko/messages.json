@@ -38,6 +38,9 @@
   "settings_section_appearance": {
     "message": "외관"
   },
+  "settings_section_privacy": {
+    "message": "개인정보"
+  },
   "settings_section_experience": {
     "message": "사용 환경"
   },

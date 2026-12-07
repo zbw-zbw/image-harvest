@@ -177,10 +177,10 @@ describe('Firefox data-collection consent', () => {
     });
   }
 
-  test('the browser grant wins over the stored flag', async () => {
+  test('an explicit in-product opt-out silences telemetry despite the browser grant', async () => {
     await mem.set('telemetryOptIn', false);
     stubChrome(['technicalAndInteraction']);
-    expect(await isOptedIn()).toBe(true);
+    expect(await isOptedIn()).toBe(false);
   });
 
   test('revoking technicalAndInteraction silences telemetry', async () => {

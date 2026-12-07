@@ -734,6 +734,9 @@
   "settings_section_download": {
     "message": "ดาวน์โหลด"
   },
+  "settings_section_privacy": {
+    "message": "ความเป็นส่วนตัว"
+  },
   "settings_section_experience": {
     "message": "ประสบการณ์"
   },

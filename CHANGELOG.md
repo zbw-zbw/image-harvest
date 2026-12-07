@@ -58,6 +58,20 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ### ✨ Added
 
+- **You can switch anonymous usage data off inside the app again.**
+  Settings → Privacy now has a “Share anonymous usage data” checkbox that
+  takes effect the moment you change it. The store listings in all 15
+  languages and the privacy policy had been promising this switch since
+  v1.0.16 removed it; on Firefox the browser's own data-collection
+  permission still applies on top of it.
+
+### 🔄 Changed
+
+- **The privacy disclosure now names the install ID.** Anonymous usage data
+  has always included a random install ID, hashed on your device and used
+  only to count each install once. The listings and the privacy policy said
+  "no identifiers"; they now describe what is actually sent.
+
 ---
 
 ## [1.2.19] — 2026-12-04

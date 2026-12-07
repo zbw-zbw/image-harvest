@@ -846,6 +846,9 @@
   "settings_section_download": {
     "message": "Descarga"
   },
+  "settings_section_privacy": {
+    "message": "Privacidad"
+  },
   "settings_section_experience": {
     "message": "Experiencia"
   },

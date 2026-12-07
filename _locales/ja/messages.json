@@ -845,6 +845,9 @@
   "settings_section_download": {
     "message": "ダウンロード"
   },
+  "settings_section_privacy": {
+    "message": "プライバシー"
+  },
   "settings_section_experience": {
     "message": "エクスペリエンス"
   },

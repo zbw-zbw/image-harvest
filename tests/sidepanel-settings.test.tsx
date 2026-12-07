@@ -1297,6 +1297,18 @@ describe('saveSettings', () => {
     );
   });
 
+  it('saving settings never writes telemetryOptIn', async () => {
+    buildSettingsFormDOM({});
+    // Pin: the Privacy toggle commits on change, not on Save. A save path
+    // that writes telemetryOptIn is how v1.0.6–v1.0.15 silently muted
+    // installs (settings save → telemetry off → UV collapse).
+    await saveSettings();
+    const calls = chromeMock.storage.local.set.mock.calls as unknown[][];
+    for (const [payload] of calls) {
+      expect(payload).not.toHaveProperty('telemetryOptIn');
+    }
+  });
+
   it('Free tier: liveMonitoring respects the toggle (no longer forced off)', async () => {
     buildSettingsFormDOM({});
     state.isProUser = false;

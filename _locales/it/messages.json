@@ -734,6 +734,9 @@
   "settings_section_download": {
     "message": "Download"
   },
+  "settings_section_privacy": {
+    "message": "Privacy"
+  },
   "settings_section_experience": {
     "message": "Esperienza"
   },

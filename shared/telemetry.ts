@@ -237,7 +237,7 @@ export async function flushNow(): Promise<void> {
  * Firefox 140+ manages data-collection consent itself: the manifest declares
  * technicalAndInteraction as optional, so the user can switch it off under
  * about:addons. Returns null when the browser exposes no such flag (Chrome),
- * leaving the stored telemetryOptIn switch authoritative.
+ * in which case the stored telemetryOptIn switch decides.
  */
 async function dataCollectionGranted(): Promise<boolean | null> {
   try {
@@ -254,30 +254,28 @@ async function dataCollectionGranted(): Promise<boolean | null> {
 /**
  * Read the opt-in flag with caching. The first call reads from storage;
  * subsequent calls hit the in-memory cache until setOptIn() invalidates.
- * Defaults to TRUE (opt-in) when the user has never made a choice.
  *
- * Product stance (v1.0.16): SILENT anonymous telemetry. The payload is
- * zero-PII (see the contract at the top of this file) and disclosed in the
- * Chrome Web Store listing; there is deliberately NO in-product opt-out
- * toggle. setOptIn() remains exported purely as SDK surface for tests —
- * production code no longer calls it, so the persisted flag stays absent
- * and every install reports by default.
+ * Consent model (v1.2.20):
+ *   - The stored flag is an unconditional veto. An explicit off in
+ *     Settings → Privacy silences telemetry even when the Firefox
+ *     data_collection grant is present — a user who said no must not be
+ *     overridden by a browser-level grant.
+ *   - Otherwise the browser grant decides (Firefox 140+). Browsers without
+ *     the flag default to on, which is what the listings disclose.
  *
- * History: v1.0.9 flipped this default to FALSE "until the Privacy Opt-In
- * Modal is explicitly accepted" — but that modal had already been removed
- * from the UI in the v1.0.10 revamp, so new installs were silently muted
- * with no path to ever opt in (analytics UV collapsed ~97%). Restoring the
- * default restores the pre-v1.0.9 behaviour for the no-choice case.
+ * History: v1.0.9 flipped the default to FALSE "until the Privacy Opt-In
+ * Modal is accepted", but that modal was already gone after the v1.0.10
+ * revamp, so new installs were silently muted with no path to opt in
+ * (analytics UV collapsed ~97%). v1.0.16 restored the default and dropped
+ * the checkbox; v1.2.20 brings the checkbox back in Settings → Privacy,
+ * because the listings and the privacy policy promise it and Chrome/Edge
+ * have no other opt-out.
  */
 export async function isOptedIn(): Promise<boolean> {
   if (optInCache !== null) return optInCache;
   const granted = await dataCollectionGranted();
-  if (granted !== null) {
-    optInCache = granted;
-    return optInCache;
-  }
   const v = await storage.get<boolean>(STORAGE_KEY_OPT_IN);
-  optInCache = v === undefined ? true : Boolean(v);
+  optInCache = v === false ? false : (granted ?? true);
   return optInCache;
 }
 

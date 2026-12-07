@@ -10,7 +10,7 @@ import {
   STORAGE_KEYS,
   DEFAULT_SHOW_VISIBLE_ONLY,
 } from '../shared/constants';
-import { setEnvelopeMeta, track, flushNow } from '../shared/telemetry';
+import { setEnvelopeMeta, track, flushNow, setOptIn } from '../shared/telemetry';
 import { EVENTS } from '../shared/telemetry-events';
 import { isProUser } from '../shared/license';
 import { getProUpsellBucket } from '../shared/ab-experiment';
@@ -541,6 +541,7 @@ function cacheElements(): void {
     'setting-max-width',
     'setting-max-height',
     'setting-no-warning',
+    'setting-telemetry',
     'download-count',
     'download-label',
     'scan-overlay',
@@ -1022,6 +1023,14 @@ function bindEvents(): void {
   // its onClick directly mutates the store, so no addEventListener needed.
   if (elements.btnSaveSettings) elements.btnSaveSettings.addEventListener('click', saveSettings);
   if (elements.btnResetDefaults) elements.btnResetDefaults.addEventListener('click', resetSettings);
+  // Telemetry opt-out applies on change, not on Save: keeping telemetryOptIn
+  // off the save path is what stops an unrelated settings save from muting
+  // an install (the v1.0.6–v1.0.15 bug).
+  if (elements.settingTelemetry) {
+    elements.settingTelemetry.addEventListener('change', () => {
+      void setOptIn((elements.settingTelemetry as HTMLInputElement).checked);
+    });
+  }
 
   // Theme radio: apply immediately on selection and persist (no explicit save required).
   document
