@@ -26,7 +26,7 @@ cd image-harvest
 npm run build:firefox && npm run zip:firefox   # 产物：image-harvest-firefox-v1.2.20.zip
 ```
 
-- 现成文件：本机构建产物 `image-harvest-firefox-v1.2.20.zip`（1,233,656 B）。Release 上的同名包由 CI 从同一 tag 重建（体积可能差几十字节），两者内容等价，AMO 上传任一份即可
+- 现成文件：本机构建产物 `image-harvest-firefox-v1.2.20.zip`（1,233,656 B）。Release 只挂 Chrome 包（`release.yml` 只跑 `npm run build`），Firefox 包需从本机上传，或手动补挂到 Release
 - AMO 接受 zip，不接受 crx
 - 上传前解包核对（grep 一次即可，别靠记忆）：
 
