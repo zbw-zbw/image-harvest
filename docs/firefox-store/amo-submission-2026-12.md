@@ -1,7 +1,7 @@
-# AMO（addons.mozilla.org）上架材料 — v1.2.19
+# AMO（addons.mozilla.org）上架材料 — v1.2.20
 
 > 状态：**材料就绪，未提交**。§8 的记录表在每次提交后回填。
-> 依据：`docs/firefox-store/spike-2026-12-02.md`（技术差异与合规）、`docs/edge-store/certification-notes-v1.2.19.md`（试用路径与限额口径）。
+> 依据：`docs/firefox-store/spike-2026-12-02.md`（技术差异与合规）、`docs/edge-store/certification-notes-v1.2.20.md`（试用路径与限额口径）。
 > 与 CWS / Edge 的差异只有一处：Firefox 没有 `sidePanel`，扩展以 **popup** 打开；因此所有文案、截图、审核备注里的「面板」都指 popup。
 
 ---
@@ -23,17 +23,17 @@
 
 ```bash
 cd image-harvest
-npm run build:firefox && npm run zip:firefox   # 产物：image-harvest-firefox-v1.2.19.zip
+npm run build:firefox && npm run zip:firefox   # 产物：image-harvest-firefox-v1.2.20.zip
 ```
 
-- 现成文件：`image-harvest-firefox-v1.2.19.zip`（1,231,736 B），已挂在 GitHub Release `v1.2.19`，AMO 上传同一份即可
+- 现成文件：本机构建产物 `image-harvest-firefox-v1.2.20.zip`（1,233,656 B）。Release 上的同名包由 CI 从同一 tag 重建（体积可能差几十字节），两者内容等价，AMO 上传任一份即可
 - AMO 接受 zip，不接受 crx
 - 上传前解包核对（grep 一次即可，别靠记忆）：
 
 | 检查点                      | 期望值                                                                                                   |
 | --------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `manifest.json` 份数        | 1（`.vite/` 已由打包脚本排除）                                                                           |
-| `version`                   | 1.2.19                                                                                                   |
+| `version`                   | 1.2.20                                                                                                   |
 | `browser_specific_settings` | `gecko.id = image-harvest@kyriewen.cn`、`strict_min_version = 140.0`、`data_collection_permissions` 存在 |
 | `background`                | `scripts: ["service-worker-loader.js"]` + `type: module`，**无** `service_worker`                        |
 | `side_panel` / `sidePanel`  | 都不存在                                                                                                 |
@@ -137,7 +137,7 @@ Privacy policy: https://image-harvest.kyriewen.cn/privacy
 提交内容：
 
 1. 勾选「This add-on contains minified, generated or otherwise unreadable code」
-2. 源码：仓库 `v1.2.19` tag 的归档（`https://github.com/zbw-zbw/image-harvest/archive/refs/tags/v1.2.19.zip`），或 `git archive --format=zip -o image-harvest-src-v1.2.19.zip v1.2.19`
+2. 源码：仓库 `v1.2.20` tag 的归档（`https://github.com/zbw-zbw/image-harvest/archive/refs/tags/v1.2.20.zip`），或 `git archive --format=zip -o image-harvest-src-v1.2.20.zip v1.2.20`
 3. 构建说明（贴进说明框）：
 
 ```
@@ -145,7 +145,7 @@ Build with Node 24 (tested with v24.14.1).
 
   npm ci
   npm run build:firefox     # VITE_TARGET=firefox vite build -> dist-firefox/
-  npm run zip:firefox       # optional: reproduces image-harvest-firefox-v1.2.19.zip
+  npm run zip:firefox       # optional: reproduces image-harvest-firefox-v1.2.20.zip
 
 No environment variables are required; VITE_API_BASE defaults to
 https://image-harvest.kyriewen.cn when unset.
@@ -166,9 +166,10 @@ package-lock.json and are unmodified.
 4. 粘贴审核备注（§6）
 5. Submit for Review → 回填下表
 
-| 日期 | 版本   | 形态   | 状态   | 备注                       |
-| ---- | ------ | ------ | ------ | -------------------------- |
-| —    | 1.2.19 | Listed | 未提交 | 材料见本文件（首图已重做） |
+| 日期       | 版本   | 形态   | 状态   | 备注                                                                                       |
+| ---------- | ------ | ------ | ------ | ------------------------------------------------------------------------------------------ |
+| —          | 1.2.19 | Listed | 未提交 | 被 1.2.20 取代：该版本侧栏无遥测开关，与描述不一致                                         |
+| 2026-12-07 | 1.2.20 | Listed | 待提交 | 首个提交版本：遥测开关 + Firefox 授权申请 + 披露修正；首图 `amo-hero-1280.png`（1280×800） |
 
 ---
 
