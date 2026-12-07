@@ -1,8 +1,10 @@
 // Anonymous telemetry SDK for Image Harvest.
 //
 // Design contract (see implementation_plan.md → "User Review Required"):
-//   1. OPT-IN by default, but a single setOptIn(false) call must produce
+//   1. ON by default, but a single setOptIn(false) call must produce
 //      complete silence — no buffering, no flush, no retry, nothing on disk.
+//      The switch lives in Settings → Privacy; it is never written by
+//      saveSettings(), which is how v1.0.6–v1.0.15 muted installs.
 //   2. ZERO PII. The envelope shipped to the server contains only:
 //        - instanceIdHash (SHA-256 of the install id, truncated)
 //        - extension version, ui locale, plan tag
