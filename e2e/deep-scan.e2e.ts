@@ -91,7 +91,7 @@ test('A: free user — deep scan discovers lazy-loaded images beyond the initial
   await expect(sidepanel.locator('#pro-upgrade-modal')).toHaveClass(/hidden/);
 });
 
-test('B: free user at daily quota → Pro upgrade wall with deep_scan copy, no scan runs', async () => {
+test('B: free user at daily quota → inline wall bar with deep_scan copy, no scan runs', async () => {
   const { sidepanel } = await openSidepanelWithImages(ext.context, fixtureServer, ext.extensionId, {
     fixture: 'page-lazy-scroll.html',
   });
@@ -102,18 +102,22 @@ test('B: free user at daily quota → Pro upgrade wall with deep_scan copy, no s
     document.getElementById('btn-deep-scan')?.click();
   });
 
+  // v1.2.21 swapped the modal for the inline wall bar (init.ts sets
+  // state.quotaWall and returns, no toast); the modal is now only reachable
+  // through the bar's own CTA.
+  const wall = sidepanel.locator('#upgrade-wall-bar');
+  await expect(wall).toBeVisible({ timeout: 5_000 });
+  await expect(wall).toContainText(/used up/i);
+
+  // No scan ran: image list untouched.
+  expect(await allImagesCount(sidepanel)).toBe(initial);
+
+  await sidepanel.click('#btn-upgrade-wall-quota');
   await expect(sidepanel.locator('#pro-upgrade-modal')).not.toHaveClass(/hidden/, {
     timeout: 5_000,
   });
   // Wall headline is the deep_scan copy (i18n: pro_wall_headline_deep_scan).
   await expect(sidepanel.locator('#pro-upgrade-modal')).toContainText(/lazy/i);
-  // Daily-exhausted toast wording (quota_exhausted_daily).
-  await expect(
-    sidepanel.locator('#toast-container .toast').filter({ hasText: /per day/i })
-  ).toBeVisible({ timeout: 3_000 });
-
-  // No scan ran: image list untouched.
-  expect(await allImagesCount(sidepanel)).toBe(initial);
 });
 
 test('C: Pro user at exhausted quota → NO wall, deep scan runs', async () => {
