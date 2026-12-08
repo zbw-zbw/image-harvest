@@ -21,7 +21,13 @@
 // modal. 12-03 readout: 68% of two-step impressions already fire right after
 // a download, and 62% of them were closed at the thumbs step — a modal that
 // interrupts the user exactly when they want to move on. Mount / reminder
-// impressions keep the modal; the store step is always the modal.
+// impressions keep the modal.
+//
+// Store step (2026-12-08): a nudge thumb-up used to swap the card for the
+// full modal, re-interrupting the user one click after they said yes — the
+// funnel read 10 voted against 2 rated. The nudge now expands in place
+// (same card, store ask + "about 30 seconds"), so the second click lands
+// where the first one did. Modal impressions keep the modal store step.
 //
 // We defer the visibility check until the current scan has finished to
 // avoid overlapping with the loading overlay.
@@ -203,6 +209,52 @@ export function RatingPromptModal() {
             >
               <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
             </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn rating-nudge-close"
+            aria-label={t('rating_close')}
+            title={t('rating_close')}
+            onClick={handleLater}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Store step for the nudge: the same card expands in place, so the ask
+  // arrives one click after the thumbs-up instead of behind a fresh overlay.
+  if (surface === 'nudge' && step === 'store') {
+    return (
+      <div
+        id="rating-prompt-nudge"
+        class="rating-prompt-nudge rating-prompt-nudge-store"
+        role="dialog"
+        aria-labelledby="rating-prompt-nudge-title"
+      >
+        <p id="rating-prompt-nudge-title" class="rating-prompt-nudge-text">
+          {t('rating_step2_desc')}
+        </p>
+        <div class="rating-prompt-nudge-actions">
+          <button
+            id="btn-rating-rate-now"
+            type="button"
+            class="btn btn-primary btn-small"
+            onClick={handleRateNow}
+          >
+            {t('rating_rate_now')}
           </button>
           <button
             type="button"

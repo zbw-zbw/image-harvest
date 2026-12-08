@@ -1566,6 +1566,19 @@
   flex-shrink: 0;
 }
 
+/* Store step of the nudge: the copy runs full width and the CTA drops below
+   it, right-aligned with the close button. Stacking keeps the button text
+   from squeezing a one-line card that the user is still working behind. */
+.rating-prompt-nudge-store {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.rating-prompt-nudge-store .rating-prompt-nudge-actions {
+  justify-content: flex-end;
+}
+
 .rating-nudge-thumb:hover {
   color: var(--primary-color);
   background: var(--bg-tertiary);

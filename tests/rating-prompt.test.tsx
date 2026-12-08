@@ -385,11 +385,32 @@ describe('<RatingPromptModal/>', () => {
     expect(container.querySelector('#rating-prompt-nudge')).not.toBeNull();
     expect(queryByText('Works great')).toBeNull();
 
-    // Thumbs-up still advances to the store step, which is always the modal.
+    // Thumbs-up expands the same card into the store ask rather than
+    // swapping in the modal — see the 1.2.22 store-step note in the header.
     fireEvent.click(container.querySelector('#btn-rating-thumbs-up')!);
-    await findByText('Write a review');
+    await findByText(
+      'Mind leaving a quick review? It helps others find us — takes about 30 seconds.'
+    );
+    expect(container.querySelector('#rating-prompt-nudge')).not.toBeNull();
+    expect(container.querySelector('#rating-prompt-modal')).toBeNull();
+  });
+
+  it('the expanded nudge rates in place and resolves', async () => {
+    const gate = vi.spyOn(ratingState, 'shouldShowRatingPrompt').mockResolvedValue(false);
+    vi.spyOn(ratingState, 'markRatingPromptShown').mockResolvedValue();
+    const markResolved = vi.spyOn(ratingState, 'markRatingPromptResolved').mockResolvedValue();
+    const { container, findByText } = render(<RatingPromptModal />);
+    await Promise.resolve();
+    gate.mockResolvedValue(true);
+    state.ratingCheckTick += 1;
+    await findByText(/You've saved \d+ images so far/);
+    fireEvent.click(container.querySelector('#btn-rating-thumbs-up')!);
+    fireEvent.click(await findByText('Write a review'));
+    expect(openSpy).toHaveBeenCalledWith(CHROME_STORE_REVIEW_URL, '_blank', 'noopener,noreferrer');
+    expect(mockTrack).toHaveBeenCalledWith('rating_prompt_cta', { action: 'rate' });
+    expect(markResolved).toHaveBeenCalledTimes(1);
     expect(container.querySelector('#rating-prompt-nudge')).toBeNull();
-    expect(container.querySelector('#rating-prompt-modal')).not.toBeNull();
+    expect(container.querySelector('#rating-prompt-modal')).toBeNull();
   });
 
   it('reminder impressions (already shown before) keep the modal surface', async () => {
