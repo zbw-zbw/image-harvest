@@ -30,8 +30,10 @@ const distAssets = join(repoRoot, 'dist', 'assets');
 // vite content hash) → max gzipped bytes. The hash suffix (e.g.
 // "init-CUe-Itrw.js") is stripped before matching.
 //
-// Budgets are the LAST KNOWN GOOD value rounded up to the nearest kB,
-// leaving ~10% headroom for legitimate future growth before tripping.
+// Budgets are the LAST KNOWN GOOD value rounded up to the nearest kB plus
+// a fixed working buffer (~2-4 kB: one sprint of known work and one small
+// follow-up), not a percentage — at today's ~140 kB a 10% allowance would
+// be 14 kB and quietly swallow a whole future feature.
 const BUDGETS = {
   // Sidepanel main entry — see `perf(bundle): jszip lazy import` for the
   // 73.35 → 43.96 kB drop. Bumped to 78 kB after v1.0.3 (i18n 15 langs,
@@ -85,10 +87,15 @@ const BUDGETS = {
   // (ZIP cap + deep-scan quota branches) and the empty-screen allowance
   // readout push init to ~139.77 kB gzip. Paywall conversion work backed by
   // the ux-review 12-07 funnel data, accepted — 0.23 kB headroom left.
-  'init.js': { gzipKb: 140, label: 'sidepanel main' },
-  // Background service worker entry. Currently ~5.6 kB gzip.
+  // Bumped 140 → 144 kB after v1.2.22 (status-bar shortcuts hint, in-card
+  // review prompt, retry on every download failure) left init at ~139.97 kB
+  // gzip — 0.03 kB of headroom, so the next panel change could not land
+  // without tripping the gate. The buffer covers the remaining 1.2.22 item
+  // (#10 first-day result card) plus one small follow-up.
+  'init.js': { gzipKb: 144, label: 'sidepanel main' },
+  // Background service worker entry. Currently ~10.3 kB gzip.
   'index.ts.js': { gzipKb: 12, label: 'background SW' },
-  // Content script entry. Currently ~7.7 kB gzip.
+  // Content script entry. Currently ~11.5 kB gzip.
   'main.ts.js': { gzipKb: 14, label: 'content script' },
 };
 
