@@ -61,6 +61,8 @@ interface ScreenProps {
 
 function EmptyScreen({ visible }: ScreenProps) {
   const info = useStoreSelector((s) => s.emptyInfo);
+  const deepScanQuota = useStoreSelector((s) => s.deepScanQuota);
+  const isPro = useStoreSelector((s) => s.isProUser);
   // Two textual variants distinguish "filtered to nothing" from "page has
   // zero images". The button label shifts accordingly so users can tell
   // whether clicking will reset filters or rescan from scratch.
@@ -74,6 +76,15 @@ function EmptyScreen({ visible }: ScreenProps) {
       : t('empty_no_images_desc');
   const buttonLabel = info.isNoResults ? t('empty_reset_filters') : t('empty_rescan_images');
   const showDeepScan = !info.isNoResults && !info.afterDeepScan;
+  // Deep-scan allowance (ux-review #6): the CTA advertised a feature whose
+  // free limit lived only in Settings. Pro users never see a limit.
+  const quotaHint =
+    showDeepScan && !isPro && deepScanQuota
+      ? t('empty_deep_scan_quota', {
+          remaining: deepScanQuota.remaining,
+          limit: deepScanQuota.limit,
+        })
+      : null;
   const hiddenHint =
     info.isNoResults && info.hiddenCount
       ? t('empty_hidden_count', { count: String(info.hiddenCount) })
@@ -112,6 +123,7 @@ function EmptyScreen({ visible }: ScreenProps) {
       <h3 class="empty-state-title">{t('empty_title')}</h3>
       <p class="empty-state-desc">{desc}</p>
       {hiddenHint && <p class="empty-state-hidden-hint">{hiddenHint}</p>}
+      {quotaHint && <p class="empty-state-quota-hint">{quotaHint}</p>}
       <div class="empty-state-actions">
         {showDeepScan && (
           <button class="rescan-btn rescan-btn-lg" onClick={triggerDeepScan}>

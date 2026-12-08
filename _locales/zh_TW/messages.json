@@ -2016,5 +2016,14 @@
   },
   "zip_wall_upgrade": {
     "message": "升級下載全部 {count} 張"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep Scan 今日剩餘 {remaining}/{limit} 次"
+  },
+  "wall_quota_message": {
+    "message": "今日的免費 Deep Scan 次數已用完（{limit} 次/天）。"
+  },
+  "wall_quota_upgrade": {
+    "message": "升級解鎖 Deep Scan"
   }
 }

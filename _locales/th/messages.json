@@ -1811,5 +1811,14 @@
   },
   "zip_wall_upgrade": {
     "message": "รับทั้ง {count} รูป"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep scan: วันนี้เหลือ {remaining} จาก {limit} ครั้งฟรี"
+  },
+  "wall_quota_message": {
+    "message": "Deep scan ฟรีของวันนี้ใช้หมดแล้ว ({limit}/วัน)"
+  },
+  "wall_quota_upgrade": {
+    "message": "ปลดล็อก Deep scan"
   }
 }

@@ -1811,5 +1811,14 @@
   },
   "zip_wall_upgrade": {
     "message": "Alle {count} ophalen"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep scan: vandaag nog {remaining} van {limit} gratis runs"
+  },
+  "wall_quota_message": {
+    "message": "De gratis deep-scan-runs voor vandaag zijn op ({limit}/dag)."
+  },
+  "wall_quota_upgrade": {
+    "message": "Deep scan ontgrendelen"
   }
 }

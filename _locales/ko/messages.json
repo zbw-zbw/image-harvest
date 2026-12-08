@@ -2018,5 +2018,14 @@
   },
   "zip_wall_upgrade": {
     "message": "전체 {count}장 받기"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep Scan 오늘 {remaining}/{limit}회 남음"
+  },
+  "wall_quota_message": {
+    "message": "오늘의 무료 Deep Scan 횟수를 모두 사용했습니다 (하루 {limit}회)."
+  },
+  "wall_quota_upgrade": {
+    "message": "Deep Scan 잠금 해제"
   }
 }

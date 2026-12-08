@@ -1,6 +1,6 @@
 // Scan overlay control + image fetching/processing
 
-import { MESSAGE_TYPES } from '../shared/constants';
+import { MESSAGE_TYPES, getFreeLimits } from '../shared/constants';
 import { extractColorsFromUrl } from '../shared/color-extract';
 import { t } from '../shared/i18n';
 import { calculatePHash } from '../shared/phash';
@@ -274,6 +274,7 @@ export async function rescanWithProgress(tabId: number, tabUrl: string): Promise
   // re-appears with the new results even if the user dismissed it earlier.
   state.downloadNudgeDismissed = false;
   state.zipWall = null;
+  state.quotaWall = null;
 
   // Show scan overlay on top of the existing image grid (don't replace with skeletons).
   // Title flips to "Updating..." (vs. the default "Scanning...") and we go
@@ -433,6 +434,7 @@ export async function deepScan(tabId: number, tabUrl: string): Promise<void> {
   // Fresh scan → fresh nudge (2026-10-13 experiment #1).
   state.downloadNudgeDismissed = false;
   state.zipWall = null;
+  state.quotaWall = null;
 
   const previousCount = state.allImages.length;
 
@@ -562,7 +564,8 @@ export async function deepScan(tabId: number, tabUrl: string): Promise<void> {
         void recordProFeatureUse('deepScan');
         if (!state.isProUser) {
           const { incrementFeatureUsage } = await import('../shared/feature-quota');
-          await incrementFeatureUsage('deepScan');
+          const remaining = await incrementFeatureUsage('deepScan');
+          state.deepScanQuota = { remaining, limit: getFreeLimits().MAX_DAILY_DEEP_SCAN };
         }
       }
 
@@ -628,6 +631,7 @@ export async function fetchImages(targetTabId?: number): Promise<void> {
   // Fresh scan → fresh nudge (2026-10-13 experiment #1).
   state.downloadNudgeDismissed = false;
   state.zipWall = null;
+  state.quotaWall = null;
   // The shared sidepanel instance may receive tab-switch events mid-scan;
   // using a snapshot avoids cross-tab data contamination.
   const scanTabId = targetTabId ?? state.currentTabId;

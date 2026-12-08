@@ -1811,5 +1811,14 @@
   },
   "zip_wall_upgrade": {
     "message": "Получить все {count}"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep scan: сегодня осталось {remaining} из {limit} бесплатных запусков"
+  },
+  "wall_quota_message": {
+    "message": "Бесплатные запуски deep scan на сегодня закончились ({limit}/день)."
+  },
+  "wall_quota_upgrade": {
+    "message": "Открыть deep scan"
   }
 }

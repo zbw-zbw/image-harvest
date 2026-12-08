@@ -375,7 +375,11 @@ describe('downloadSelectedAsZip (free-tier cap)', () => {
     expect(state.zipWall?.max).toBe(max);
     expect(state.zipWall?.images).toHaveLength(max);
     expect(mockTrack).toHaveBeenCalledWith(EVENTS.PRO_FEATURE_BLOCKED, { feature: 'batch_zip' });
-    expect(mockTrack).toHaveBeenCalledWith(EVENTS.ZIP_WALL_SHOWN, { count: max + 1, max });
+    expect(mockTrack).toHaveBeenCalledWith(EVENTS.UPGRADE_WALL_SHOWN, {
+      kind: 'zip',
+      count: max + 1,
+      max,
+    });
     // The upgrade modal used to open right here — that dead end is what the
     // inline bar replaces, so it must stay closed until the user picks it.
     expect(showProUpgradeModal).not.toHaveBeenCalled();

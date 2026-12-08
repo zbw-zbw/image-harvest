@@ -1811,5 +1811,14 @@
   },
   "zip_wall_upgrade": {
     "message": "Alle {count} erhalten"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep Scan: heute noch {remaining} von {limit} kostenlosen Durchläufen"
+  },
+  "wall_quota_message": {
+    "message": "Die kostenlosen Deep-Scan-Durchläufe für heute sind aufgebraucht ({limit}/Tag)."
+  },
+  "wall_quota_upgrade": {
+    "message": "Deep Scan freischalten"
   }
 }

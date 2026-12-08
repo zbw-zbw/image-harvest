@@ -1811,5 +1811,14 @@
   },
   "zip_wall_upgrade": {
     "message": "الحصول على كل {count}"
+  },
+  "empty_deep_scan_quota": {
+    "message": "الفحص العميق: بقي {remaining} من {limit} عمليات مجانية اليوم"
+  },
+  "wall_quota_message": {
+    "message": "تم استهلاك عمليات الفحص العميق المجانية لليوم ({limit} يوميًا)."
+  },
+  "wall_quota_upgrade": {
+    "message": "فتح الفحص العميق"
   }
 }

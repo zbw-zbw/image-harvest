@@ -299,8 +299,9 @@ export async function handleTabChange(activeInfo: chrome.tabs.TabActiveInfo): Pr
   // The download nudge bar gets a fresh chance on the next tab (2026-10-13
   // experiment #1) — that tab's images haven't been downloaded yet.
   state.downloadNudgeDismissed = false;
-  // The wall refers to the previous tab's selection, which is gone.
+  // Both walls refer to the previous tab's state, which is gone.
   state.zipWall = null;
+  state.quotaWall = null;
 
   // Cancel any pending "new images discovered" debounce timer
   cancelDiscoveredToast();

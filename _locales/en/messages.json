@@ -2032,5 +2032,14 @@
   },
   "zip_wall_upgrade": {
     "message": "Get all {count}"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep scan: {remaining} of {limit} free runs left today"
+  },
+  "wall_quota_message": {
+    "message": "Free deep scans are used up for today ({limit}/day)."
+  },
+  "wall_quota_upgrade": {
+    "message": "Unlock deep scan"
   }
 }

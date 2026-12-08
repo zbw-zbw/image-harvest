@@ -486,11 +486,26 @@ export interface SidepanelState {
   /**
    * Zip wall (v1.2.21): set when a free user asks to ZIP more than
    * MAX_ZIP_IMAGES. Carries the first batch the plan still allows so the
-   * inline ZipWallBar can offer "download what fits" — before this, the
+   * inline wall bar can offer "download what fits" — before this, the
    * block was a toast plus a modal with no way to save a single image.
    * Cleared on any bar action, on tab switch and at the start of a scan.
    */
   zipWall: { count: number; max: number; images: ImageItem[] } | null;
+
+  /**
+   * Quota wall (v1.2.21): set when a free user taps Deep scan with the
+   * daily allowance spent. Shares the inline wall bar with zipWall so the
+   * block lands next to the toolbar instead of in a modal.
+   */
+  quotaWall: { feature: 'deep_scan'; limit: number } | null;
+
+  /**
+   * Deep scan free allowance left today (v1.2.21). Read once the plan is
+   * known (init.ts) and refreshed after every charged run (scan.ts), so
+   * the empty screen can say "n of 3 left" instead of a bare CTA.
+   * null = not read yet, or Pro (unlimited).
+   */
+  deepScanQuota: { remaining: number; limit: number } | null;
 
   // AI tagging
   aiQuotaRemaining: number;
@@ -630,6 +645,8 @@ function createInitialState(): SidepanelState {
     trialValueMoment: null,
     downloadNudgeDismissed: false,
     zipWall: null,
+    quotaWall: null,
+    deepScanQuota: null,
 
     aiQuotaRemaining: 100,
     aiQuotaLimit: 100,

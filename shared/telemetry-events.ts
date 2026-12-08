@@ -128,11 +128,12 @@ export const EVENTS = {
 
   // Pro-feature touchpoints — tells us WHICH paywall is most effective
   PRO_FEATURE_BLOCKED: 'pro_feature_blocked', // props: { feature: string }
-  // Zip wall inline bar (v1.2.21): shown once per blocked ZIP attempt, then
-  // one action event per click. `partial` = downloaded what the free plan fits,
-  // `upgrade` = opened the Pro modal, `dismiss` = closed the bar.
-  ZIP_WALL_SHOWN: 'zip_wall_shown', // props: { count: number, max: number }
-  ZIP_WALL_ACTION: 'zip_wall_action', // props: { action: 'partial' | 'upgrade' | 'dismiss', count: number }
+  // Inline wall bar (v1.2.21): shown once per block (ZIP cap or exhausted
+  // deep-scan allowance), then one action event per click. `partial` =
+  // downloaded what the free plan fits, `upgrade` / `quota_upgrade` = opened
+  // the Pro modal, `dismiss` = closed the bar.
+  UPGRADE_WALL_SHOWN: 'upgrade_wall_shown', // props: { kind: 'zip' | 'quota', count?, max?, limit? }
+  UPGRADE_WALL_ACTION: 'upgrade_wall_action', // props: { kind, action: 'partial' | 'upgrade' | 'quota_upgrade' | 'dismiss', count? }
   // Fired once per feature per install, and only while the license plan is
   // 'trial' (shared/trial-pro-usage.ts) — the quota counters deliberately
   // skip Pro users, so this is the only record of what a trial actually used.
@@ -299,8 +300,8 @@ export const EVENT_PROP_SCHEMAS: Record<TelemetryEventName, readonly string[]> =
   // `bucket` = surface-level experiment variant (e.g. quota_tighten_v1),
   // distinct from the envelope-level `abBucket` reserved for PRO_UPSELL_COPY.
   [EVENTS.PRO_FEATURE_BLOCKED]: ['feature', 'abBucket', 'bucket'],
-  [EVENTS.ZIP_WALL_SHOWN]: ['count', 'max', 'abBucket'],
-  [EVENTS.ZIP_WALL_ACTION]: ['action', 'count', 'abBucket'],
+  [EVENTS.UPGRADE_WALL_SHOWN]: ['kind', 'count', 'max', 'limit', 'feature', 'abBucket'],
+  [EVENTS.UPGRADE_WALL_ACTION]: ['kind', 'action', 'count', 'abBucket'],
   [EVENTS.PRO_FEATURE_USED]: ['feature'],
 
   [EVENTS.SOFT_PAYWALL_SHOWN]: ['triggerCount', 'abBucket'], // download count threshold

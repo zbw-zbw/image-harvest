@@ -263,6 +263,17 @@ async function init(): Promise<void> {
   // non-blocking lets loadCurrentTab start immediately, saving ~1.2s.
   const proVisibilityPromise = applyProFeatureVisibility();
 
+  // Deep-scan allowance readout (ux-review #6): the empty screen advertises
+  // deep scan but never said how many free runs were left. Gated on the plan
+  // so Pro installs skip the storage read; refreshed after every charged run
+  // in scan.ts.
+  void proVisibilityPromise.then(async () => {
+    if (state.isProUser) return;
+    const { checkFeatureQuota } = await import('../shared/feature-quota');
+    const q = await checkFeatureQuota('deepScan');
+    state.deepScanQuota = { remaining: q.remaining, limit: q.limit };
+  });
+
   // Trial day-3/5/7 value recap (Phase 1): the only mid-trial signal between
   // the install page and the 3-day expiry warning. Chained after the license
   // check so a not-yet-redeemed trial cannot be mistaken for a live one, and
@@ -606,14 +617,16 @@ function bindEvents(): void {
       if (state.currentTabId == null) return;
 
       // Free tier: daily quota gate (Pro bypasses). Same pattern as the
-      // format-convert gate above.
+      // format-convert gate above. v1.2.21: the block lands in the inline
+      // wall bar next to the toolbar — the modal that used to open here read
+      // as a bait-and-switch on a button that promises more images.
       if (!state.isProUser) {
-        const { checkFeatureQuota, quotaBlockedMessage } = await import('../shared/feature-quota');
+        const { checkFeatureQuota } = await import('../shared/feature-quota');
         const { allowed, limit } = await checkFeatureQuota('deepScan');
         if (!allowed) {
-          showToast(quotaBlockedMessage(t, 'feature_deep_scan', limit, 'daily'), 'warning');
-          showProUpgradeModal('deep_scan');
+          state.quotaWall = { feature: 'deep_scan', limit };
           void track(EVENTS.PRO_FEATURE_BLOCKED, { feature: 'deep_scan' });
+          void track(EVENTS.UPGRADE_WALL_SHOWN, { kind: 'quota', feature: 'deep_scan', limit });
           return;
         }
       }

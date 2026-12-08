@@ -2016,5 +2016,14 @@
   },
   "zip_wall_upgrade": {
     "message": "{count}枚すべてを取得"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep Scan は本日あと {remaining}/{limit} 回利用できます"
+  },
+  "wall_quota_message": {
+    "message": "本日の無料 Deep Scan 回数を使い切りました（1日 {limit} 回）。"
+  },
+  "wall_quota_upgrade": {
+    "message": "Deep Scan をアンロック"
   }
 }

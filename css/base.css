@@ -802,14 +802,14 @@
 }
 
 /* ============================================
-   Inline Zip-Wall Bar (v1.2.21)
-   Replaces the download nudge bar when a free user's ZIP request exceeds
-   MAX_ZIP_IMAGES. Amber tint marks the plan limit (the nudge bar is a
-   positive prompt, this one is a wall); the message spans the first row
-   and the two CTAs share the second so neither label gets squeezed in a
-   narrow panel.
+   Inline Wall Bar (v1.2.21)
+   Replaces the download nudge bar when a free user hits the ZIP cap or
+   spends the daily deep-scan allowance. Amber tint marks the plan limit
+   (the nudge bar is a positive prompt, this one is a wall); the message
+   spans the first row and the CTAs share the second so no label gets
+   squeezed in a narrow panel.
    ============================================ */
-.zip-wall-bar {
+.upgrade-wall-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -820,13 +820,13 @@
   flex-shrink: 0;
 }
 
-.zip-wall-icon {
+.upgrade-wall-icon {
   color: var(--warning-color);
   flex-shrink: 0;
   display: inline-flex;
 }
 
-.zip-wall-text {
+.upgrade-wall-text {
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
@@ -834,18 +834,18 @@
   min-width: 0;
 }
 
-.zip-wall-close {
+.upgrade-wall-close {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
   color: var(--text-tertiary);
 }
 
-.zip-wall-close:hover {
+.upgrade-wall-close:hover {
   color: var(--text-primary);
 }
 
-.zip-wall-actions {
+.upgrade-wall-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

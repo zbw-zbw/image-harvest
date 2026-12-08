@@ -1811,5 +1811,14 @@
   },
   "zip_wall_upgrade": {
     "message": "Ottieni tutte le {count}"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep scan: oggi restano {remaining} di {limit} analisi gratuite"
+  },
+  "wall_quota_message": {
+    "message": "Le analisi deep scan gratuite di oggi sono esaurite ({limit}/giorno)."
+  },
+  "wall_quota_upgrade": {
+    "message": "Sblocca deep scan"
   }
 }

@@ -1811,5 +1811,14 @@
   },
   "zip_wall_upgrade": {
     "message": "सभी {count} पाएँ"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep scan: आज {limit} में से {remaining} मुफ़्त रन बचे हैं"
+  },
+  "wall_quota_message": {
+    "message": "आज के मुफ़्त Deep scan रन खत्म हो गए हैं ({limit}/दिन)।"
+  },
+  "wall_quota_upgrade": {
+    "message": "Deep scan अनलॉक करें"
   }
 }

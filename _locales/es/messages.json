@@ -2019,5 +2019,14 @@
   },
   "zip_wall_upgrade": {
     "message": "Obtener las {count}"
+  },
+  "empty_deep_scan_quota": {
+    "message": "Deep scan: te quedan {remaining} de {limit} análisis gratis hoy"
+  },
+  "wall_quota_message": {
+    "message": "Los análisis deep scan gratuitos de hoy se han agotado ({limit}/día)."
+  },
+  "wall_quota_upgrade": {
+    "message": "Desbloquear deep scan"
   }
 }
