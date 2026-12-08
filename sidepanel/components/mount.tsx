@@ -26,6 +26,7 @@ import { TrialGraceBanner } from './TrialGraceBanner';
 import { TrialValueMomentBanner } from './TrialValueMomentBanner';
 import { GalleryResolveBar } from './GalleryResolveBar';
 import { DownloadNudgeBar } from './DownloadNudgeBar';
+import { FirstBatchResultBar } from './FirstBatchResultBar';
 import { UpgradeWallBar } from './UpgradeWallBar';
 import { BatchUrlCopyButton } from './BatchUrlCopyButton';
 import { EagleExportButton } from './EagleExportButton';
@@ -210,6 +211,9 @@ export function mountPreactComponents(): void {
   // toolbar and the grid — the audit found the only other download CTA
   // is a btn-small in the footer, far below a full grid's fold.
   mountDownloadNudgeBar();
+  // First-batch result card (v1.2.22 #10): takes over that same strip for
+  // the one install moment after the first successful batch download.
+  mountFirstBatchResultBar();
   // Inline wall bar (v1.2.21): takes over the same strip when a free user
   // hits the ZIP cap or the daily deep-scan allowance, so the block offers
   // a real next step instead of only the upgrade modal.
@@ -367,6 +371,17 @@ function mountDownloadNudgeBar(): void {
   const slot = document.getElementById('download-nudge-bar-mount');
   if (!slot) return;
   renderSafe(<DownloadNudgeBar />, slot, 'download-nudge-bar-mount');
+}
+
+/**
+ * First-batch result card mount (v1.2.22). Renders directly into the slot
+ * below the nudge bar; the component short-circuits to null except for the
+ * one install moment right after the first successful batch.
+ */
+function mountFirstBatchResultBar(): void {
+  const slot = document.getElementById('first-batch-result-mount');
+  if (!slot) return;
+  renderSafe(<FirstBatchResultBar />, slot, 'first-batch-result-mount');
 }
 
 /**

@@ -1823,5 +1823,8 @@
   },
   "wall_quota_upgrade": {
     "message": "Desbloquear deep scan"
+  },
+  "first_batch_result_message": {
+    "message": "{count} imagens guardadas em {seconds} s"
   }
 }

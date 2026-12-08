@@ -1823,5 +1823,8 @@
   },
   "wall_quota_upgrade": {
     "message": "Deep scan अनलॉक करें"
+  },
+  "first_batch_result_message": {
+    "message": "{count} इमेज {seconds} सेकंड में सहेजी गईं"
   }
 }

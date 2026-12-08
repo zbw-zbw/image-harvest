@@ -92,6 +92,13 @@ HOW TO ADD A NEW RELEASE ENTRY
   days or fewer left, the extension icon shows `3d` / `2d` / `1d` in amber,
   at most once a day, so the deadline is visible without opening the panel.
   After a trial ends the badge still shows a one-time `!` as before.
+- **The status bar says that `?` opens keyboard shortcuts.** The cheat sheet
+  has always been there, but nothing on screen pointed at it. A `?` keycap now
+  leads the action row and opens it, named for screen readers.
+- **The first batch tells you what it did.** Right after your first successful
+  download the strip that held the download hint becomes a short result card —
+  “Saved 12 images in 4s” — shown once per install, so the first run ends on
+  proof the tool worked rather than on a closed toast.
 
 ### 🔄 Changed
 
@@ -99,6 +106,18 @@ HOW TO ADD A NEW RELEASE ENTRY
   than 30 images on a free plan used to end in a warning that vanished on
   its own. An inline card now offers two buttons — save the first 30, or
   upgrade to take all of them.
+- **The review nudge asks in place.** Thumbs-up no longer re-opens a full
+  modal: the card itself expands a “Write a review” line that goes straight to
+  the store page.
+
+### 🐛 Fixed
+
+- **Failed downloads offer a retry.** A single image that failed left only an
+  error toast; the toast now carries a Retry that re-downloads that image, the
+  same way the ZIP path already retried what it could.
+- **The status bar stays on one row at narrow widths.** Japanese and other
+  long-label locales pushed the action row onto a second line at the 620px
+  popup width once the `?` keycap joined it.
 
 ---
 

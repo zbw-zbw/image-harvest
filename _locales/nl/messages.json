@@ -1823,5 +1823,8 @@
   },
   "wall_quota_upgrade": {
     "message": "Deep scan ontgrendelen"
+  },
+  "first_batch_result_message": {
+    "message": "{count} afbeeldingen opgeslagen in {seconds} s"
   }
 }

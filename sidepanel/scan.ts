@@ -275,6 +275,7 @@ export async function rescanWithProgress(tabId: number, tabUrl: string): Promise
   state.downloadNudgeDismissed = false;
   state.zipWall = null;
   state.quotaWall = null;
+  state.firstBatchResult = null;
 
   // Show scan overlay on top of the existing image grid (don't replace with skeletons).
   // Title flips to "Updating..." (vs. the default "Scanning...") and we go
@@ -435,6 +436,7 @@ export async function deepScan(tabId: number, tabUrl: string): Promise<void> {
   state.downloadNudgeDismissed = false;
   state.zipWall = null;
   state.quotaWall = null;
+  state.firstBatchResult = null;
 
   const previousCount = state.allImages.length;
 
@@ -632,6 +634,7 @@ export async function fetchImages(targetTabId?: number): Promise<void> {
   state.downloadNudgeDismissed = false;
   state.zipWall = null;
   state.quotaWall = null;
+  state.firstBatchResult = null;
   // The shared sidepanel instance may receive tab-switch events mid-scan;
   // using a snapshot avoids cross-tab data contamination.
   const scanTabId = targetTabId ?? state.currentTabId;

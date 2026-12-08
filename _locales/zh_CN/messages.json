@@ -2028,5 +2028,8 @@
   },
   "wall_quota_upgrade": {
     "message": "升级解锁 Deep Scan"
+  },
+  "first_batch_result_message": {
+    "message": "已保存 {count} 张图片，用时 {seconds} 秒"
   }
 }

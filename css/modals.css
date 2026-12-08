@@ -64,15 +64,6 @@
   font-size: 10px;
 }
 
-/* At popup width (620px) the six action buttons already fill one row; the
-   label would push Delete + Download onto a second row and grow the bar.
-   Keep the keycap alone there — the title/aria-label still name it. */
-@container panel (max-width: 700px) {
-  .status-shortcuts-label {
-    display: none;
-  }
-}
-
 /* ───────────────────────────────────────────────────────────────────
  * Status-bar responsive — driven by PANEL width (@container), not the
  * viewport. The sidepanel can be narrow while the browser window stays
@@ -85,7 +76,10 @@
  *
  * Tier 1 (≤680px): shrink labels/padding — kicks in before the ~611px row
  *                  would clip in a 600-620px panel.
- * Tier 2 (≤600px): tighten further — last chance to keep labels.
+ * Tier 2 (≤640px): tighten further — last chance to keep labels. The label
+ *                  row measures ~585px in en and ~613px in ja after the
+ *                  v1.2.22 shortcuts key, so a 620px panel only keeps one
+ *                  row once this tier applies.
  * Tier 3 (≤540px): icon-only.
  * ─────────────────────────────────────────────────────────────────── */
 @container panel (max-width: 680px) {
@@ -107,7 +101,7 @@
   }
 }
 
-@container panel (max-width: 600px) {
+@container panel (max-width: 640px) {
   .status-action-btn {
     padding: 3px 5px;
     font-size: 10px;

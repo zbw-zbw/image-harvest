@@ -15,6 +15,7 @@ import {
   VALID_REVERSE_SEARCH_ENGINES,
 } from '../shared/constants';
 import { convertImageFormat } from '../shared/converter';
+import { claimFirstBatchResult } from '../shared/first-batch';
 import { t } from '../shared/i18n';
 import type { ImageItem } from '../shared/types';
 import { isRestrictedUrl } from '../shared/utils';
@@ -433,6 +434,11 @@ export async function downloadSelectedAsZip(
 
   let aborted = false;
 
+  // Wall-clock for the first-batch result card (#10): starts after the
+  // confirmation gate so it measures the wait the user actually sits
+  // through, ZIP build included.
+  const startedAt = Date.now();
+
   // v1.2.5: pre-fetch the trial snapshot in parallel with the ZIP build so
   // the completion toast can merge the trial value line ("saved N · X days
   // left") synchronously at the moment of delight. showToast is
@@ -595,6 +601,13 @@ export async function downloadSelectedAsZip(
     // The download nudge bar has served its purpose (2026-10-13 experiment
     // #1) — hide it until the next scan or tab switch surfaces new images.
     if (successCount > 0) state.downloadNudgeDismissed = true;
+    // First-batch result card (v1.2.22 #10): the first successful batch is
+    // the install's one visible "it worked" moment, and 83.4% of trials go
+    // idle after day 1 without ever seeing a completion state. Awaited so
+    // the ≥50-image trial banner below can yield to it instead of stacking
+    // two cards on the first batch.
+    const firstBatchShown =
+      successCount > 0 ? await claimAndShowFirstBatchResult(successCount, startedAt) : false;
     // Trial value-moment banner (B-plan): for trial users a ≥50-image batch
     // completion surfaces the trial countdown + Pro anchor right at the
     // moment of delight. isProUser includes trial users; getTrialState()
@@ -604,7 +617,7 @@ export async function downloadSelectedAsZip(
     // affect the download-completion toast path.
     // Daily cap (2026-10-13): one impression per UTC day — see
     // claimTrialValueMomentToday for the production data that motivated it.
-    if (successCount >= 50 && state.isProUser) {
+    if (successCount >= 50 && state.isProUser && !firstBatchShown) {
       void (async () => {
         try {
           const { getTrialState, claimTrialValueMomentToday } = await import('../shared/trial');
@@ -637,6 +650,35 @@ export async function downloadSelectedAsZip(
     }
   } finally {
     hideProgress();
+  }
+}
+
+/**
+ * Claim and surface the one-shot first-batch result card (ux-review 12-07
+ * #10). Returns true when the card was set, so the trial value-moment banner
+ * can yield to it.
+ *
+ * Free and trial users both qualify: free is the cohort the card was
+ * designed for (it proves the tool works), and a trial user is still
+ * deciding. Paid plans are skipped — getTrialState() is null for them, and a
+ * subscriber does not need to be sold on the tool.
+ */
+async function claimAndShowFirstBatchResult(count: number, startedAt: number): Promise<boolean> {
+  try {
+    if (state.isProUser) {
+      const { getTrialState } = await import('../shared/trial');
+      const snap = await getTrialState();
+      if (!snap?.active) return false;
+    }
+    if (!(await claimFirstBatchResult())) return false;
+    // Round up: a sub-second batch still took "1s", never "0s".
+    const seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+    state.firstBatchResult = { count, seconds };
+    void track(EVENTS.FIRST_BATCH_RESULT_SHOWN, { count, seconds });
+    return true;
+  } catch {
+    // Storage/license read failure — the card is best-effort UI.
+    return false;
   }
 }
 

@@ -1070,8 +1070,9 @@ describe('showLoading / hideLoading', () => {
 
 describe('applyTranslations', () => {
   it('fills data-i18n-aria-label so icon-only controls keep a translated name', () => {
-    // The status-bar shortcuts hint hides its text label under 540px; the
-    // accessible name must then come from aria-label.
+    // The status-bar shortcuts hint is keycap-only (the text label wrapped
+    // the action row in long locales); the accessible name comes from
+    // aria-label.
     document.body.innerHTML =
       '<button id="b" data-i18n-aria-label="shortcuts_title" aria-label="Keyboard shortcuts"></button>';
     applyTranslations();

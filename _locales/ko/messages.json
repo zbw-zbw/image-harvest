@@ -2030,5 +2030,8 @@
   },
   "wall_quota_upgrade": {
     "message": "Deep Scan 잠금 해제"
+  },
+  "first_batch_result_message": {
+    "message": "{count}개 이미지를 {seconds}초 만에 저장했습니다"
   }
 }

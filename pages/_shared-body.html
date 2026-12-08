@@ -672,6 +672,11 @@ HTML document — it omits the surrounding
              height-zero div in those cases. -->
         <div id="download-nudge-bar-mount" data-preact-mount="download-nudge-bar-mount"></div>
 
+        <!-- First-batch result card (v1.2.22 #10). Takes over the strip the
+             download nudge vacates after a successful batch and reports what
+             that run produced; null for the rest of the install. -->
+        <div id="first-batch-result-mount" data-preact-mount="first-batch-result-mount"></div>
+
         <!-- Inline wall bar (v1.2.21). Sits in the strip directly below
              the download nudge bar and replaces it while a free user hits
              the ZIP cap or spends the daily deep-scan allowance, so the
@@ -1051,9 +1056,10 @@ HTML document — it omits the surrounding
           <div class="status-buttons">
             <!-- Shortcuts hint (v1.2.22): `?` has always opened the cheat
                  sheet, but nothing on screen said so. Leads the action row so
-                 it reads as help, not as another batch action; the label
-                 collapses to the keycap on narrow panels, the aria-label
-                 keeps the name. -->
+                 it reads as help, not as another batch action. Keycap only —
+                 a text label pushed the action row onto a second line in long
+                 locales (de/fr/ru at 800px, every locale below that), and the
+                 title/aria-label still name it. -->
             <button
               id="btn-status-shortcuts"
               type="button"
@@ -1064,9 +1070,6 @@ HTML document — it omits the surrounding
               data-i18n-aria-label="shortcuts_title"
             >
               <kbd class="shortcut-key" aria-hidden="true">?</kbd>
-              <span class="status-shortcuts-label" data-i18n="settings_shortcuts_view"
-                >View shortcuts</span
-              >
             </button>
             <!-- Copy URLs first (high-frequency), then Favorite + AI Tag + Eagle
                  grouped together (AI Tag → Eagle is a common workflow), Delete + Download last. -->

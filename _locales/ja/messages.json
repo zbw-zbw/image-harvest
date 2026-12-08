@@ -2028,5 +2028,8 @@
   },
   "wall_quota_upgrade": {
     "message": "Deep Scan をアンロック"
+  },
+  "first_batch_result_message": {
+    "message": "{count} 枚の画像を {seconds} 秒で保存しました"
   }
 }

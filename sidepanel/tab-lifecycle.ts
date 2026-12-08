@@ -302,6 +302,8 @@ export async function handleTabChange(activeInfo: chrome.tabs.TabActiveInfo): Pr
   // Both walls refer to the previous tab's state, which is gone.
   state.zipWall = null;
   state.quotaWall = null;
+  // The first-batch result describes the previous tab's download.
+  state.firstBatchResult = null;
 
   // Cancel any pending "new images discovered" debounce timer
   cancelDiscoveredToast();

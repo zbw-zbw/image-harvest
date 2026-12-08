@@ -149,6 +149,12 @@ export interface OpenSidepanelOptions {
    */
   stubDownloads?: boolean;
   /**
+   * Locale to seed into chrome.storage before the panel's scripts run, so
+   * detectLocale() picks it up on first paint. Same key the Settings
+   * language dropdown writes (_i18n_locale).
+   */
+  locale?: string;
+  /**
    * If true, makes the sidepanel behave as a licensed Pro user:
    *   1. Stubs chrome.runtime.sendMessage so every VALIDATE_LICENSE
    *      request resolves {isPro:true} — this covers applyProFeatureVisibility
@@ -228,9 +234,17 @@ export async function openSidepanelWithImages(
   // the window.__IH__ accessors that drive deterministic test scenarios.
   const stubDownloads = options.stubDownloads ?? false;
   const stubTabs = options.stubTabs ?? false;
+  const locale = options.locale;
   await sidepanel.addInitScript(
-    ({ stub, tabs }: { stub: boolean; tabs: boolean }) => {
+    ({ stub, tabs, locale: loc }: { stub: boolean; tabs: boolean; locale?: string }) => {
       (window as unknown as { __IH_E2E__?: boolean }).__IH_E2E__ = true;
+
+      if (loc) {
+        // Seed the persisted preference before any page script runs.
+        // detectLocale() reads storage first, and storage operations on the
+        // same area are ordered, so its later get() sees this set().
+        void chrome.storage.local.set({ _i18n_locale: loc });
+      }
 
       if (tabs) {
         // Wrap chrome.tabs.create so test cases can assert that the app
@@ -316,7 +330,7 @@ export async function openSidepanelWithImages(
         saveAs?: boolean;
       }
     },
-    { stub: stubDownloads, tabs: stubTabs }
+    { stub: stubDownloads, tabs: stubTabs, locale }
   );
   await sidepanel.goto(extensionUrl(extensionId, 'pages/sidepanel.html'));
 

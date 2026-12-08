@@ -1823,5 +1823,8 @@
   },
   "wall_quota_upgrade": {
     "message": "ปลดล็อก Deep scan"
+  },
+  "first_batch_result_message": {
+    "message": "บันทึก {count} รูปใน {seconds} วินาที"
   }
 }

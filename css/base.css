@@ -760,9 +760,12 @@
    shown whenever a scan's results are on screen. Brand-green tint (the
    bar is a positive action prompt, not a warning) with the primary
    button carrying the action; the text keeps --text-primary for contrast
-   in both themes.
+   in both themes. The first-batch result card (v1.2.22 #10) reuses the
+   same strip after the nudge has done its job, so the two share every
+   declaration below.
    ============================================ */
-.download-nudge-bar {
+.download-nudge-bar,
+.first-batch-result-bar {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -772,13 +775,15 @@
   flex-shrink: 0;
 }
 
-.download-nudge-icon {
+.download-nudge-icon,
+.first-batch-result-icon {
   color: var(--primary-color);
   flex-shrink: 0;
   display: inline-flex;
 }
 
-.download-nudge-text {
+.download-nudge-text,
+.first-batch-result-text {
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
@@ -790,14 +795,16 @@
   flex-shrink: 0;
 }
 
-.download-nudge-close {
+.download-nudge-close,
+.first-batch-result-close {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
   color: var(--text-tertiary);
 }
 
-.download-nudge-close:hover {
+.download-nudge-close:hover,
+.first-batch-result-close:hover {
   color: var(--text-primary);
 }
 

@@ -198,6 +198,12 @@ export const EVENTS = {
   DOWNLOAD_NUDGE_SHOWN: 'download_nudge_shown', // props: { count: number }
   DOWNLOAD_NUDGE_CTA_CLICKED: 'download_nudge_cta_clicked', // props: { count: number }
   DOWNLOAD_NUDGE_DISMISSED: 'download_nudge_dismissed', // props: { count: number }
+  // First-batch result card (v1.2.22, ux-review 12-07 #10): the first
+  // successful batch is the one moment the tool visibly "worked", and
+  // 83.4% of trials go idle after day 1. One impression per install
+  // (shared/first-batch.ts), so `shown` counts installs that ever completed
+  // a first batch — an activation denominator the funnel never had.
+  FIRST_BATCH_RESULT_SHOWN: 'first_batch_result_shown', // props: { count: number, seconds: number }
   // Win-back hero for expired trials inside ProUpgradeModal (575/692
   // trials expired with no re-engagement touchpoint once grace ends).
   // Click telemetry reuses pro_upsell_cta_clicked with cta='winback_pricing'.
@@ -334,6 +340,7 @@ export const EVENT_PROP_SCHEMAS: Record<TelemetryEventName, readonly string[]> =
   [EVENTS.DOWNLOAD_NUDGE_SHOWN]: ['count', 'abBucket'],
   [EVENTS.DOWNLOAD_NUDGE_CTA_CLICKED]: ['count', 'abBucket'],
   [EVENTS.DOWNLOAD_NUDGE_DISMISSED]: ['count', 'abBucket'],
+  [EVENTS.FIRST_BATCH_RESULT_SHOWN]: ['count', 'seconds', 'abBucket'],
   [EVENTS.PRO_WINBACK_SHOWN]: ['count', 'abBucket'],
   [EVENTS.REFERRAL_LINK_COPIED]: [],
   [EVENTS.REFERRAL_LINK_SHARED]: ['method'],

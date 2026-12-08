@@ -484,6 +484,15 @@ export interface SidepanelState {
   downloadNudgeDismissed: boolean;
 
   /**
+   * First-batch result card (v1.2.22, ux-review 12-07 #10): set once per
+   * install by actions.ts right after the first successful batch download,
+   * so the strip the nudge bar vacates can report what the run produced
+   * ("Saved 12 images in 3s"). Cleared by its own close button, on any new
+   * scan and on tab switch.
+   */
+  firstBatchResult: { count: number; seconds: number } | null;
+
+  /**
    * Zip wall (v1.2.21): set when a free user asks to ZIP more than
    * MAX_ZIP_IMAGES. Carries the first batch the plan still allows so the
    * inline wall bar can offer "download what fits" — before this, the
@@ -644,6 +653,7 @@ function createInitialState(): SidepanelState {
     trialDaysLeft: null,
     trialValueMoment: null,
     downloadNudgeDismissed: false,
+    firstBatchResult: null,
     zipWall: null,
     quotaWall: null,
     deepScanQuota: null,

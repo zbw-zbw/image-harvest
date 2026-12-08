@@ -1823,5 +1823,8 @@
   },
   "wall_quota_upgrade": {
     "message": "فتح الفحص العميق"
+  },
+  "first_batch_result_message": {
+    "message": "تم حفظ {count} صورة خلال {seconds} ثانية"
   }
 }

@@ -61,9 +61,11 @@ vi.mock('../shared/rating-prompt-state', () => ({ recordDownloadForRating: vi.fn
 vi.mock('../shared/self-downloads', () => ({ markSelfReportedDownload: vi.fn() }));
 
 import { downloadSelectedAsZip } from '../sidepanel/actions';
-import { store } from '../sidepanel/state';
+import { state, store } from '../sidepanel/state';
 import { t } from '../shared/i18n';
 import { MESSAGE_TYPES } from '../shared/constants';
+import { track } from '../shared/telemetry';
+import { EVENTS } from '../shared/telemetry-events';
 
 const BAD_URL = 'https://example.com/bad.png';
 const GOOD_URL = 'https://example.com/good.png';
@@ -72,15 +74,29 @@ interface FakeChrome {
   tabs: { query: ReturnType<typeof vi.fn> };
   downloads: { download: ReturnType<typeof vi.fn> };
   runtime: { sendMessage: ReturnType<typeof vi.fn>; lastError?: { message: string } };
+  storage: { local: { get: ReturnType<typeof vi.fn>; set: ReturnType<typeof vi.fn> } };
 }
 
 function installChrome(): FakeChrome {
+  // One backing object per test: the first-batch claim writes here and every
+  // later read in the same test sees it.
+  const storageBacking: Record<string, unknown> = {};
   const stub: FakeChrome = {
     tabs: {
       query: vi.fn().mockResolvedValue([{ title: 'Page', url: 'https://example.com/page' }]),
     },
     downloads: {
       download: vi.fn().mockResolvedValue(1),
+    },
+    storage: {
+      local: {
+        get: vi.fn(async (key: string) =>
+          key in storageBacking ? { [key]: storageBacking[key] } : {}
+        ),
+        set: vi.fn(async (patch: Record<string, unknown>) => {
+          Object.assign(storageBacking, patch);
+        }),
+      },
     },
     runtime: {
       sendMessage: vi.fn((message, callback) => {
@@ -210,5 +226,39 @@ describe('downloadSelectedAsZip — partial failure', () => {
       'success'
     );
     expect(uiMocks.showToast.mock.lastCall).toHaveLength(2);
+  });
+});
+
+describe('downloadSelectedAsZip — first-batch result card (#10)', () => {
+  it('claims the card once, with the count and a 1s floor, and tracks the impression', async () => {
+    await downloadSelectedAsZip(null, [img(GOOD_URL)]);
+
+    expect(state.firstBatchResult).toMatchObject({ count: 1 });
+    expect(state.firstBatchResult!.seconds).toBeGreaterThanOrEqual(1);
+    expect(track).toHaveBeenCalledWith(
+      EVENTS.FIRST_BATCH_RESULT_SHOWN,
+      expect.objectContaining({ count: 1 })
+    );
+
+    // Once per install: a later batch in the same install must not re-show.
+    store.reset();
+    await downloadSelectedAsZip(null, [img(GOOD_URL)]);
+    expect(state.firstBatchResult).toBeNull();
+  });
+
+  it('skips paid plans (no trial license in storage)', async () => {
+    state.isProUser = true;
+
+    await downloadSelectedAsZip(null, [img(GOOD_URL)]);
+
+    expect(state.firstBatchResult).toBeNull();
+    expect(track).not.toHaveBeenCalledWith(EVENTS.FIRST_BATCH_RESULT_SHOWN, expect.anything());
+  });
+
+  it('does not claim on a batch where every image failed', async () => {
+    await downloadSelectedAsZip(null, [img(BAD_URL)]);
+
+    expect(state.firstBatchResult).toBeNull();
+    expect(track).not.toHaveBeenCalledWith(EVENTS.FIRST_BATCH_RESULT_SHOWN, expect.anything());
   });
 });

@@ -1823,5 +1823,8 @@
   },
   "wall_quota_upgrade": {
     "message": "Deep Scan freischalten"
+  },
+  "first_batch_result_message": {
+    "message": "{count} Bilder in {seconds} s gespeichert"
   }
 }
