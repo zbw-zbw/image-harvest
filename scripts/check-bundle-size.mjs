@@ -81,7 +81,11 @@ const BUDGETS = {
   // nudge render branch, its close handler and the surface state push init
   // to ~138.03 kB gzip. Roadmap Phase 1 A-line rating work, accepted —
   // 0.97 kB headroom left.
-  'init.js': { gzipKb: 139, label: 'sidepanel main' },
+  // Bumped 139 → 140 kB for v1.2.21 inline upgrade walls: UpgradeWallBar
+  // (ZIP cap + deep-scan quota branches) and the empty-screen allowance
+  // readout push init to ~139.77 kB gzip. Paywall conversion work backed by
+  // the ux-review 12-07 funnel data, accepted — 0.23 kB headroom left.
+  'init.js': { gzipKb: 140, label: 'sidepanel main' },
   // Background service worker entry. Currently ~5.6 kB gzip.
   'index.ts.js': { gzipKb: 12, label: 'background SW' },
   // Content script entry. Currently ~7.7 kB gzip.
