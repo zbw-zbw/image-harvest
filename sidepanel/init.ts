@@ -1172,10 +1172,13 @@ function bindEvents(): void {
   const hotkeyLink = document.getElementById('hotkey-link');
   if (hotkeyLink) hotkeyLink.addEventListener('click', openShortcutSettings);
   // In-panel cheat sheet shares the lazy module the `?` shortcut uses.
-  document.getElementById('btn-shortcuts-help')?.addEventListener('click', (e) => {
+  // Two entry points: Settings → Experience, and the status-bar hint.
+  const openShortcuts = (e: Event): void => {
     e.stopPropagation();
     void import('./components/ShortcutsHelp').then((m) => m.openShortcutsHelp());
-  });
+  };
+  document.getElementById('btn-shortcuts-help')?.addEventListener('click', openShortcuts);
+  document.getElementById('btn-status-shortcuts')?.addEventListener('click', openShortcuts);
 
   // Pro features
   if (elements.btnCollection) elements.btnCollection.addEventListener('click', showCollectionModal);

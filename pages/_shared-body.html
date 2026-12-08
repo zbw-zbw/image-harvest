@@ -1049,6 +1049,25 @@ HTML document — it omits the surrounding
         <!-- Status Bar -->
         <footer class="status-bar">
           <div class="status-buttons">
+            <!-- Shortcuts hint (v1.2.22): `?` has always opened the cheat
+                 sheet, but nothing on screen said so. Leads the action row so
+                 it reads as help, not as another batch action; the label
+                 collapses to the keycap on narrow panels, the aria-label
+                 keeps the name. -->
+            <button
+              id="btn-status-shortcuts"
+              type="button"
+              class="status-shortcuts-btn"
+              title="Keyboard shortcuts"
+              data-i18n-title="shortcuts_title"
+              aria-label="Keyboard shortcuts"
+              data-i18n-aria-label="shortcuts_title"
+            >
+              <kbd class="shortcut-key" aria-hidden="true">?</kbd>
+              <span class="status-shortcuts-label" data-i18n="settings_shortcuts_view"
+                >View shortcuts</span
+              >
+            </button>
             <!-- Copy URLs first (high-frequency), then Favorite + AI Tag + Eagle
                  grouped together (AI Tag → Eagle is a common workflow), Delete + Download last. -->
             <span id="batch-url-copy-mount" data-preact-mount="batch-url-copy-mount"></span>

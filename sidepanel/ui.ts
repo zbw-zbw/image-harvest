@@ -919,6 +919,18 @@ export function applyTranslations(): void {
     }
   });
 
+  // Translate aria-label via data-i18n-aria-label — for icon-only controls
+  // whose visible text is hidden at narrow widths, so the accessible name
+  // cannot ride on the label span.
+  document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((element) => {
+    const key = element.getAttribute('data-i18n-aria-label');
+    if (!key) return;
+    const translated = t(key);
+    if (translated !== key) {
+      element.setAttribute('aria-label', translated);
+    }
+  });
+
   // Sync setting-select display text with the translated active option.
   // After data-i18n elements update, the .setting-select-text (button label)
   // still shows the old language text. Re-derive it from the active option.

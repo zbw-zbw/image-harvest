@@ -38,6 +38,41 @@
   color: var(--danger-color);
 }
 
+/* Status-bar shortcuts hint (v1.2.22): muted so it reads as help rather than
+   a batch action; the keycap carries the `?` affordance. */
+.status-shortcuts-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 2px 4px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.status-shortcuts-btn:hover {
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+}
+
+.status-shortcuts-btn .shortcut-key {
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+/* At popup width (620px) the six action buttons already fill one row; the
+   label would push Delete + Download onto a second row and grow the bar.
+   Keep the keycap alone there — the title/aria-label still name it. */
+@container panel (max-width: 700px) {
+  .status-shortcuts-label {
+    display: none;
+  }
+}
+
 /* ───────────────────────────────────────────────────────────────────
  * Status-bar responsive — driven by PANEL width (@container), not the
  * viewport. The sidepanel can be narrow while the browser window stays

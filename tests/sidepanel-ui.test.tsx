@@ -29,6 +29,7 @@ vi.mock('../sidepanel/settings', () => ({
 }));
 
 import {
+  applyTranslations,
   applyViewMode,
   calcSkeletonCount,
   checkNarrowMode,
@@ -49,6 +50,7 @@ import {
   updateProgress,
 } from '../sidepanel/ui';
 import { state, store, elements } from '../sidepanel/state';
+import { t } from '../shared/i18n';
 
 beforeEach(() => {
   store.reset();
@@ -1059,5 +1061,20 @@ describe('showLoading / hideLoading', () => {
     const scanMod = await import('../sidepanel/scan');
     hideLoading();
     expect(scanMod.hideScanOverlay).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// applyTranslations — static-HTML attribute passes
+// ─────────────────────────────────────────────────────────────────────
+
+describe('applyTranslations', () => {
+  it('fills data-i18n-aria-label so icon-only controls keep a translated name', () => {
+    // The status-bar shortcuts hint hides its text label under 540px; the
+    // accessible name must then come from aria-label.
+    document.body.innerHTML =
+      '<button id="b" data-i18n-aria-label="shortcuts_title" aria-label="Keyboard shortcuts"></button>';
+    applyTranslations();
+    expect(document.getElementById('b')!.getAttribute('aria-label')).toBe(t('shortcuts_title'));
   });
 });
