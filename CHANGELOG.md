@@ -81,6 +81,25 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ### ✨ Added
 
+- **The empty panel now says how many Deep Scans are left today.** Free
+  plans include 3 deep scans a day, but the empty state only described the
+  feature — not the allowance. It now reads “Deep scan: 2 of 3 free runs
+  left today”,
+  and once the daily allowance is gone the same inline card as the ZIP limit
+  takes over with an upgrade button, instead of a warning that disappears
+  before you can act on it.
+- **The toolbar badge counts down the last three days of a trial.** With 3
+  days or fewer left, the extension icon shows `3d` / `2d` / `1d` in amber,
+  at most once a day, so the deadline is visible without opening the panel.
+  After a trial ends the badge still shows a one-time `!` as before.
+
+### 🔄 Changed
+
+- **Going over the free 30-image ZIP limit is now a choice.** Selecting more
+  than 30 images on a free plan used to end in a warning that vanished on
+  its own. An inline card now offers two buttons — save the first 30, or
+  upgrade to take all of them.
+
 ---
 
 ## [1.2.19] — 2026-12-04
