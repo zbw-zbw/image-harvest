@@ -1802,5 +1802,14 @@
   },
   "settings_shortcuts_view": {
     "message": "View shortcuts"
+  },
+  "zip_wall_message": {
+    "message": "แพ็กเกจฟรีบันทึกได้สูงสุด {max} รูปต่อ ZIP — คุณเลือก {count} รูป"
+  },
+  "zip_wall_download_partial": {
+    "message": "บันทึก {max} รูปแรก"
+  },
+  "zip_wall_upgrade": {
+    "message": "รับทั้ง {count} รูป"
   }
 }

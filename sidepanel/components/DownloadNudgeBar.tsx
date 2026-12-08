@@ -33,6 +33,9 @@ export function DownloadNudgeBar() {
       s.uiScreen === 'images' &&
       s.filteredImages.length > 0 &&
       !s.downloadNudgeDismissed &&
+      // Yield the strip to the zip-wall bar: its "save the first N" card is
+      // the truthful next step, and "download all" would just hit the wall.
+      !s.zipWall &&
       !s.isFetching &&
       !s.isScanning &&
       !s.isDeepScanning

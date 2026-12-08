@@ -483,6 +483,15 @@ export interface SidepanelState {
    */
   downloadNudgeDismissed: boolean;
 
+  /**
+   * Zip wall (v1.2.21): set when a free user asks to ZIP more than
+   * MAX_ZIP_IMAGES. Carries the first batch the plan still allows so the
+   * inline ZipWallBar can offer "download what fits" — before this, the
+   * block was a toast plus a modal with no way to save a single image.
+   * Cleared on any bar action, on tab switch and at the start of a scan.
+   */
+  zipWall: { count: number; max: number; images: ImageItem[] } | null;
+
   // AI tagging
   aiQuotaRemaining: number;
   /** Pro AI monthly quota limit — fetched from remote config, fallback to default */
@@ -620,6 +629,7 @@ function createInitialState(): SidepanelState {
     trialDaysLeft: null,
     trialValueMoment: null,
     downloadNudgeDismissed: false,
+    zipWall: null,
 
     aiQuotaRemaining: 100,
     aiQuotaLimit: 100,

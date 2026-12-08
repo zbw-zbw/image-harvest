@@ -2007,5 +2007,14 @@
   },
   "settings_shortcuts_view": {
     "message": "查看快捷键"
+  },
+  "zip_wall_message": {
+    "message": "免费版单次打包最多 {max} 张，你选了 {count} 张。"
+  },
+  "zip_wall_download_partial": {
+    "message": "先保存前 {max} 张"
+  },
+  "zip_wall_upgrade": {
+    "message": "升级下载全部 {count} 张"
   }
 }

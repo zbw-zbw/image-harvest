@@ -1802,5 +1802,14 @@
   },
   "settings_shortcuts_view": {
     "message": "View shortcuts"
+  },
+  "zip_wall_message": {
+    "message": "Бесплатный тариф сохраняет до {max} изображений в ZIP — вы выбрали {count}."
+  },
+  "zip_wall_download_partial": {
+    "message": "Сохранить первые {max}"
+  },
+  "zip_wall_upgrade": {
+    "message": "Получить все {count}"
   }
 }

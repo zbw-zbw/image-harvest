@@ -273,6 +273,7 @@ export async function rescanWithProgress(tabId: number, tabUrl: string): Promise
   // Fresh scan → fresh nudge (2026-10-13 experiment #1): the download bar
   // re-appears with the new results even if the user dismissed it earlier.
   state.downloadNudgeDismissed = false;
+  state.zipWall = null;
 
   // Show scan overlay on top of the existing image grid (don't replace with skeletons).
   // Title flips to "Updating..." (vs. the default "Scanning...") and we go
@@ -431,6 +432,7 @@ export async function deepScan(tabId: number, tabUrl: string): Promise<void> {
   state.scanAborted = false;
   // Fresh scan → fresh nudge (2026-10-13 experiment #1).
   state.downloadNudgeDismissed = false;
+  state.zipWall = null;
 
   const previousCount = state.allImages.length;
 
@@ -625,6 +627,7 @@ export async function fetchImages(targetTabId?: number): Promise<void> {
   // Lock the tab id at scan start so it stays consistent across awaits.
   // Fresh scan → fresh nudge (2026-10-13 experiment #1).
   state.downloadNudgeDismissed = false;
+  state.zipWall = null;
   // The shared sidepanel instance may receive tab-switch events mid-scan;
   // using a snapshot avoids cross-tab data contamination.
   const scanTabId = targetTabId ?? state.currentTabId;

@@ -1802,5 +1802,14 @@
   },
   "settings_shortcuts_view": {
     "message": "View shortcuts"
+  },
+  "zip_wall_message": {
+    "message": "मुफ़्त प्लान प्रति ZIP अधिकतम {max} छवियाँ सहेजता है — आपने {count} चुनी हैं।"
+  },
+  "zip_wall_download_partial": {
+    "message": "पहली {max} सहेजें"
+  },
+  "zip_wall_upgrade": {
+    "message": "सभी {count} पाएँ"
   }
 }

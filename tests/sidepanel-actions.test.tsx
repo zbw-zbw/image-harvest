@@ -8,7 +8,9 @@
 //   - reverseSearch: 4-engine whitelist guard + URL builder
 //
 // Out of scope (chrome.runtime IPC long chains / DOM-heavy paths):
-//   - downloadSingle / downloadSelectedAsZip / fetchImageBlobWithFallback
+//   - downloadSingle / fetchImageBlobWithFallback
+//   - downloadSelectedAsZip beyond its free-tier cap branch (the ZIP build
+//     pipeline itself)
 //   - toggleSelection (transitively highlights via background)
 //   - showReverseSearchMenu (DOM positioning, e2e covers it)
 
@@ -29,6 +31,10 @@ vi.mock('../sidepanel/ui', () => ({
   updateProgress: vi.fn(),
   showConfirmDialog: vi.fn(),
 }));
+const { mockTrack } = vi.hoisted(() => ({ mockTrack: vi.fn(() => Promise.resolve()) }));
+vi.mock('../shared/telemetry', () => ({
+  track: mockTrack,
+}));
 
 import {
   formatTimestamp,
@@ -38,8 +44,12 @@ import {
   reverseSearch,
   openInNewTab,
   setupDragAndDrop,
+  downloadSelectedAsZip,
 } from '../sidepanel/actions';
+import { showProUpgradeModal } from '../sidepanel/settings';
 import { state, store } from '../sidepanel/state';
+import { getFreeLimits } from '../shared/constants';
+import { EVENTS } from '../shared/telemetry-events';
 import type { ImageItem } from '../shared/types';
 
 interface ChromeStub {
@@ -344,5 +354,30 @@ describe('setupDragAndDrop', () => {
     const event = new Event('dragstart', { bubbles: true }) as unknown as DragEvent;
     Object.defineProperty(event, 'dataTransfer', { value: null });
     expect(() => el.dispatchEvent(event)).not.toThrow();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// downloadSelectedAsZip — free-tier zip wall (v1.2.21)
+// ─────────────────────────────────────────────────────────────────────
+
+describe('downloadSelectedAsZip (free-tier cap)', () => {
+  it('hands the allowed slice to the inline wall instead of opening the modal', async () => {
+    const max = getFreeLimits().MAX_ZIP_IMAGES;
+    const imgs = Array.from({ length: max + 1 }, (_, i) => makeImg({ id: `img-${i}` }));
+    state.isProUser = false;
+    state.filteredImages = imgs;
+    for (const it of imgs) state.selectedImages.add(it.id);
+
+    await downloadSelectedAsZip(null);
+
+    expect(state.zipWall?.count).toBe(max + 1);
+    expect(state.zipWall?.max).toBe(max);
+    expect(state.zipWall?.images).toHaveLength(max);
+    expect(mockTrack).toHaveBeenCalledWith(EVENTS.PRO_FEATURE_BLOCKED, { feature: 'batch_zip' });
+    expect(mockTrack).toHaveBeenCalledWith(EVENTS.ZIP_WALL_SHOWN, { count: max + 1, max });
+    // The upgrade modal used to open right here — that dead end is what the
+    // inline bar replaces, so it must stay closed until the user picks it.
+    expect(showProUpgradeModal).not.toHaveBeenCalled();
   });
 });

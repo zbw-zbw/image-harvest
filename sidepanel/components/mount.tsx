@@ -26,6 +26,7 @@ import { TrialGraceBanner } from './TrialGraceBanner';
 import { TrialValueMomentBanner } from './TrialValueMomentBanner';
 import { GalleryResolveBar } from './GalleryResolveBar';
 import { DownloadNudgeBar } from './DownloadNudgeBar';
+import { ZipWallBar } from './ZipWallBar';
 import { BatchUrlCopyButton } from './BatchUrlCopyButton';
 import { EagleExportButton } from './EagleExportButton';
 import { BatchOpsButton, BatchDeleteButton } from './BatchOpsButton';
@@ -209,6 +210,10 @@ export function mountPreactComponents(): void {
   // toolbar and the grid — the audit found the only other download CTA
   // is a btn-small in the footer, far below a full grid's fold.
   mountDownloadNudgeBar();
+  // Inline zip-wall bar (v1.2.21): takes over the same strip when a free
+  // user asks to ZIP past MAX_ZIP_IMAGES, so the block offers a real
+  // partial download instead of only the upgrade modal.
+  mountZipWallBar();
 
   // Batch URL copy button (Sprint 3.4). Renders into the
   // `#batch-url-copy-mount` slot in toolbar row 2. The slot is a
@@ -362,6 +367,17 @@ function mountDownloadNudgeBar(): void {
   const slot = document.getElementById('download-nudge-bar-mount');
   if (!slot) return;
   renderSafe(<DownloadNudgeBar />, slot, 'download-nudge-bar-mount');
+}
+
+/**
+ * Zip-wall bar mount (v1.2.21). Sits directly under the download nudge
+ * slot; the nudge bar hides itself while `state.zipWall` is set, so the
+ * two never compete for the same strip.
+ */
+function mountZipWallBar(): void {
+  const slot = document.getElementById('zip-wall-bar-mount');
+  if (!slot) return;
+  renderSafe(<ZipWallBar />, slot, 'zip-wall-bar-mount');
 }
 
 /**

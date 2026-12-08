@@ -2023,5 +2023,14 @@
   },
   "settings_shortcuts_view": {
     "message": "View shortcuts"
+  },
+  "zip_wall_message": {
+    "message": "Free plan saves up to {max} images per ZIP — you picked {count}."
+  },
+  "zip_wall_download_partial": {
+    "message": "Save first {max}"
+  },
+  "zip_wall_upgrade": {
+    "message": "Get all {count}"
   }
 }

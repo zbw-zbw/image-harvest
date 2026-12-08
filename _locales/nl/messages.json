@@ -1802,5 +1802,14 @@
   },
   "settings_shortcuts_view": {
     "message": "View shortcuts"
+  },
+  "zip_wall_message": {
+    "message": "Het gratis abonnement bewaart max. {max} afbeeldingen per ZIP — je hebt er {count} gekozen."
+  },
+  "zip_wall_download_partial": {
+    "message": "Eerste {max} opslaan"
+  },
+  "zip_wall_upgrade": {
+    "message": "Alle {count} ophalen"
   }
 }

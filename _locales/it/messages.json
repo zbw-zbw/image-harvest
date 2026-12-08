@@ -1802,5 +1802,14 @@
   },
   "settings_shortcuts_view": {
     "message": "View shortcuts"
+  },
+  "zip_wall_message": {
+    "message": "Il piano gratuito consente fino a {max} immagini per ZIP: ne hai selezionate {count}."
+  },
+  "zip_wall_download_partial": {
+    "message": "Salva le prime {max}"
+  },
+  "zip_wall_upgrade": {
+    "message": "Ottieni tutte le {count}"
   }
 }

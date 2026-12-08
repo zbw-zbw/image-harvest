@@ -2007,5 +2007,14 @@
   },
   "settings_shortcuts_view": {
     "message": "一覧を見る"
+  },
+  "zip_wall_message": {
+    "message": "無料プランでは1回のZIPに最大{max}枚まで保存できます（{count}枚選択中）。"
+  },
+  "zip_wall_download_partial": {
+    "message": "最初の{max}枚を保存"
+  },
+  "zip_wall_upgrade": {
+    "message": "{count}枚すべてを取得"
   }
 }

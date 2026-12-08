@@ -404,10 +404,14 @@ export async function downloadSelectedAsZip(
 
   // Free tier: per-batch image count limit. Report the block — this used to
   // fire no telemetry at all, so zip-wall hits were invisible in funnels.
+  // v1.2.21: hand the allowed first batch to the inline ZipWallBar instead
+  // of opening the upgrade modal here. The modal used to be the ONLY next
+  // step, so a free user lost every image they had just selected.
   if (!state.isProUser && selected.length > getFreeLimits().MAX_ZIP_IMAGES) {
+    const max = getFreeLimits().MAX_ZIP_IMAGES;
     void track(EVENTS.PRO_FEATURE_BLOCKED, { feature: 'batch_zip' });
-    showToast(t('pro_zip_limit', { max: String(getFreeLimits().MAX_ZIP_IMAGES) }), 'warning');
-    showProUpgradeModal('batch_zip', selected.length);
+    state.zipWall = { count: selected.length, max, images: selected.slice(0, max) };
+    void track(EVENTS.ZIP_WALL_SHOWN, { count: selected.length, max });
     return;
   }
 

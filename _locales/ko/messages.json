@@ -2009,5 +2009,14 @@
   },
   "settings_shortcuts_view": {
     "message": "단축키 보기"
+  },
+  "zip_wall_message": {
+    "message": "무료 플랜은 ZIP당 최대 {max}장까지 저장합니다. {count}장을 선택했습니다."
+  },
+  "zip_wall_download_partial": {
+    "message": "처음 {max}장 저장"
+  },
+  "zip_wall_upgrade": {
+    "message": "전체 {count}장 받기"
   }
 }

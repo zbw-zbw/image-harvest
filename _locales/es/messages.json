@@ -2010,5 +2010,14 @@
   },
   "settings_shortcuts_view": {
     "message": "Ver atajos"
+  },
+  "zip_wall_message": {
+    "message": "El plan gratuito permite hasta {max} imágenes por ZIP: has seleccionado {count}."
+  },
+  "zip_wall_download_partial": {
+    "message": "Guardar las {max} primeras"
+  },
+  "zip_wall_upgrade": {
+    "message": "Obtener las {count}"
   }
 }

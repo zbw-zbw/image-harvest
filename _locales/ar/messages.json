@@ -1802,5 +1802,14 @@
   },
   "settings_shortcuts_view": {
     "message": "View shortcuts"
+  },
+  "zip_wall_message": {
+    "message": "الخطة المجانية تحفظ حتى {max} صورة في كل ملف ZIP — اخترت {count}."
+  },
+  "zip_wall_download_partial": {
+    "message": "حفظ أول {max} صور"
+  },
+  "zip_wall_upgrade": {
+    "message": "الحصول على كل {count}"
   }
 }
