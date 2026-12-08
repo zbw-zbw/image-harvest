@@ -72,17 +72,22 @@
  *
  * The labelled row (6 buttons + download, Chinese labels with "(N)" count)
  * is ~611px wide at full size, so it starts to clip well before 600px.
- * Breakpoints are therefore pulled EARLIER than the visual width:
+ * Breakpoints are therefore pulled EARLIER than the visual width. Measured
+ * single-row thresholds (14 locales): the full-size row needs ~745px in ja
+ * and ~765px in ru/nl; the 11px row fits from ~640px; the 10px row fits from
+ * ~590px with the v1.2.22 `?` keycap in it and ~560px without.
  *
- * Tier 1 (≤680px): shrink labels/padding — kicks in before the ~611px row
- *                  would clip in a 600-620px panel.
- * Tier 2 (≤640px): tighten further — last chance to keep labels. The label
- *                  row measures ~585px in en and ~613px in ja after the
- *                  v1.2.22 shortcuts key, so a 620px panel only keeps one
+ * Tier 1 (≤760px): shrink labels/padding — the full-size row does not fit
+ *                  below this in any locale.
+ * Tier 2 (≤700px): tighten further — the 11px row no longer fits at 620px
+ *                  (en ~585px, ja ~613px), so the 620px popup only keeps one
  *                  row once this tier applies.
- * Tier 3 (≤540px): icon-only.
+ * Tier 3 (≤600px): drop the `?` help keycap — it costs ~38px of row width,
+ *                  which is the difference between nl wrapping and fitting
+ *                  at 560-590px. The `?` keyboard shortcut still works.
+ * Tier 4 (≤560px): icon-only.
  * ─────────────────────────────────────────────────────────────────── */
-@container panel (max-width: 680px) {
+@container panel (max-width: 760px) {
   .status-action-btn {
     padding: 4px 7px;
     font-size: 11px;
@@ -101,7 +106,7 @@
   }
 }
 
-@container panel (max-width: 640px) {
+@container panel (max-width: 700px) {
   .status-action-btn {
     padding: 3px 5px;
     font-size: 10px;
@@ -120,7 +125,13 @@
   }
 }
 
-@container panel (max-width: 540px) {
+@container panel (max-width: 600px) {
+  .status-shortcuts-btn {
+    display: none;
+  }
+}
+
+@container panel (max-width: 560px) {
   /* Hide text labels on both bottom status-bar AND top toolbar sort/group
      buttons at the same breakpoint, so the transition feels unified.
      Keep .btn-count visible so users still see "(3)" next to each icon. */

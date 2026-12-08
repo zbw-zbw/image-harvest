@@ -11,10 +11,11 @@
 //
 // Shapes covered:
 //   - 400x600  Chrome's narrowest usable panel
+//   - 580x600  the keycap-hidden tier in nl (widest Latin row without `?`)
 //   - 620x600  the default
 //   - 800x600  Firefox's popup ceiling (spike-2026-12-02 §5: ~800x600)
 //   - 1280x800 a wide window panel
-//   - 400/620 in zh-CN and ja: CJK catalogues wrap differently and only
+//   - 400/580/620 in zh-CN and ja: CJK catalogues wrap differently and only
 //     ever ship inside the narrow panel, so these are the widths that
 //     decide whether a long label clips or overflows.
 import { test, expect, type Page } from '@playwright/test';
@@ -43,6 +44,7 @@ test.afterAll(async () => {
 
 const VIEWPORTS = [
   { label: 'narrow', width: 400, height: 600 },
+  { label: 'mid-nl', width: 580, height: 600, locale: 'nl' },
   { label: 'default', width: 620, height: 600 },
   { label: 'firefox-max', width: 800, height: 600 },
   { label: 'wide', width: 1280, height: 800 },
@@ -53,7 +55,7 @@ const CJK_LOCALES = [
   { locale: 'ja', label: 'ja' },
 ] as const;
 
-const CJK_WIDTHS = [400, 620] as const;
+const CJK_WIDTHS = [400, 580, 620] as const;
 
 interface Box {
   top: number;
@@ -196,7 +198,8 @@ for (const vp of VIEWPORTS) {
     const { fixturePage, sidepanel, sidepanelErrors } = await openSidepanelWithImages(
       ext.context,
       fixtureServer,
-      ext.extensionId
+      ext.extensionId,
+      'locale' in vp ? { locale: vp.locale } : undefined
     );
 
     try {

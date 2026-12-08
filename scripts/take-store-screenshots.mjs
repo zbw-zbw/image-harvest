@@ -17,9 +17,10 @@
  * and unconvincing).
  *
  * The panel is 600px rather than Chrome's 400px default because the status bar
- * drops every button label below 540px: at 400 the bottom row is a row of bare
- * icons, which reads as a mystery toolbar in a static screenshot. 540+ keeps
- * "Copy URLs (5) / Favorite (5) / … / Download(5)" legible. The article gets
+ * drops every button label below 560px: at 400 the bottom row is a row of bare
+ * icons, which reads as a mystery toolbar in a static screenshot. 600px keeps
+ * "Copy URLs (5) / Favorite (5) / … / Download(5)" legible; the `?` shortcuts
+ * keycap hides at ≤600px so the row still fits on one line. The article gets
  * the remaining 680px and switches to two photo columns.
  *
  * One shot (`popup`) is the browser-action surface instead: the article at full

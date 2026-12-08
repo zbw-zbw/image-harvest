@@ -115,9 +115,13 @@ HOW TO ADD A NEW RELEASE ENTRY
 - **Failed downloads offer a retry.** A single image that failed left only an
   error toast; the toast now carries a Retry that re-downloads that image, the
   same way the ZIP path already retried what it could.
-- **The status bar stays on one row at narrow widths.** Japanese and other
+- **The status bar stays on one row at every panel width.** Japanese and other
   long-label locales pushed the action row onto a second line at the 620px
-  popup width once the `?` keycap joined it.
+  popup width once the `?` keycap joined it. The tiers are now measured per
+  locale (11px labels down to 760px, 10px down to 700px, the `?` keycap hidden
+  down to 600px, icon-only below 560px), so the row holds from 400 to 800px in
+  all 14 languages; the `?` shortcut itself still works where the keycap is
+  hidden.
 
 ---
 

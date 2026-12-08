@@ -105,8 +105,9 @@ node scripts/take-store-screenshots.mjs --shot=batch-select --out=/tmp/x.png
 几个关键点，改脚本时不要退回去：
 
 - 侧栏 600px、演示页 680px（`--panel=` 可调），不是 640/640。为什么是 600：面板
-  ≤540px 时 `@container panel` 会把所有 `.btn-label` 藏掉，底部只剩一排光秃秃的图标；
-  600 是「Copy URLs (5) … Download (5)」六个文案都完整、整行不溢出的最小宽度。
+  ≤560px 时 `@container panel` 会把所有 `.btn-label` 藏掉，底部只剩一排光秃秃的图标；
+  600 是「Copy URLs (5) … Download (5)」六个文案都完整、整行不溢出的最小宽度
+  （`?` 帮助键帽在 ≤600px 隐藏，为保住单行）。
   演示页剩下的 680px 用两列照片（`article.css` 的 760px 断点），三列会窄到认不出。
 - 图片 URL 走 `--host-resolver-rules=MAP fieldnotes.test 127.0.0.1`，卡片上显示的是
   `http://fieldnotes.test/demo/vestfjorden.jpg`，不会露出 `127.0.0.1:54321`。
