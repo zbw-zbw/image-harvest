@@ -183,7 +183,10 @@ async function batchDownloadCollection(): Promise<void> {
     }
   } catch (error) {
     if (!aborted) {
-      showToast(t('toast_download_failed') + ': ' + (error as Error).message, 'error');
+      showToast(t('toast_download_failed') + ': ' + (error as Error).message, 'error', {
+        label: t('common_retry'),
+        onClick: () => void batchDownloadCollection(),
+      });
     }
   } finally {
     hideProgress();
@@ -543,7 +546,11 @@ export async function exportCollection(): Promise<void> {
     }
     showToast(t('toast_collection_exported'), 'success');
   } catch {
-    if (!aborted) showToast(t('toast_collection_export_failed'), 'error');
+    if (!aborted)
+      showToast(t('toast_collection_export_failed'), 'error', {
+        label: t('common_retry'),
+        onClick: () => void exportCollection(),
+      });
   } finally {
     hideProgress();
   }

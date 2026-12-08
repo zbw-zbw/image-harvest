@@ -624,11 +624,19 @@ describe('exportCollection', () => {
 
     await exportCollection();
 
-    expect(ui.showToast).toHaveBeenCalledWith('Export failed', 'error');
+    expect(ui.showToast).toHaveBeenCalledWith('Export failed', 'error', {
+      label: 'Retry',
+      onClick: expect.any(Function),
+    });
     // Pin: the finally block runs even when the try body throws
     // synchronously before showProgress ever fires. Without this,
     // a pre-progress failure would leave a stale progress widget.
     expect(ui.hideProgress).toHaveBeenCalledTimes(1);
     expect(chromeStub.downloads.download).not.toHaveBeenCalled();
+
+    // The toast's Retry re-runs the export instead of dead-ending.
+    const action = vi.mocked(ui.showToast).mock.calls[0][2]!;
+    action.onClick();
+    await vi.waitFor(() => expect(collectionMod.collectionGetAll).toHaveBeenCalledTimes(2));
   });
 });

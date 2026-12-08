@@ -28,6 +28,9 @@
   "common_download": {
     "message": "Download"
   },
+  "common_retry": {
+    "message": "Retry"
+  },
   "common_upgrade": {
     "message": "Upgrade to Pro"
   },

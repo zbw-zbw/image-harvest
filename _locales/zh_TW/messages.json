@@ -74,6 +74,9 @@
   "common_download": {
     "message": "下載"
   },
+  "common_retry": {
+    "message": "重試"
+  },
   "common_maybe_later": {
     "message": "稍後再說"
   },

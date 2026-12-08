@@ -74,6 +74,9 @@
   "common_download": {
     "message": "डाउनलोड"
   },
+  "common_retry": {
+    "message": "पुनः प्रयास"
+  },
   "common_maybe_later": {
     "message": "बाद में"
   },

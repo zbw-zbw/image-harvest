@@ -26,6 +26,9 @@
   "common_download": {
     "message": "下载"
   },
+  "common_retry": {
+    "message": "重试"
+  },
   "common_upgrade": {
     "message": "升级到 Pro"
   },

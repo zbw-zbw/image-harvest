@@ -26,6 +26,9 @@
   "common_download": {
     "message": "다운로드"
   },
+  "common_retry": {
+    "message": "다시 시도"
+  },
   "common_upgrade": {
     "message": "Pro로 업그레이드"
   },

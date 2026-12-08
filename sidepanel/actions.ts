@@ -377,7 +377,12 @@ export async function downloadSingle(img: ImageItem, format: string | null): Pro
     }
   } catch (error) {
     console.error('Download error:', error);
-    showToast(t('toast_download_failed'), 'error');
+    // A failed single download used to be a dead end (2026-12-08 review #7);
+    // the toast now retries the same image, mirroring the ZIP path's retry.
+    showToast(t('toast_download_failed'), 'error', {
+      label: t('common_retry'),
+      onClick: () => void downloadSingle(img, format),
+    });
   }
 }
 
@@ -625,7 +630,10 @@ export async function downloadSelectedAsZip(
   } catch (error) {
     if (!aborted) {
       console.error('ZIP download error:', error);
-      showToast(t('toast_download_failed') + ': ' + (error as Error).message, 'error');
+      showToast(t('toast_download_failed') + ': ' + (error as Error).message, 'error', {
+        label: t('common_retry'),
+        onClick: () => void downloadSelectedAsZip(targetFormat, images),
+      });
     }
   } finally {
     hideProgress();

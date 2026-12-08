@@ -6,9 +6,10 @@
 //     (the contract every download path uses to derive a safe filename)
 //   - selectAll / clearSelection: state.selectedImages mutation pipeline
 //   - reverseSearch: 4-engine whitelist guard + URL builder
+//   - downloadSingle: the failure toast carries a retry of the same image
 //
 // Out of scope (chrome.runtime IPC long chains / DOM-heavy paths):
-//   - downloadSingle / fetchImageBlobWithFallback
+//   - fetchImageBlobWithFallback
 //   - downloadSelectedAsZip beyond its free-tier cap branch (the ZIP build
 //     pipeline itself)
 //   - toggleSelection (transitively highlights via background)
@@ -44,11 +45,14 @@ import {
   reverseSearch,
   openInNewTab,
   setupDragAndDrop,
+  downloadSingle,
   downloadSelectedAsZip,
 } from '../sidepanel/actions';
 import { showProUpgradeModal } from '../sidepanel/settings';
 import { state, store } from '../sidepanel/state';
+import { showToast } from '../sidepanel/ui';
 import { getFreeLimits } from '../shared/constants';
+import { t } from '../shared/i18n';
 import { EVENTS } from '../shared/telemetry-events';
 import type { ImageItem } from '../shared/types';
 
@@ -60,6 +64,15 @@ interface ChromeStub {
   };
   runtime: {
     getURL: ReturnType<typeof vi.fn>;
+  };
+  downloads: {
+    download: ReturnType<typeof vi.fn>;
+  };
+  storage: {
+    local: {
+      get: ReturnType<typeof vi.fn>;
+      set: ReturnType<typeof vi.fn>;
+    };
   };
 }
 
@@ -80,6 +93,17 @@ beforeEach(() => {
     },
     runtime: {
       getURL: vi.fn((path: string) => `chrome-extension://abcd/${path}`),
+    },
+    downloads: {
+      download: vi.fn().mockResolvedValue(1),
+    },
+    // recordDownloads / recordDownloadForRating persist through
+    // chrome.storage.local; without it the fire-and-forget writes reject.
+    storage: {
+      local: {
+        get: vi.fn().mockResolvedValue({}),
+        set: vi.fn().mockResolvedValue(undefined),
+      },
     },
   };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -383,5 +407,35 @@ describe('downloadSelectedAsZip (free-tier cap)', () => {
     // The upgrade modal used to open right here — that dead end is what the
     // inline bar replaces, so it must stay closed until the user picks it.
     expect(showProUpgradeModal).not.toHaveBeenCalled();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// downloadSingle — the failure toast carries a retry (2026-12-08 review #7)
+// ─────────────────────────────────────────────────────────────────────
+
+describe('downloadSingle (failure retry)', () => {
+  it('offers Retry on failure and re-runs the same image', async () => {
+    // The failure path logs the raw error on purpose; silence it here.
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    chromeStub.downloads.download
+      .mockRejectedValueOnce(new Error('disk full'))
+      .mockResolvedValueOnce(9);
+
+    await downloadSingle(makeImg(), null);
+
+    const [message, type, action] = vi.mocked(showToast).mock.calls[0];
+    expect(message).toBe(t('toast_download_failed'));
+    expect(type).toBe('error');
+    expect(action?.label).toBe(t('common_retry'));
+    expect(chromeStub.downloads.download).toHaveBeenCalledTimes(1);
+
+    action!.onClick();
+    await vi.waitFor(() => expect(chromeStub.downloads.download).toHaveBeenCalledTimes(2));
+    expect(chromeStub.downloads.download.mock.calls[1][0]).toMatchObject({
+      url: 'https://example.com/photo.jpg',
+      saveAs: false,
+    });
+    errSpy.mockRestore();
   });
 });
