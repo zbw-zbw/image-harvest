@@ -550,7 +550,27 @@ computed gates: 2/3 measured, 1 pass · plus the completion gate
 → 门槛内 1 通过 / 1 失败 / 1 未测，加第四个门槛失败：最优也只有 2 个达标，落在灰区
 ```
 
-评级漏斗同期（`rating-funnel.ts`，90 天窗口）：两步式构建 shown 34、投票 10（10 up / 0 down）、`up → rate` **2/10 = 20.0%**，低于 ≥25% 硬指标；曝光 11-30 的 19 → 34。`funnel-baseline.ts` 版本渗透已见 1.2.19（594 installs / 7 天）——双商店 12-04 上线后下载触发卡片才开始覆盖到用户，口径从 12-04 起算。
+评级漏斗同期（`rating-funnel.ts`，90 天窗口）：两步式构建 shown 34、投票 10 （10 up / 0 down）、`up → rate` **2/10 = 20.0%**，低于 ≥25% 硬指标；曝光 11-30 的 19 → 34。`funnel-baseline.ts` 版本渗透已见 1.2.19（594 installs / 7 天）——双 商店 12-04 上线后下载触发卡片才开始覆盖到用户，口径从 12-04 起算。
+
+**12-09 最终预读（各脚本实跑；数据面与 12-07 几乎无变化，12-10 只需确认）：**
+
+```
+lifetime share of new paid  — (0/0)                 >= 80%       UNTESTED
+  11-24 后仍 0 笔新 license；12-03 那两笔 lifetime checkout 依旧停在 created，
+  既无 completed 也无 cancelled。0.6 的二值信号维持 TRUE，但没有成单
+trial -> paid (all-time)    0.11% (3/2734)          >= 0.40%     FAIL
+  分母较 12-07（2692）增 42 个新 trial，分子仍是 3
+trial badge reach           67.26% (715/1063)       >= 60%       PASS
+  较 12-07 再 +1.1pp，补触达仍在爬
+24h checkout completion     1.8% (1/56)             >= 20%       FAIL
+  created 行数与 12-07 完全一致（56）：12-03 之后没有任何新结账尝试；
+  creem 1/22、paypal 0/34；lifetime 0/21、yearly 0/7、monthly 1/28
+computed gates: 1/3 measured, 1 pass · 加第四个门槛失败 → 四个门槛只 1 个达标
+```
+
+按规则 <2 → **不推广**；不落灰区（灰区需 2 个达标）。同期观察：评级漏斗两步式 shown 44（+10）、投票 10、`up → rate` 2/10 = 20.0%，仍低于 ≥25%；WSH 上周 54（四周均值 ~50）、本周进行中 24，新装 139/周（+3%）；Trial 生命周期任一触点覆盖 21%（目标 ≥50%），lifetime 21 笔 created 全部未成单。
+
+结账断点拆解（`checkout-attribution.ts`，同日实跑）：56 笔 checkout_created 中 22 笔 Creem 会话可查、34 笔 PayPal 时代不可查；21 笔 Creem 弃单分布为 18 笔 `no_payment_attempt`（打开了结账页但从未提交支付）+ 3 笔 `payment_failed`（GB lifetime 两笔：一笔 due $59.99 含 $10 VAT、一笔 $49.99；CN lifetime 一笔）。含税切换（12-03）之后的 3 笔为 2 笔未提交 + 1 笔 CN 支付失败 —— 流失主要发生在结账页本身，而不是支付通道报错。
 
 - [ ] **Step 2: 只看四个数**
 
