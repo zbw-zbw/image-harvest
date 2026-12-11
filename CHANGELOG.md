@@ -54,33 +54,24 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ---
 
-## [1.2.20] — 2026-12-07
-
-### ✨ Added
-
-- **You can switch anonymous usage data off inside the app again.**
-  Settings → Privacy now has a “Share anonymous usage data” checkbox that
-  takes effect the moment you change it, with no Save step. The store
-  listings in all 15 languages and the privacy policy had been promising
-  this switch since v1.0.16 removed it.
-- **On Firefox the switch asks for the permission it needs.** Firefox 140+
-  keeps its own data-collection grant; ticking the box requests it, and if
-  you decline the prompt the box goes back off, so it always shows what
-  actually happens.
-
-### 🔄 Changed
-
-- **The privacy disclosure now names the install ID.** Anonymous usage data
-  has always included a random install ID, hashed on your device and used
-  only to count each install once. The listings and the privacy policy said
-  "no identifiers"; they now describe what is actually sent.
-
----
-
 ## [Unreleased]
 
 ### ✨ Added
 
+### 🔄 Changed
+
+### 🐛 Fixed
+
+---
+
+## [1.2.21] — 2026-12-11
+
+### ✨ Added
+
+- **Zhihu images now download at original resolution.** Zhihu's CDN caps
+  page images at 1440px wide (`_1440w`); downloads now fetch the uncapped
+  `_r` original automatically — single downloads, ZIP batches, collection
+  exports and Eagle exports alike.
 - **The empty panel now says how many Deep Scans are left today.** Free
   plans include 3 deep scans a day, but the empty state only described the
   feature — not the allowance. It now reads “Deep scan: 2 of 3 free runs
@@ -112,6 +103,13 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ### 🐛 Fixed
 
+- **Weibo images no longer fail with 403.** The Weibo CDN checks Referer and
+  User-Agent together; extension requests now carry a Weibo Referer, so
+  previews and batch downloads from weibo.com work again.
+- **Weibo single downloads save real image files.** Downloading one Weibo
+  image used to save the CDN's 403 error page as an `.html` file, and opening
+  it in a new tab hit the same 403. Both paths now go through the extension's
+  own fetch and verify the response is an image.
 - **Failed downloads offer a retry.** A single image that failed left only an
   error toast; the toast now carries a Retry that re-downloads that image, the
   same way the ZIP path already retried what it could.
@@ -122,6 +120,29 @@ HOW TO ADD A NEW RELEASE ENTRY
   down to 600px, icon-only below 560px), so the row holds from 400 to 800px in
   all 14 languages; the `?` shortcut itself still works where the keycap is
   hidden.
+
+---
+
+## [1.2.20] — 2026-12-07
+
+### ✨ Added
+
+- **You can switch anonymous usage data off inside the app again.**
+  Settings → Privacy now has a “Share anonymous usage data” checkbox that
+  takes effect the moment you change it, with no Save step. The store
+  listings in all 15 languages and the privacy policy had been promising
+  this switch since v1.0.16 removed it.
+- **On Firefox the switch asks for the permission it needs.** Firefox 140+
+  keeps its own data-collection grant; ticking the box requests it, and if
+  you decline the prompt the box goes back off, so it always shows what
+  actually happens.
+
+### 🔄 Changed
+
+- **The privacy disclosure now names the install ID.** Anonymous usage data
+  has always included a random install ID, hashed on your device and used
+  only to count each install once. The listings and the privacy policy said
+  "no identifiers"; they now describe what is actually sent.
 
 ---
 

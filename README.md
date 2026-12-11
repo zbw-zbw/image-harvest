@@ -98,13 +98,14 @@
 
 ---
 
-## 🆕 What's New (v1.2.19)
+## 🆕 What's New (v1.2.21)
 
 > The fast-changing summary that lives at the top so you don't have to scroll to [CHANGELOG.md](./CHANGELOG.md).
 
-- 🐛 **Pro users no longer get the "Your trial has ended" banner.** The panel used to decide before your license finished verifying, so paying customers saw an upgrade nag for the first second after opening. It now waits for the verification result, and retracts immediately if you activate a license mid-session. Activating a license also retires the banner permanently, so it can't come back if the subscription lapses.
-- 💬 **The review ask after a download no longer blocks you.** The first ask after a successful download is a small card beside the download toast instead of a full-screen dialog, so the next batch isn't interrupted. Later reminders still open the dialog.
-- ⭐ **Easier to leave a review.** Both READMEs link to the Chrome Web Store and Edge review pages from the top row.
+- 🐛 **Weibo downloads work again.** The Weibo CDN started rejecting extension requests with 403; previews, batch ZIPs and single downloads all work now, and a single image saves as a real `.jpg` instead of an HTML error page.
+- ✨ **Zhihu images download at original resolution.** Page images are capped at 1440px wide; downloads now fetch the uncapped original automatically.
+- ✨ **The empty panel shows your Deep Scan allowance**, and the toolbar badge counts down the last three trial days (`3d` / `2d` / `1d`).
+- 🔄 **The free 30-image ZIP limit is now a choice** — save the first 30 or upgrade — and the review nudge asks in place instead of re-opening a dialog.
 
 ---
 
@@ -464,7 +465,7 @@ The marketing site for Image Harvest (landing page, pricing, FAQ, license activa
 
 See [CHANGELOG.md](./CHANGELOG.md) for the full release history.
 
-**Latest**: `v1.2.19` — 🐛 Pro users no longer see the "Your trial has ended" upgrade banner (and activating a license now retires it for good), and 💬 the first review ask after a download is a non-blocking card instead of a dialog. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
+**Latest**: `v1.2.21` — 🐛 Weibo downloads work again (403 fix, real `.jpg` single downloads), ✨ Zhihu images download at original resolution, and ✨ the empty panel shows your Deep Scan allowance with a trial countdown badge. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
 
 ---
 
