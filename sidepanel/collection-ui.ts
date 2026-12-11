@@ -12,6 +12,7 @@ import type JSZipType from 'jszip';
 import { collectionGetAll } from '../shared/collection';
 import { escapeHtml } from '../shared/utils';
 import { markSelfReportedDownload } from '../shared/self-downloads';
+import { resolveOriginalImageUrl } from '../shared/original-url';
 import { t } from '../shared/i18n';
 import type { CollectionItem, ImageItem } from '../shared/types';
 import {
@@ -135,20 +136,18 @@ async function batchDownloadCollection(): Promise<void> {
 
     for (let i = 0; i < selectedItems.length; i++) {
       if (aborted) return;
-      updateProgress(i + 1, selectedItems.length, truncateUrl(selectedItems[i].url, 40));
+      const item = { ...selectedItems[i], url: resolveOriginalImageUrl(selectedItems[i].url) };
+      updateProgress(i + 1, selectedItems.length, truncateUrl(item.url, 40));
       try {
-        const resp = await fetch(selectedItems[i].url, { mode: 'cors' });
+        const resp = await fetch(item.url, { mode: 'cors' });
         if (resp.ok) {
           const blob = await resp.blob();
-          zip.file(
-            generateFilename(selectedItems[i] as unknown as ImageItem, i, null, pageInfo),
-            blob
-          );
+          zip.file(generateFilename(item as unknown as ImageItem, i, null, pageInfo), blob);
         } else {
-          failed.push(selectedItems[i].url);
+          failed.push(item.url);
         }
       } catch {
-        failed.push(selectedItems[i].url);
+        failed.push(item.url);
       }
     }
 
@@ -514,12 +513,13 @@ export async function exportCollection(): Promise<void> {
     for (let i = 0; i < items.length; i++) {
       if (aborted) return;
 
-      updateProgress(i + 1, items.length, truncateUrl(items[i].url, 40));
+      const item = { ...items[i], url: resolveOriginalImageUrl(items[i].url) };
+      updateProgress(i + 1, items.length, truncateUrl(item.url, 40));
       try {
-        const resp = await fetch(items[i].url, { mode: 'cors' });
+        const resp = await fetch(item.url, { mode: 'cors' });
         if (resp.ok) {
           const blob = await resp.blob();
-          folder.file(generateFilename(items[i] as unknown as ImageItem, i, null, pageInfo), blob);
+          folder.file(generateFilename(item as unknown as ImageItem, i, null, pageInfo), blob);
         }
       } catch {
         /* skip */

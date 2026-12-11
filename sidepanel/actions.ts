@@ -28,6 +28,7 @@ import { recordDownloads } from '../shared/paywall-state';
 import { recordDownloadForRating } from '../shared/rating-prompt-state';
 import { markSelfReportedDownload } from '../shared/self-downloads';
 import { isHotlinkProtectedUrl } from '../shared/hotlink';
+import { resolveOriginalImageUrl } from '../shared/original-url';
 import { applyFilters } from './filter';
 import { renderImages } from './render';
 import { showProUpgradeModal } from './settings';
@@ -302,7 +303,9 @@ export async function exportSingleToEagle(img: ImageItem): Promise<void> {
       name = img.id;
     }
   }
-  const items = [{ url: img.url, name, website: img.tabUrl, tags: img.aiTags }];
+  const items = [
+    { url: resolveOriginalImageUrl(img.url), name, website: img.tabUrl, tags: img.aiTags },
+  ];
   showToast(t('toast_eagle_exporting', { count: '1' }), 'info');
   try {
     const response = (await chrome.runtime.sendMessage({
@@ -334,6 +337,9 @@ export async function downloadSingle(img: ImageItem, format: string | null): Pro
       return;
     }
   }
+
+  // Save the original-resolution variant, not the size-capped DOM URL.
+  img = { ...img, url: resolveOriginalImageUrl(img.url) };
 
   let downloadUrl = img.url;
   const pageInfo = await getActivePageInfo();
@@ -496,6 +502,7 @@ export async function downloadSelectedAsZip(
     const concurrency = LIMITS.CONCURRENT_FETCHES;
 
     async function downloadOne(img: ImageItem, index: number): Promise<void> {
+      img = { ...img, url: resolveOriginalImageUrl(img.url) };
       try {
         let blob: Blob;
         if (
