@@ -1,9 +1,12 @@
 // Unit tests for background/hotlink-referer.ts — the Weibo CDN hotlink fix.
 //
 // What we pin:
-//   - The session rule sets a weibo Referer (browser UA + weibo referer is what
-//     sinaimg.cn serves) and is scoped to our own initiator + the sinaimg.cn
-//     domain, so page-initiated Weibo loads are never rewritten.
+//   - Both session rules set a weibo Referer (browser UA + weibo referer is
+//     what sinaimg.cn serves) on the sinaimg.cn domain only.
+//   - Rule 1 (subresources) is scoped to our own initiator, so page-initiated
+//     Weibo loads are never rewritten.
+//   - Rule 2 (main_frame) is initiator-unscoped: chrome.tabs.create and
+//     address-bar navigations are browser-initiated with no initiator.
 //   - Builds without declarativeNetRequest skip silently (additive rule).
 //   - A rejected updateSessionRules never throws — boot calls this
 //     fire-and-forget.
@@ -21,7 +24,12 @@ function stubChrome(updateSessionRules?: ReturnType<typeof vi.fn>) {
           updateSessionRules,
           RuleActionType: { MODIFY_HEADERS: 'modifyHeaders' },
           HeaderOperation: { REMOVE: 'remove', SET: 'set' },
-          ResourceType: { IMAGE: 'image', XMLHTTPREQUEST: 'xmlhttprequest', OTHER: 'other' },
+          ResourceType: {
+            IMAGE: 'image',
+            XMLHTTPREQUEST: 'xmlhttprequest',
+            OTHER: 'other',
+            MAIN_FRAME: 'main_frame',
+          },
         }
       : undefined,
   });
@@ -32,20 +40,28 @@ afterEach(() => {
 });
 
 describe('initHotlinkRefererRules', () => {
-  it('registers a session rule setting a weibo Referer on extension-initiated sinaimg requests', () => {
+  it('registers two session rules setting a weibo Referer on sinaimg requests', () => {
     const updateSessionRules = vi.fn().mockResolvedValue(undefined);
     stubChrome(updateSessionRules);
     initHotlinkRefererRules();
     expect(updateSessionRules).toHaveBeenCalledTimes(1);
     const arg = updateSessionRules.mock.calls[0][0];
-    expect(arg.removeRuleIds).toEqual([1]);
-    const rule = arg.addRules[0];
-    expect(rule.action.type).toBe('modifyHeaders');
-    expect(rule.action.requestHeaders).toEqual([
-      { header: 'Referer', operation: 'set', value: 'https://weibo.com/' },
-    ]);
-    expect(rule.condition.requestDomains).toEqual(['sinaimg.cn']);
-    expect(rule.condition.initiatorDomains).toEqual(['test-extension-id']);
+    expect(arg.removeRuleIds).toEqual([1, 2]);
+    expect(arg.addRules).toHaveLength(2);
+    for (const rule of arg.addRules) {
+      expect(rule.action.type).toBe('modifyHeaders');
+      expect(rule.action.requestHeaders).toEqual([
+        { header: 'Referer', operation: 'set', value: 'https://weibo.com/' },
+      ]);
+      expect(rule.condition.requestDomains).toEqual(['sinaimg.cn']);
+    }
+    // Rule 1: extension-initiated subresources only.
+    expect(arg.addRules[0].condition.initiatorDomains).toEqual(['test-extension-id']);
+    expect(arg.addRules[0].condition.resourceTypes).toEqual(['image', 'xmlhttprequest', 'other']);
+    // Rule 2: main_frame navigations (tabs.create / address bar) carry no
+    // initiator, so this rule must stay initiator-unscoped to match them.
+    expect(arg.addRules[1].condition.initiatorDomains).toBeUndefined();
+    expect(arg.addRules[1].condition.resourceTypes).toEqual(['main_frame']);
   });
 
   it('is a noop when declarativeNetRequest is unavailable', () => {

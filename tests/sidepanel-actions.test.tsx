@@ -6,7 +6,8 @@
 //     (the contract every download path uses to derive a safe filename)
 //   - selectAll / clearSelection: state.selectedImages mutation pipeline
 //   - reverseSearch: 4-engine whitelist guard + URL builder
-//   - downloadSingle: the failure toast carries a retry of the same image
+//   - downloadSingle: the failure toast carries a retry of the same image;
+//     hotlink-CDN (sinaimg) URLs download via fetch→blob, never the raw URL
 //
 // Out of scope (chrome.runtime IPC long chains / DOM-heavy paths):
 //   - fetchImageBlobWithFallback
@@ -436,6 +437,65 @@ describe('downloadSingle (failure retry)', () => {
       url: 'https://example.com/photo.jpg',
       saveAs: false,
     });
+    errSpy.mockRestore();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// downloadSingle — hotlink CDN (sinaimg) goes through fetch→blob because
+// chrome.downloads bypasses the DNR Referer rule (403 HTML saved as .html)
+// ─────────────────────────────────────────────────────────────────────
+
+describe('downloadSingle (hotlink CDN)', () => {
+  const sinaimgUrl = 'https://wx4.sinaimg.cn/large/abc123.jpg';
+
+  function stubFetchBlob(type: string) {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      blob: () => Promise.resolve(new Blob(['bytes'], { type })),
+    });
+    vi.stubGlobal('fetch', mockFetch);
+    return mockFetch;
+  }
+
+  beforeEach(() => {
+    // jsdom does not implement object URLs.
+    URL.createObjectURL = vi.fn(() => 'blob:mock-url');
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (URL as Partial<typeof URL>).createObjectURL;
+    delete (URL as Partial<typeof URL>).revokeObjectURL;
+  });
+
+  it('fetches through the extension and downloads a blob URL, then revokes it', async () => {
+    const mockFetch = stubFetchBlob('image/jpeg');
+
+    await downloadSingle(makeImg({ url: sinaimgUrl }), null);
+
+    expect(mockFetch).toHaveBeenCalledWith(sinaimgUrl, { mode: 'cors' });
+    expect(chromeStub.downloads.download).toHaveBeenCalledTimes(1);
+    const arg = chromeStub.downloads.download.mock.calls[0][0];
+    expect(arg).toMatchObject({ url: 'blob:mock-url', saveAs: false });
+    expect(arg.filename).toMatch(/\.jpg$/);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+    expect(showToast).toHaveBeenCalledWith(t('toast_download_started'), 'success');
+  });
+
+  it('fails with a retry toast instead of saving an HTML error page', async () => {
+    // The failure path logs the raw error on purpose; silence it here.
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    stubFetchBlob('text/html');
+
+    await downloadSingle(makeImg({ url: sinaimgUrl }), null);
+
+    expect(chromeStub.downloads.download).not.toHaveBeenCalled();
+    const [message, type, action] = vi.mocked(showToast).mock.calls[0];
+    expect(message).toBe(t('toast_download_failed'));
+    expect(type).toBe('error');
+    expect(action?.label).toBe(t('common_retry'));
     errSpy.mockRestore();
   });
 });

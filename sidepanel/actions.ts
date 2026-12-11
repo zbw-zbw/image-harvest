@@ -27,6 +27,7 @@ import { getRemainingMonthlyFreeAiTags } from '../shared/ai-free-quota';
 import { recordDownloads } from '../shared/paywall-state';
 import { recordDownloadForRating } from '../shared/rating-prompt-state';
 import { markSelfReportedDownload } from '../shared/self-downloads';
+import { isHotlinkProtectedUrl } from '../shared/hotlink';
 import { applyFilters } from './filter';
 import { renderImages } from './render';
 import { showProUpgradeModal } from './settings';
@@ -351,7 +352,19 @@ export async function downloadSingle(img: ImageItem, format: string | null): Pro
     }
   }
 
+  // chrome.downloads bypasses the DNR Referer rule, so a raw hotlink-CDN URL
+  // would save the 403 HTML error page as .html. Fetch through the extension
+  // (DNR-covered) and verify the response is actually an image.
+  let blobUrl: string | null = null;
   try {
+    if (downloadUrl === img.url && isHotlinkProtectedUrl(img.url)) {
+      const blob = await fetchImageBlobWithFallback(img.url);
+      if (!blob.type.startsWith('image/')) {
+        throw new Error(`Expected an image response, got ${blob.type || 'unknown'}`);
+      }
+      blobUrl = URL.createObjectURL(blob);
+      downloadUrl = blobUrl;
+    }
     await chrome.downloads.download({ url: downloadUrl, filename: filename, saveAs: false });
     showToast(t('toast_download_started'), 'success');
     // Telemetry: format prop reveals which conversions are popular (helps
@@ -384,6 +397,9 @@ export async function downloadSingle(img: ImageItem, format: string | null): Pro
       label: t('common_retry'),
       onClick: () => void downloadSingle(img, format),
     });
+  } finally {
+    // Revoke even when the download call throws — the blob must not leak.
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
   }
 }
 
