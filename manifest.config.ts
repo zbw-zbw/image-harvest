@@ -43,6 +43,9 @@ export default defineManifest({
     'webNavigation',
     'alarms',
     'contextMenus',
+    // modifyHeaders for the Weibo hotlink-referer rule (background/hotlink-referer.ts);
+    // the WithHostAccess variant reuses host_permissions instead of a new warning.
+    'declarativeNetRequestWithHostAccess',
   ],
 
   host_permissions: ['<all_urls>'],

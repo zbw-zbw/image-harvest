@@ -29,6 +29,7 @@ import { uiPorts, sidePanelOpenedTabs, getAccessibleTabId, broadcastToPopup } fr
 import { initLicenseAlarm } from './license';
 import { refreshTrialBadge } from './trial-badge';
 import { initDisplayMode, initTabActivationListener } from './display-mode';
+import { initHotlinkRefererRules } from './hotlink-referer';
 import {
   getImagesFromTab,
   processMultiTabExtract,
@@ -57,6 +58,7 @@ import { syncRemoteConfig, getRemoteConfig } from '../shared/remote-config';
 
 initLicenseAlarm();
 initAutoTrialAlarm();
+initHotlinkRefererRules();
 // SW startup is the only moment an install that never triggers the 24h alarm
 // (or a user returning after the alarm was cleared) gets reconciled. Cheap:
 // one storage read and, after the first light, a noop.
