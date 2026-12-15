@@ -1,5 +1,5 @@
-// Unit tests for shared/original-url.ts — the zhimg size-suffix upgrade used
-// by every download/export path (single, ZIP, collection, Eagle).
+// Unit tests for shared/original-url.ts — the zhimg / hdslb size-suffix
+// upgrade used by every download/export path (single, ZIP, collection, Eagle).
 import { describe, expect, it } from 'vitest';
 
 import { resolveOriginalImageUrl } from '../shared/original-url';
@@ -59,5 +59,61 @@ describe('resolveOriginalImageUrl', () => {
   it('returns the input for unparseable URLs', () => {
     expect(resolveOriginalImageUrl('not a url')).toBe('not a url');
     expect(resolveOriginalImageUrl('')).toBe('');
+  });
+});
+
+describe('resolveOriginalImageUrl (hdslb)', () => {
+  it('strips the @ display suffix on hdslb subdomains', () => {
+    expect(resolveOriginalImageUrl('https://i0.hdslb.com/bfs/new_dyn/abc.jpg@1192w')).toBe(
+      'https://i0.hdslb.com/bfs/new_dyn/abc.jpg'
+    );
+    expect(resolveOriginalImageUrl('https://i1.hdslb.com/bfs/new_dyn/abc.jpg@1192w_1192h')).toBe(
+      'https://i1.hdslb.com/bfs/new_dyn/abc.jpg'
+    );
+    expect(
+      resolveOriginalImageUrl(
+        'https://i2.hdslb.com/bfs/archive/abc.jpg@672w_378h_1c_!web-home-common-cover'
+      )
+    ).toBe('https://i2.hdslb.com/bfs/archive/abc.jpg');
+  });
+
+  it('strips avif/webp variant suffixes back to the source format', () => {
+    expect(resolveOriginalImageUrl('https://i1.hdslb.com/bfs/new_dyn/abc.jpg@1192w.avif')).toBe(
+      'https://i1.hdslb.com/bfs/new_dyn/abc.jpg'
+    );
+    expect(resolveOriginalImageUrl('https://i1.hdslb.com/bfs/new_dyn/abc.jpg@1192w.webp')).toBe(
+      'https://i1.hdslb.com/bfs/new_dyn/abc.jpg'
+    );
+    expect(
+      resolveOriginalImageUrl('https://i1.hdslb.com/bfs/face/member/noface.jpg@96w_96h_1c_1s.webp')
+    ).toBe('https://i1.hdslb.com/bfs/face/member/noface.jpg');
+  });
+
+  it('strips gif suffixes too (hdslb never rescales GIFs, same bytes)', () => {
+    expect(resolveOriginalImageUrl('https://i0.hdslb.com/bfs/new_dyn/abc.gif@1192w')).toBe(
+      'https://i0.hdslb.com/bfs/new_dyn/abc.gif'
+    );
+  });
+
+  it('preserves the query string', () => {
+    expect(
+      resolveOriginalImageUrl('https://i0.hdslb.com/bfs/archive/abc.jpg@672w_378h_1c.jpg?x=1')
+    ).toBe('https://i0.hdslb.com/bfs/archive/abc.jpg?x=1');
+  });
+
+  it('is idempotent and leaves unsuffixed URLs alone', () => {
+    const original = 'https://i0.hdslb.com/bfs/new_dyn/abc.jpg';
+    expect(resolveOriginalImageUrl(original)).toBe(original);
+    const sprite = 'https://i0.hdslb.com/bfs/static/jinkela/video/asserts/22-coin-ani.png';
+    expect(resolveOriginalImageUrl(sprite)).toBe(sprite);
+  });
+
+  it('does not touch other hosts or lookalike domains', () => {
+    const other = 'https://example.com/abc.jpg@1192w';
+    expect(resolveOriginalImageUrl(other)).toBe(other);
+    const lookalike = 'https://evil-hdslb.com/abc.jpg@1192w';
+    expect(resolveOriginalImageUrl(lookalike)).toBe(lookalike);
+    const suffix = 'https://hdslb.com.evil.com/abc.jpg@1192w';
+    expect(resolveOriginalImageUrl(suffix)).toBe(suffix);
   });
 });
