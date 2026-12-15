@@ -1,5 +1,6 @@
-// Unit tests for shared/original-url.ts — the zhimg / hdslb size-suffix
-// upgrade used by every download/export path (single, ZIP, collection, Eagle).
+// Unit tests for shared/original-url.ts — the zhimg / hdslb / Shopify
+// size-cap upgrade used by every download/export path (single, ZIP,
+// collection, Eagle).
 import { describe, expect, it } from 'vitest';
 
 import { resolveOriginalImageUrl } from '../shared/original-url';
@@ -115,5 +116,49 @@ describe('resolveOriginalImageUrl (hdslb)', () => {
     expect(resolveOriginalImageUrl(lookalike)).toBe(lookalike);
     const suffix = 'https://hdslb.com.evil.com/abc.jpg@1192w';
     expect(resolveOriginalImageUrl(suffix)).toBe(suffix);
+  });
+});
+
+describe('resolveOriginalImageUrl (shopify)', () => {
+  it('drops the width parameter on cdn.shopify.com and keeps v', () => {
+    expect(
+      resolveOriginalImageUrl(
+        'https://cdn.shopify.com/s/files/1/1104/4168/files/shoe.png?v=1751900449&width=1024'
+      )
+    ).toBe('https://cdn.shopify.com/s/files/1/1104/4168/files/shoe.png?v=1751900449');
+  });
+
+  it('drops a lone width parameter entirely', () => {
+    expect(
+      resolveOriginalImageUrl('https://cdn.shopify.com/s/files/1/0094/2252/files/abc.jpg?width=300')
+    ).toBe('https://cdn.shopify.com/s/files/1/0094/2252/files/abc.jpg');
+  });
+
+  it('handles store-domain /cdn/shop/files/ paths on any host', () => {
+    expect(resolveOriginalImageUrl('https://kith.com/cdn/shop/files/abc.jpg?width=300')).toBe(
+      'https://kith.com/cdn/shop/files/abc.jpg'
+    );
+  });
+
+  it('keeps other parameters (crop) while dropping width', () => {
+    expect(
+      resolveOriginalImageUrl(
+        'https://cdn.shopify.com/s/files/1/1104/4168/files/shoe.jpg?v=1&width=1024&crop=center'
+      )
+    ).toBe('https://cdn.shopify.com/s/files/1/1104/4168/files/shoe.jpg?v=1&crop=center');
+  });
+
+  it('is idempotent and leaves width-less URLs alone', () => {
+    const original = 'https://cdn.shopify.com/s/files/1/1104/4168/files/shoe.png?v=1751900449';
+    expect(resolveOriginalImageUrl(original)).toBe(original);
+    const bare = 'https://cdn.shopify.com/s/files/1/1104/4168/files/shoe.png';
+    expect(resolveOriginalImageUrl(bare)).toBe(bare);
+  });
+
+  it('does not touch lookalike hosts or non-CDN paths', () => {
+    const lookalike = 'https://cdn.shopify.com.evil.com/s/files/abc.jpg?width=300';
+    expect(resolveOriginalImageUrl(lookalike)).toBe(lookalike);
+    const otherPath = 'https://example.com/images/abc.jpg?width=300';
+    expect(resolveOriginalImageUrl(otherPath)).toBe(otherPath);
   });
 });

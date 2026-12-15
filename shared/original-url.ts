@@ -14,13 +14,28 @@ const ZHIMG_CAPPED_SUFFIX = /_(?:b|720w|1440w)\.(jpe?g|png|webp)$/i;
 // and empty Referer passes — no hotlink fix needed.
 const HDSLB_PROCESSING_SUFFIX = /@[^/]+$/;
 
-/** Upgrade a size-capped zhimg / hdslb URL to its original-resolution variant. */
+// Shopify caps width via a width query parameter, on cdn.shopify.com/s/files/
+// and on store-domain /cdn/shop/files/ paths alike. Verified 2026-12-15:
+// dropping width returns the original-resolution file (width caps at the
+// source, never upscales); v is only a cache buster and is kept. AVIF/WebP
+// transcoding is Accept-header driven, not URL driven, so a plain fetch
+// keeps the source format. Empty Referer passes — no hotlink fix needed.
+function isShopifyImage(u: URL): boolean {
+  return u.hostname === 'cdn.shopify.com' || u.pathname.startsWith('/cdn/shop/files/');
+}
+
+/** Upgrade a size-capped zhimg / hdslb / Shopify URL to its original-resolution variant. */
 export function resolveOriginalImageUrl(url: string): string {
   try {
     const u = new URL(url);
     if (u.hostname === 'hdslb.com' || u.hostname.endsWith('.hdslb.com')) {
       if (!HDSLB_PROCESSING_SUFFIX.test(u.pathname)) return url;
       u.pathname = u.pathname.replace(HDSLB_PROCESSING_SUFFIX, '');
+      return u.toString();
+    }
+    if (isShopifyImage(u)) {
+      if (!u.searchParams.has('width')) return url;
+      u.searchParams.delete('width');
       return u.toString();
     }
     if (u.hostname !== 'zhimg.com' && !u.hostname.endsWith('.zhimg.com')) return url;
