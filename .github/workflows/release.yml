@@ -2,8 +2,10 @@
 #
 # Triggered by pushing a `v*` tag (e.g. `git push origin v1.0.2`). Verifies
 # the tag matches `package.json`'s version, runs the same gates as ci.yml
-# (lint/typecheck/test/build), zips the production `dist/` folder, and
-# publishes a GitHub Release with the zip attached.
+# (lint/typecheck/test/build), zips both the Chrome (`dist/`) and Firefox
+# (`dist-firefox/`) builds, and publishes a GitHub Release with both zips
+# attached — every release ships all three stores (CWS/Edge share the
+# Chrome zip, AMO takes the Firefox zip).
 #
 # Typical flow on a maintainer machine:
 #   npm run release:patch   # bumps package.json → commits → tags → pushes
@@ -153,6 +155,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Build Firefox
+        run: npm run build:firefox
+
       # Produce two artifacts for downstream consumers:
       #   1. image-harvest-vX.Y.Z.zip  → upload-to-Chrome-Web-Store-ready
       #      The Web Store rejects archives whose top-level entry is a
@@ -171,11 +176,29 @@ jobs:
           echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
+      # Firefox/AMO package from dist-firefox/. Reuses the local zip script
+      # so the localhost safety scan and .vite/.DS_Store exclusions apply
+      # identically to maintainer-machine builds.
+      - name: Package Firefox zip
+        id: package_firefox
+        run: |
+          node scripts/zip-extension.mjs firefox
+          ZIP_NAME="image-harvest-firefox-v${{ steps.package.outputs.version }}.zip"
+          ls -lh "${ZIP_NAME}"
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+
       - name: Upload zip as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.package.outputs.zip_name }}
           path: ${{ steps.package.outputs.zip_name }}
+          retention-days: 90
+
+      - name: Upload Firefox zip as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package_firefox.outputs.zip_name }}
+          path: ${{ steps.package_firefox.outputs.zip_name }}
           retention-days: 90
 
       # Extract the current version's section from CHANGELOG.md to use as
@@ -209,5 +232,7 @@ jobs:
           generate_release_notes: ${{ steps.changelog.outputs.found != 'true' }}
           # Mark `-alpha` / `-beta` / `-rc` tags as prereleases automatically.
           prerelease: ${{ contains(github.ref_name, '-') }}
-          files: ${{ steps.package.outputs.zip_name }}
+          files: |
+            ${{ steps.package.outputs.zip_name }}
+            ${{ steps.package_firefox.outputs.zip_name }}
           fail_on_unmatched_files: true
