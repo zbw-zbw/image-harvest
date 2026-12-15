@@ -364,7 +364,7 @@ Image Harvest 的官方营销站（着陆页、定价、常见问题、License �
 
 完整发布历史详见 [CHANGELOG.md](./CHANGELOG.md)。
 
-**最新版本**：`v1.2.21` —— 🐛 微博下载恢复可用（403 修复，单张下载落盘为真 `.jpg` 而非错误页）；✨ 知乎图片自动下载原图（不再被 1440px 限宽）；✨ 空面板显示 Deep Scan 每日额度，工具栏徽章倒计时试用最后三天。完整列表见 [CHANGELOG.md](./CHANGELOG.md)。
+**最新版本**：`v1.2.22` —— ✨ B 站图片自动下载原图（去掉 `@1192w` 等压缩后缀，AVIF/WebP 变体也回源原格式；单张/ZIP/合集/Eagle 导出全覆盖，GIF 不受影响）。完整列表见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ---
 

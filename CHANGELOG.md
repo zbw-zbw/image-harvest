@@ -64,6 +64,18 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ---
 
+## [1.2.22] — 2026-12-15
+
+### ✨ Added
+
+- **Bilibili images now download at original resolution.** Bilibili's CDN
+  serves downscaled page variants (a `@1192w` suffix after the file name,
+  often re-encoded as AVIF/WebP); downloads now strip the processing suffix
+  and fetch the full-size source file automatically — single downloads, ZIP
+  batches, collection exports and Eagle exports alike. GIFs are untouched.
+
+---
+
 ## [1.2.21] — 2026-12-11
 
 ### ✨ Added

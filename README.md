@@ -98,14 +98,11 @@
 
 ---
 
-## 🆕 What's New (v1.2.21)
+## 🆕 What's New (v1.2.22)
 
 > The fast-changing summary that lives at the top so you don't have to scroll to [CHANGELOG.md](./CHANGELOG.md).
 
-- 🐛 **Weibo downloads work again.** The Weibo CDN started rejecting extension requests with 403; previews, batch ZIPs and single downloads all work now, and a single image saves as a real `.jpg` instead of an HTML error page.
-- ✨ **Zhihu images download at original resolution.** Page images are capped at 1440px wide; downloads now fetch the uncapped original automatically.
-- ✨ **The empty panel shows your Deep Scan allowance**, and the toolbar badge counts down the last three trial days (`3d` / `2d` / `1d`).
-- 🔄 **The free 30-image ZIP limit is now a choice** — save the first 30 or upgrade — and the review nudge asks in place instead of re-opening a dialog.
+- ✨ **Bilibili images download at original resolution.** Page images are downscaled variants (`@1192w` suffix, often AVIF/WebP); downloads now fetch the full-size source file automatically — single downloads, ZIP batches, collections and Eagle exports alike.
 
 ---
 
