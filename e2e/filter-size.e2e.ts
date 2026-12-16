@@ -1,19 +1,21 @@
 // e2e: the Size dropdown's custom min/max width/height inputs feed
-// state.appSettings.{enableMinSize,minWidth,minHeight,enableMaxSize,
-// maxWidth,maxHeight}, which gate filterByMinSize / filterByMaxSize
-// in filter.ts (L177-195).
+// state.activeFilters.{customMinEnabled,customMinWidth,customMinHeight,
+// customMaxEnabled,customMaxWidth,customMaxHeight} — session-local,
+// nothing persists them — which gate filterBySettingsMinSize /
+// filterBySettingsMaxSize in filter.ts.
 //
-// Flow (init.ts L707-715 + filter.ts > applyCustomSizeInputs):
+// Flow (init.ts input handlers + filter.ts > applyCustomSizeInputs):
 //   1. User types into #filter-min-width / #filter-min-height /
 //      #filter-max-width / #filter-max-height. Each input fires the
 //      'input' event handler which calls applyCustomSizeInputs().
-//   2. applyCustomSizeInputs() reads all four values, sets the
-//      enable* flags + dimension thresholds on state.appSettings,
-//      resets state.activeFilters.size to 'all' (so the preset and
-//      custom paths don't double-filter), and calls applyFilters().
-//   3. filterByMinSize/filterByMaxSize compare img.naturalWidth /
-//      naturalHeight against the thresholds with AND semantics — an
-//      image must satisfy BOTH dimensions to pass.
+//   2. applyCustomSizeInputs() reads all four values, derives the
+//      custom*Enabled flags (>0) + dimension thresholds on
+//      state.activeFilters, resets state.activeFilters.size to 'all'
+//      (so the preset and custom paths don't double-filter), and calls
+//      applyFilters().
+//   3. filterBySettingsMinSize/filterBySettingsMaxSize compare
+//      img.naturalWidth / naturalHeight against the thresholds with AND
+//      semantics — an image must satisfy BOTH dimensions to pass.
 //
 // Fixture has 6 images at widths 200/60/90/120/150/180 (one is the
 // css-inlined background svg at 200x120, the other 5 are <img> tags
@@ -107,7 +109,7 @@ test('typing into #filter-min-width filters out smaller images and clearing it r
   expect(filters.customMinHeight).toBe(0);
 
   // Clear the input → applyCustomSizeInputs sees no min and no max
-  // → enableMinSize flips false → filter passes everything again.
+  // → customMinEnabled flips false → filter passes everything again.
   await sidepanel.evaluate(() => {
     const input = document.getElementById('filter-min-width') as HTMLInputElement;
     input.value = '';
