@@ -24,7 +24,17 @@ function isShopifyImage(u: URL): boolean {
   return u.hostname === 'cdn.shopify.com' || u.pathname.startsWith('/cdn/shop/files/');
 }
 
-/** Upgrade a size-capped zhimg / hdslb / Shopify URL to its original-resolution variant. */
+// sinaimg.cn (Weibo) encodes the size variant as the first path segment
+// (orj360 / mw690 / thumb150 / square / crop.x.y.w.h.s); large serves the
+// original. Verified 2026-12-16 on fresh feed samples: orj360 675x270 ->
+// large 2414x966, original byte-identical to large; crop.0.0.1018.1018.180
+// -> large with the KID/Expires/ssig query kept returns the full 1018x1018
+// source. GIF is never upgraded (unverified, same caution as zhimg). The
+// hotlink Referer fix already covers every sinaimg.cn request.
+const SINAIMG_CAPPED_SEGMENT =
+  /^\/(?:thumb\d+|orj\d+|mw\d+|wap\d+|bmiddle|small|square|crop\.[\d.]+)\//;
+
+/** Upgrade a size-capped zhimg / hdslb / Shopify / sinaimg URL to its original-resolution variant. */
 export function resolveOriginalImageUrl(url: string): string {
   try {
     const u = new URL(url);
@@ -36,6 +46,12 @@ export function resolveOriginalImageUrl(url: string): string {
     if (isShopifyImage(u)) {
       if (!u.searchParams.has('width')) return url;
       u.searchParams.delete('width');
+      return u.toString();
+    }
+    if (u.hostname === 'sinaimg.cn' || u.hostname.endsWith('.sinaimg.cn')) {
+      if (!SINAIMG_CAPPED_SEGMENT.test(u.pathname)) return url;
+      if (/\.gif$/i.test(u.pathname)) return url;
+      u.pathname = u.pathname.replace(SINAIMG_CAPPED_SEGMENT, '/large/');
       return u.toString();
     }
     if (u.hostname !== 'zhimg.com' && !u.hostname.endsWith('.zhimg.com')) return url;

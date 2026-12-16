@@ -162,3 +162,66 @@ describe('resolveOriginalImageUrl (shopify)', () => {
     expect(resolveOriginalImageUrl(otherPath)).toBe(otherPath);
   });
 });
+
+describe('resolveOriginalImageUrl (sinaimg)', () => {
+  it('upgrades orj360 feed thumbnails to large', () => {
+    expect(
+      resolveOriginalImageUrl(
+        'https://wx2.sinaimg.cn/orj360/0033ImPzly1ik2jc54d09j61v20qu19v02.jpg'
+      )
+    ).toBe('https://wx2.sinaimg.cn/large/0033ImPzly1ik2jc54d09j61v20qu19v02.jpg');
+  });
+
+  it('upgrades mw690, thumb150, square and bmiddle variants', () => {
+    expect(resolveOriginalImageUrl('https://wx1.sinaimg.cn/mw690/abc.jpg')).toBe(
+      'https://wx1.sinaimg.cn/large/abc.jpg'
+    );
+    expect(resolveOriginalImageUrl('https://wx3.sinaimg.cn/thumb150/abc.jpg')).toBe(
+      'https://wx3.sinaimg.cn/large/abc.jpg'
+    );
+    expect(resolveOriginalImageUrl('https://wx4.sinaimg.cn/square/abc.jpg')).toBe(
+      'https://wx4.sinaimg.cn/large/abc.jpg'
+    );
+    expect(resolveOriginalImageUrl('https://wx2.sinaimg.cn/bmiddle/abc.jpg')).toBe(
+      'https://wx2.sinaimg.cn/large/abc.jpg'
+    );
+  });
+
+  it('upgrades crop segments and keeps the signature query string', () => {
+    expect(
+      resolveOriginalImageUrl(
+        'https://tvax4.sinaimg.cn/crop.0.0.1018.1018.180/0033ImPzly8h8vgemh8kxj60sa0sadgw02.jpg?KID=imgbed,tva&Expires=1797402015&ssig=2A9ug%2BsciF'
+      )
+    ).toBe(
+      'https://tvax4.sinaimg.cn/large/0033ImPzly8h8vgemh8kxj60sa0sadgw02.jpg?KID=imgbed,tva&Expires=1797402015&ssig=2A9ug%2BsciF'
+    );
+  });
+
+  it('upgrades png and webp the same way', () => {
+    expect(resolveOriginalImageUrl('https://wx1.sinaimg.cn/orj360/abc.png')).toBe(
+      'https://wx1.sinaimg.cn/large/abc.png'
+    );
+    expect(resolveOriginalImageUrl('https://wx1.sinaimg.cn/mw1024/abc.webp')).toBe(
+      'https://wx1.sinaimg.cn/large/abc.webp'
+    );
+  });
+
+  it('is idempotent on large and original', () => {
+    const large = 'https://wx2.sinaimg.cn/large/abc.jpg';
+    const original = 'https://wx2.sinaimg.cn/original/abc.jpg';
+    expect(resolveOriginalImageUrl(large)).toBe(large);
+    expect(resolveOriginalImageUrl(original)).toBe(original);
+  });
+
+  it('never upgrades gif (unverified, same caution as zhimg)', () => {
+    const gif = 'https://wx2.sinaimg.cn/orj360/abc.gif';
+    expect(resolveOriginalImageUrl(gif)).toBe(gif);
+  });
+
+  it('leaves static asset paths and lookalike hosts alone', () => {
+    const asset = 'https://h5.sinaimg.cn/upload/108/1866/2022/11/02/svip_4.png';
+    expect(resolveOriginalImageUrl(asset)).toBe(asset);
+    const lookalike = 'https://wx2.sinaimg.cn.evil.com/orj360/abc.jpg';
+    expect(resolveOriginalImageUrl(lookalike)).toBe(lookalike);
+  });
+});
