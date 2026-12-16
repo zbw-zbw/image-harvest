@@ -364,7 +364,7 @@ Image Harvest 的官方营销站（着陆页、定价、常见问题、License �
 
 完整发布历史详见 [CHANGELOG.md](./CHANGELOG.md)。
 
-**最新版本**：`v1.2.23` —— ✨ Shopify 与微博图片自动下载原图（Shopify 去 `width` 缩放参数；微博 `orj360`/`mw690`/裁剪缩略图自动升 `large` 原图，签名链接保留签名；单张/ZIP/合集/Eagle 导出全覆盖，GIF 不受影响）。完整列表见 [CHANGELOG.md](./CHANGELOG.md)。
+**最新版本**：`v1.2.24` —— 🐛 修复 500+ 张时列表视图卡片间距消失；🔄 尺寸过滤收敛到工具栏「尺寸」下拉（自定义输入常显、留空不限，旧版全局尺寸默认升级后自动作废）；🗑️ 移除 3 个冗余设置开关（下载选项常显可编辑）。完整列表见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ---
 

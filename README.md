@@ -98,12 +98,13 @@
 
 ---
 
-## 🆕 What's New (v1.2.23)
+## 🆕 What's New (v1.2.24)
 
 > The fast-changing summary that lives at the top so you don't have to scroll to [CHANGELOG.md](./CHANGELOG.md).
 
-- ✨ **Shopify product images download at original resolution.** The CDN's `width` cap is dropped automatically — full-size source files for single downloads, ZIP batches, collections and Eagle exports, on both `cdn.shopify.com` and store-domain paths.
-- ✨ **Weibo images download at original resolution.** Downscaled feed variants (`orj360` / `mw690` / cropped thumbnails) now fetch the `large` original automatically — single downloads, ZIP batches, collections and Eagle exports alike. GIFs are unchanged.
+- 🐛 **List view spacing fixed for large scans.** Cards no longer stick together when a page yields 500+ images — spacing stays consistent at any count.
+- 🔄 **Size filtering lives entirely in the toolbar.** Custom min/max inputs are always visible in the Size dropdown (blank = no limit); Settings no longer carry a global size default, and old saved defaults are cleared on upgrade.
+- 🗑️ **Three redundant Settings toggles removed.** Download options are always editable in Settings; size inputs live in the toolbar. Fewer clicks, same capabilities.
 
 ---
 

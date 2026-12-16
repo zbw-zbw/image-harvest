@@ -64,6 +64,31 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ---
 
+## [1.2.24] — 2026-12-16
+
+### 🐛 Fixed
+
+- **Card spacing in List view with large scans.** Cards no longer stick
+  together when a page yields 500+ images — spacing stays consistent at
+  any count.
+
+### 🔄 Changed
+
+- **Size filtering lives entirely in the toolbar.** The custom min/max
+  width & height inputs are always visible in the Size dropdown — leave
+  them blank for no limit. Settings no longer carry a global size default,
+  and size defaults saved by older versions are cleared on upgrade so
+  nothing filters invisibly.
+
+### 🗑️ Removed
+
+- **Three redundant Settings toggles.** "Specify Download Options", "Enable
+  Min Size Filter" and "Enable Max Size Filter" are gone — download options
+  are always editable in Settings, and size inputs live in the toolbar.
+  Fewer clicks, same capabilities.
+
+---
+
 ## [1.2.23] — 2026-12-16
 
 ### ✨ Added
