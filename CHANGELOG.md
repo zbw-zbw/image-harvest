@@ -64,6 +64,23 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ---
 
+## [1.2.23] — 2026-12-16
+
+### ✨ Added
+
+- **Shopify product images now download at original resolution.** Shopify's
+  CDN caps image width with a `width` query parameter; downloads now drop the
+  cap and fetch the full-size source file automatically — single downloads,
+  ZIP batches, collection exports and Eagle exports alike. Covers both
+  `cdn.shopify.com` URLs and store-domain `/cdn/shop/files/` paths.
+- **Weibo images now download at original resolution.** Weibo's CDN serves
+  downscaled variants (`orj360` / `mw690` / `thumb150` / cropped thumbnails);
+  downloads now fetch the `large` original automatically — single downloads,
+  ZIP batches, collection exports and Eagle exports alike. Signed avatar URLs
+  keep their signature, and GIFs are untouched.
+
+---
+
 ## [1.2.22] — 2026-12-15
 
 ### ✨ Added

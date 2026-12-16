@@ -364,7 +364,7 @@ Image Harvest 的官方营销站（着陆页、定价、常见问题、License �
 
 完整发布历史详见 [CHANGELOG.md](./CHANGELOG.md)。
 
-**最新版本**：`v1.2.22` —— ✨ B 站图片自动下载原图（去掉 `@1192w` 等压缩后缀，AVIF/WebP 变体也回源原格式；单张/ZIP/合集/Eagle 导出全覆盖，GIF 不受影响）。完整列表见 [CHANGELOG.md](./CHANGELOG.md)。
+**最新版本**：`v1.2.23` —— ✨ Shopify 与微博图片自动下载原图（Shopify 去 `width` 缩放参数；微博 `orj360`/`mw690`/裁剪缩略图自动升 `large` 原图，签名链接保留签名；单张/ZIP/合集/Eagle 导出全覆盖，GIF 不受影响）。完整列表见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ---
 
