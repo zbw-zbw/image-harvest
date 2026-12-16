@@ -163,17 +163,14 @@ export interface ElementsMap {
   settingDensity: HTMLElement | null;
   settingTheme: HTMLElement | null;
   settingDefaultGroup: HTMLElement | null;
-  settingDownloadOptions: HTMLElement | null;
   settingSubfolder: HTMLElement | null;
   settingFilename: HTMLElement | null;
   settingConvert: HTMLElement | null;
   settingAllFrames: HTMLElement | null;
   settingLiveMonitor: HTMLElement | null;
-  settingMinSize: HTMLElement | null;
   settingMinWidth: HTMLElement | null;
   settingMinHeight: HTMLElement | null;
   settingTelemetry: HTMLElement | null;
-  settingMaxSize: HTMLElement | null;
   settingMaxWidth: HTMLElement | null;
   settingMaxHeight: HTMLElement | null;
   settingSimilarDetection: HTMLElement | null;

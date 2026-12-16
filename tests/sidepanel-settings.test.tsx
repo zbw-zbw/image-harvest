@@ -754,23 +754,20 @@ describe('resetSettings', () => {
     installChromeMock();
   });
 
-  it('resets state.appSettings to documented defaults (all 17 fields)', () => {
+  it('resets state.appSettings to documented defaults (all 14 fields)', () => {
     // Pre-pollute with non-default values
     state.appSettings = {
       useSidePanel: false,
       density: 'compact',
       theme: 'dark',
       defaultGroup: 'domain',
-      specifyDownload: false,
       subfolder: 'custom',
       filenameTemplate: 'custom-template',
       convertFormat: 'webp',
       searchAllFrames: true,
       liveMonitoring: true,
-      enableMinSize: true,
       minWidth: 999,
       minHeight: 999,
-      enableMaxSize: true,
       maxWidth: 100,
       maxHeight: 100,
       noManyFilesWarning: true,
@@ -875,29 +872,21 @@ describe('showSettings', () => {
     );
   });
 
-  it('toggles sub-panel visibility based on parent checkbox state', () => {
+  it('never hides the download/size sub-panels (parent toggles removed)', () => {
     document.body.innerHTML = `
-      <input type="checkbox" id="setting-download-options" checked />
       <div id="download-options-inputs"></div>
-      <input type="checkbox" id="setting-min-size" />
       <div id="min-size-inputs"></div>
-      <input type="checkbox" id="setting-max-size" checked />
       <div id="max-size-inputs"></div>
     `;
-    state.appSettings.specifyDownload = true;
-    state.appSettings.enableMinSize = false;
-    state.appSettings.enableMaxSize = true;
 
     showSettings();
 
-    // Pin: sub-panel visibility tracks the parent checkbox AT FILL-IN
-    // time. After init, runtime toggle handlers update the .hidden class
-    // separately, but on Settings open the form must reflect persisted
-    // state.
+    // Pin: the specifyDownload / enableMinSize / enableMaxSize toggles are
+    // gone — the input panels are always visible, blank numbers = no limit.
     expect(document.getElementById('download-options-inputs')!.classList.contains('hidden')).toBe(
       false
     );
-    expect(document.getElementById('min-size-inputs')!.classList.contains('hidden')).toBe(true);
+    expect(document.getElementById('min-size-inputs')!.classList.contains('hidden')).toBe(false);
     expect(document.getElementById('max-size-inputs')!.classList.contains('hidden')).toBe(false);
   });
 });
@@ -1255,16 +1244,13 @@ describe('saveSettings', () => {
       <input type="radio" name="theme" value="light" ${opts.theme === 'light' ? 'checked' : ''} />
       <input type="radio" name="theme" value="dark" ${opts.theme === 'dark' ? 'checked' : ''} />
       <div id="setting-default-group" data-value="${opts.defaultGroup ?? 'none'}"></div>
-      <input type="checkbox" id="setting-download-options" />
       <input id="setting-subfolder" value="{domain}" />
       <input id="setting-filename" value="img_{index}_{original}.{format}" />
       <div id="setting-convert-format" data-value="none"></div>
       <input type="checkbox" id="setting-all-frames" ${checked(opts.searchAllFrames)} />
       <input type="checkbox" id="setting-live-monitor" />
-      <input type="checkbox" id="setting-min-size" />
       <input id="setting-min-width" value="50" />
       <input id="setting-min-height" value="50" />
-      <input type="checkbox" id="setting-max-size" />
       <input id="setting-max-width" value="8000" />
       <input id="setting-max-height" value="8000" />
       <input type="checkbox" id="setting-no-warning" />

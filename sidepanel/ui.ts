@@ -69,11 +69,11 @@ export function updateFilterButtonLabels(): void {
     const settingsMaxW = state.appSettings.maxWidth ?? 99999;
     const settingsMaxH = state.appSettings.maxHeight ?? 99999;
     const hasCustomMin =
-      state.activeFilters.customMinEnabled !== state.appSettings.enableMinSize ||
+      state.activeFilters.customMinEnabled !== (settingsMinW > 0 || settingsMinH > 0) ||
       state.activeFilters.customMinWidth !== settingsMinW ||
       state.activeFilters.customMinHeight !== settingsMinH;
     const hasCustomMax =
-      state.activeFilters.customMaxEnabled !== state.appSettings.enableMaxSize ||
+      state.activeFilters.customMaxEnabled !== (settingsMaxW > 0 || settingsMaxH > 0) ||
       state.activeFilters.customMaxWidth !== settingsMaxW ||
       state.activeFilters.customMaxHeight !== settingsMaxH;
     const hasSizeFilter =

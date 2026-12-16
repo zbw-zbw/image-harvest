@@ -411,9 +411,6 @@
   "settings_live_monitor": {
     "message": "Live Monitoring"
   },
-  "settings_download_options": {
-    "message": "Specify Download Options"
-  },
   "settings_subfolder": {
     "message": "Subfolder:"
   },
@@ -1120,14 +1117,8 @@
   "settings_live_monitor_desc": {
     "message": "Automatically detect new images as the page content changes"
   },
-  "settings_max_size": {
-    "message": "Enable Max Size Filter"
-  },
   "settings_max_size_desc": {
     "message": "Hide images larger than the specified dimensions"
-  },
-  "settings_min_size": {
-    "message": "Enable Min Size Filter"
   },
   "settings_min_size_desc": {
     "message": "Hide images smaller than the specified dimensions"
@@ -2047,5 +2038,8 @@
   },
   "first_batch_result_message": {
     "message": "Saved {count} images in {seconds}s"
+  },
+  "settings_size_blank_hint": {
+    "message": "Leave blank for no limit"
   }
 }

@@ -2,8 +2,6 @@
 //
 // Scope:
 //   - formatTimestamp: pads every Date field into YYYYMMDD-HHmmss
-//   - getOriginalFilename: URL parse + extension fallback contract
-//     (the contract every download path uses to derive a safe filename)
 //   - selectAll / clearSelection: state.selectedImages mutation pipeline
 //   - reverseSearch: 4-engine whitelist guard + URL builder
 //   - downloadSingle: the failure toast carries a retry of the same image;
@@ -40,7 +38,6 @@ vi.mock('../shared/telemetry', () => ({
 
 import {
   formatTimestamp,
-  getOriginalFilename,
   selectAll,
   clearSelection,
   reverseSearch,
@@ -149,37 +146,6 @@ describe('formatTimestamp', () => {
   it('produces a 15-char string (8 date + 1 dash + 6 time) every time', () => {
     expect(formatTimestamp(new Date(2000, 0, 1, 0, 0, 0))).toBe('20000101-000000');
     expect(formatTimestamp(new Date(2000, 0, 1, 0, 0, 0))).toHaveLength(15);
-  });
-});
-
-// ─────────────────────────────────────────────────────────────────────
-// getOriginalFilename — extension fallback contract
-// ─────────────────────────────────────────────────────────────────────
-
-describe('getOriginalFilename', () => {
-  it('returns the URL pathname tail when it already has an extension', () => {
-    expect(getOriginalFilename(makeImg({ url: 'https://x.com/dir/photo.png' }))).toBe('photo.png');
-  });
-
-  it('appends img.format when the pathname tail has no extension', () => {
-    expect(getOriginalFilename(makeImg({ url: 'https://x.com/dir/photo', format: 'webp' }))).toBe(
-      'photo.webp'
-    );
-  });
-
-  it('falls back to .png when both URL extension AND img.format are missing', () => {
-    expect(
-      getOriginalFilename(makeImg({ url: 'https://x.com/dir/photo', format: undefined }))
-    ).toBe('photo.png');
-  });
-
-  it('returns "image" + extension when URL pathname is empty (just /)', () => {
-    expect(getOriginalFilename(makeImg({ url: 'https://x.com/' }))).toBe('image.jpg');
-  });
-
-  it('returns "image.<format>" for unparseable URLs (catch branch)', () => {
-    expect(getOriginalFilename(makeImg({ url: 'not a url', format: 'gif' }))).toBe('image.gif');
-    expect(getOriginalFilename(makeImg({ url: 'not a url', format: undefined }))).toBe('image.png');
   });
 });
 

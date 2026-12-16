@@ -779,9 +779,6 @@
   "settings_display": {
     "message": "表示"
   },
-  "settings_download_options": {
-    "message": "ダウンロードオプションを指定"
-  },
   "settings_download_options_desc": {
     "message": "サブフォルダ、ファイル名テンプレート、形式変換をカスタマイズ"
   },
@@ -806,14 +803,8 @@
   "settings_live_monitor_desc": {
     "message": "ページコンテンツの変更時に新しい画像を自動検出"
   },
-  "settings_max_size": {
-    "message": "最大サイズフィルターを有効化"
-  },
   "settings_max_size_desc": {
     "message": "指定サイズより大きい画像を非表示"
-  },
-  "settings_min_size": {
-    "message": "最小サイズフィルターを有効化"
   },
   "settings_min_size_desc": {
     "message": "指定サイズより小さい画像を非表示"
@@ -2031,5 +2022,8 @@
   },
   "first_batch_result_message": {
     "message": "{count} 枚の画像を {seconds} 秒で保存しました"
+  },
+  "settings_size_blank_hint": {
+    "message": "空欄の場合は制限なし"
   }
 }

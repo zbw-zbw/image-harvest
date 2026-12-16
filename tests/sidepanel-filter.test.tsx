@@ -364,6 +364,23 @@ describe('clearCustomSizeInputs', () => {
     document.body.innerHTML = '';
     expect(() => clearCustomSizeInputs()).not.toThrow();
   });
+
+  it('also resets the runtime custom-size filter (preset clicks must not inherit a stale range)', () => {
+    mountSizeInputs();
+    state.activeFilters.customMinEnabled = true;
+    state.activeFilters.customMinWidth = 300;
+    state.activeFilters.customMinHeight = 400;
+    state.activeFilters.customMaxEnabled = true;
+    state.activeFilters.customMaxWidth = 2000;
+    state.activeFilters.customMaxHeight = 1500;
+    clearCustomSizeInputs();
+    expect(state.activeFilters.customMinEnabled).toBe(false);
+    expect(state.activeFilters.customMinWidth).toBe(0);
+    expect(state.activeFilters.customMinHeight).toBe(0);
+    expect(state.activeFilters.customMaxEnabled).toBe(false);
+    expect(state.activeFilters.customMaxWidth).toBe(Infinity);
+    expect(state.activeFilters.customMaxHeight).toBe(Infinity);
+  });
 });
 
 describe('applyCustomSizeInputs', () => {
@@ -464,34 +481,40 @@ describe('syncCustomSizeInputsFromSettings', () => {
     document.body.innerHTML = '';
   });
 
-  it('writes appSettings.minWidth/minHeight into inputs when enableMinSize is true', () => {
+  it('copies settings numbers into inputs and derives enabled from them', () => {
     const { minW, minH, maxW, maxH } = mountSizeInputs();
     state.appSettings = {
       ...state.appSettings,
-      enableMinSize: true,
       minWidth: 300,
       minHeight: 400,
-      enableMaxSize: false,
+      maxWidth: 2000,
+      maxHeight: 1500,
     };
     syncCustomSizeInputsFromSettings();
     expect(minW.value).toBe('300');
     expect(minH.value).toBe('400');
-    // Pin: max inputs stay untouched when enableMaxSize is false.
-    expect(maxW.value).toBe('');
-    expect(maxH.value).toBe('');
+    expect(maxW.value).toBe('2000');
+    expect(maxH.value).toBe('1500');
+    expect(state.activeFilters.customMinEnabled).toBe(true);
+    expect(state.activeFilters.customMaxEnabled).toBe(true);
   });
 
-  it('skips min inputs when enableMinSize is false (mirror of the write gate)', () => {
-    const { minW, minH } = mountSizeInputs();
+  it('zero numbers mean no limit: inputs stay blank and the runtime filter is off', () => {
+    const { minW, minH, maxW, maxH } = mountSizeInputs();
     state.appSettings = {
       ...state.appSettings,
-      enableMinSize: false,
-      minWidth: 300,
-      minHeight: 400,
+      minWidth: 0,
+      minHeight: 0,
+      maxWidth: 0,
+      maxHeight: 0,
     };
     syncCustomSizeInputsFromSettings();
     expect(minW.value).toBe('');
     expect(minH.value).toBe('');
+    expect(maxW.value).toBe('');
+    expect(maxH.value).toBe('');
+    expect(state.activeFilters.customMinEnabled).toBe(false);
+    expect(state.activeFilters.customMaxEnabled).toBe(false);
   });
 
   it('writes max inputs only when bounded (< Infinity)', () => {
@@ -503,7 +526,6 @@ describe('syncCustomSizeInputsFromSettings', () => {
     const { maxW, maxH } = mountSizeInputs();
     state.appSettings = {
       ...state.appSettings,
-      enableMaxSize: true,
       maxWidth: 2000,
       maxHeight: Infinity,
     };
@@ -516,8 +538,6 @@ describe('syncCustomSizeInputsFromSettings', () => {
     document.body.innerHTML = '';
     state.appSettings = {
       ...state.appSettings,
-      enableMinSize: true,
-      enableMaxSize: true,
       minWidth: 100,
       minHeight: 100,
       maxWidth: 500,

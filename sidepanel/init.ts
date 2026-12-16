@@ -548,17 +548,14 @@ function cacheElements(): void {
     'setting-density',
     'setting-theme',
     'setting-default-group',
-    'setting-download-options',
     'setting-subfolder',
     'setting-filename',
     'setting-convert',
     'live-indicator',
     'setting-all-frames',
     'setting-live-monitor',
-    'setting-min-size',
     'setting-min-width',
     'setting-min-height',
-    'setting-max-size',
     'setting-max-width',
     'setting-max-height',
     'setting-no-warning',
@@ -810,10 +807,8 @@ function bindEvents(): void {
           state.activeFilters.sizeMax = Infinity;
           break;
       }
-      // Clear custom size inputs when selecting a preset
+      // Clear custom size inputs (DOM + runtime) when selecting a preset
       clearCustomSizeInputs();
-      state.appSettings.enableMinSize = false;
-      state.appSettings.enableMaxSize = false;
 
       document.querySelectorAll('[data-size-filter]').forEach((o) => o.classList.remove('active'));
       opt.classList.add('active');
@@ -1090,22 +1085,6 @@ function bindEvents(): void {
         }
       });
     });
-
-  // Toggle setting-inputs sub-panels based on checkbox state
-  const settingTogglePairs: Array<[string, string]> = [
-    ['setting-download-options', 'download-options-inputs'],
-    ['setting-min-size', 'min-size-inputs'],
-    ['setting-max-size', 'max-size-inputs'],
-  ];
-  settingTogglePairs.forEach(([checkboxId, panelId]) => {
-    const checkbox = document.getElementById(checkboxId) as HTMLInputElement | null;
-    const panel = document.getElementById(panelId);
-    if (checkbox && panel) {
-      checkbox.addEventListener('change', () => {
-        panel.classList.toggle('hidden', !checkbox.checked);
-      });
-    }
-  });
 
   // Custom setting-select dropdowns
   document.querySelectorAll<HTMLElement>('.setting-select').forEach((selectEl) => {

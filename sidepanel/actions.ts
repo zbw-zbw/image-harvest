@@ -238,16 +238,6 @@ export function formatTimestamp(date: Date): string {
   return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
 }
 
-export function getOriginalFilename(img: ImageItem): string {
-  try {
-    const urlPath = new URL(img.url).pathname;
-    const name = urlPath.split('/').pop() || 'image';
-    return name.includes('.') ? name : name + '.' + (img.format || 'png');
-  } catch {
-    return 'image.' + (img.format || 'png');
-  }
-}
-
 /**
  * Fetch an image as a Blob with a CORS-bypass fallback.
  *
@@ -343,10 +333,7 @@ export async function downloadSingle(img: ImageItem, format: string | null): Pro
 
   let downloadUrl = img.url;
   const pageInfo = await getActivePageInfo();
-  let filename =
-    state.appSettings.specifyDownload !== false
-      ? generateFilename(img, 0, format, pageInfo)
-      : getOriginalFilename(img);
+  let filename = generateFilename(img, 0, format, pageInfo);
 
   if (format && format !== img.format && typeof convertImageFormat === 'function') {
     try {

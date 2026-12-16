@@ -60,16 +60,13 @@ export interface AppSettings {
   density: 'compact' | 'standard' | 'comfortable';
   theme: 'system' | 'light' | 'dark';
   defaultGroup: 'none' | 'domain' | 'format' | 'size' | 'tab';
-  specifyDownload: boolean;
   subfolder: string;
   filenameTemplate: string;
   convertFormat: 'none' | 'png' | 'jpg' | 'jpeg' | 'webp';
   searchAllFrames: boolean;
   liveMonitoring: boolean;
-  enableMinSize: boolean;
   minWidth: number;
   minHeight: number;
-  enableMaxSize: boolean;
   maxWidth: number;
   maxHeight: number;
   noManyFilesWarning: boolean;

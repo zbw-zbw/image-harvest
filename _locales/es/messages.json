@@ -780,9 +780,6 @@
   "settings_display": {
     "message": "Visualización"
   },
-  "settings_download_options": {
-    "message": "Opciones de descarga"
-  },
   "settings_download_options_desc": {
     "message": "Personalizar subcarpeta, plantilla de nombre y conversión de formato"
   },
@@ -807,14 +804,8 @@
   "settings_live_monitor_desc": {
     "message": "Detectar automáticamente nuevas imágenes cuando cambia el contenido de la página"
   },
-  "settings_max_size": {
-    "message": "Habilitar filtro de tamaño máximo"
-  },
   "settings_max_size_desc": {
     "message": "Ocultar imágenes más grandes que las dimensiones especificadas"
-  },
-  "settings_min_size": {
-    "message": "Habilitar filtro de tamaño mínimo"
   },
   "settings_min_size_desc": {
     "message": "Ocultar imágenes más pequeñas que las dimensiones especificadas"
@@ -2034,5 +2025,8 @@
   },
   "first_batch_result_message": {
     "message": "{count} imágenes guardadas en {seconds} s"
+  },
+  "settings_size_blank_hint": {
+    "message": "Dejar en blanco = sin límite"
   }
 }

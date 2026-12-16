@@ -205,11 +205,30 @@ export async function clearTabImageCache(tabId: number): Promise<boolean> {
 
 // ── App Settings ─────────────────────────────────────────────────────────────
 
+// The specifyDownload / enableMinSize / enableMaxSize toggles were removed:
+// size inputs are always visible and blank means "no limit". A stored disabled
+// toggle must void its numbers so they don't suddenly start filtering.
+export function migrateAppSettings(stored: Record<string, unknown>): Partial<AppSettings> {
+  const migrated = { ...stored };
+  if (migrated.enableMinSize === false) {
+    migrated.minWidth = 0;
+    migrated.minHeight = 0;
+  }
+  if (migrated.enableMaxSize === false) {
+    migrated.maxWidth = DEFAULT_APP_SETTINGS.maxWidth;
+    migrated.maxHeight = DEFAULT_APP_SETTINGS.maxHeight;
+  }
+  delete migrated.specifyDownload;
+  delete migrated.enableMinSize;
+  delete migrated.enableMaxSize;
+  return migrated as Partial<AppSettings>;
+}
+
 export async function getAppSettings(): Promise<AppSettings> {
   try {
     const result = await chrome.storage.local.get('appSettings');
-    const stored = (result.appSettings as Partial<AppSettings>) || {};
-    return { ...DEFAULT_APP_SETTINGS, ...stored };
+    const stored = (result.appSettings as Record<string, unknown>) || {};
+    return { ...DEFAULT_APP_SETTINGS, ...migrateAppSettings(stored) };
   } catch (error) {
     console.error('Failed to get app settings:', error);
     return { ...DEFAULT_APP_SETTINGS };

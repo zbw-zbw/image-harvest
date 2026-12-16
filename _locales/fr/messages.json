@@ -668,9 +668,6 @@
   "settings_display": {
     "message": "Affichage"
   },
-  "settings_download_options": {
-    "message": "Options de téléchargement"
-  },
   "settings_download_options_desc": {
     "message": "Personnaliser le sous-dossier, le modèle de nom de fichier et la conversion de format"
   },
@@ -695,14 +692,8 @@
   "settings_live_monitor_desc": {
     "message": "Détecter automatiquement les nouvelles images lorsque le contenu de la page change"
   },
-  "settings_max_size": {
-    "message": "Activer le filtre de taille maximale"
-  },
   "settings_max_size_desc": {
     "message": "Masquer les images plus grandes que les dimensions spécifiées"
-  },
-  "settings_min_size": {
-    "message": "Activer le filtre de taille minimale"
   },
   "settings_min_size_desc": {
     "message": "Masquer les images plus petites que les dimensions spécifiées"
@@ -1826,5 +1817,8 @@
   },
   "first_batch_result_message": {
     "message": "{count} images enregistrées en {seconds} s"
+  },
+  "settings_size_blank_hint": {
+    "message": "Laisser vide = aucune limite"
   }
 }

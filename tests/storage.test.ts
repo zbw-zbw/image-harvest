@@ -125,6 +125,44 @@ describe('app settings', () => {
     const after = await getAppSettings();
     expect(after).toEqual(DEFAULT_APP_SETTINGS);
   });
+
+  it('migrates legacy disabled size toggles: stored numbers are voided, flags dropped', async () => {
+    // Pin: a user who turned the old toggles OFF must not have their stored
+    // numbers suddenly start filtering once the toggles are removed.
+    const legacy = {
+      ...DEFAULT_APP_SETTINGS,
+      specifyDownload: false,
+      enableMinSize: false,
+      minWidth: 300,
+      minHeight: 400,
+      enableMaxSize: false,
+      maxWidth: 2000,
+      maxHeight: 1500,
+    } as unknown as typeof DEFAULT_APP_SETTINGS;
+    await saveAppSettings(legacy);
+    const loaded = await getAppSettings();
+    expect(loaded.minWidth).toBe(0);
+    expect(loaded.minHeight).toBe(0);
+    expect(loaded.maxWidth).toBe(DEFAULT_APP_SETTINGS.maxWidth);
+    expect(loaded.maxHeight).toBe(DEFAULT_APP_SETTINGS.maxHeight);
+    expect(loaded).not.toHaveProperty('specifyDownload');
+    expect(loaded).not.toHaveProperty('enableMinSize');
+    expect(loaded).not.toHaveProperty('enableMaxSize');
+  });
+
+  it('keeps stored size numbers when the legacy toggles were on', async () => {
+    const legacy = {
+      ...DEFAULT_APP_SETTINGS,
+      enableMinSize: true,
+      minWidth: 300,
+      minHeight: 400,
+    } as unknown as typeof DEFAULT_APP_SETTINGS;
+    await saveAppSettings(legacy);
+    const loaded = await getAppSettings();
+    expect(loaded.minWidth).toBe(300);
+    expect(loaded.minHeight).toBe(400);
+    expect(loaded).not.toHaveProperty('enableMinSize');
+  });
 });
 
 describe('display mode helpers', () => {

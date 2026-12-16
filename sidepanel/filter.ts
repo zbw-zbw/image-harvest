@@ -390,6 +390,14 @@ export function clearCustomSizeInputs(): void {
       if (input) input.value = '';
     }
   );
+  // Also reset the runtime filter so a stale custom range cannot keep
+  // intersecting with a newly clicked size preset (mirrors clearFileSizeInputs).
+  state.activeFilters.customMinEnabled = false;
+  state.activeFilters.customMinWidth = 0;
+  state.activeFilters.customMinHeight = 0;
+  state.activeFilters.customMaxEnabled = false;
+  state.activeFilters.customMaxWidth = Infinity;
+  state.activeFilters.customMaxHeight = Infinity;
 }
 
 export function applyCustomSizeInputs(): void {
@@ -450,44 +458,24 @@ export function syncCustomSizeInputsFromSettings(): void {
   const maxHInput = document.getElementById('filter-max-height') as HTMLInputElement | null;
 
   // ── 1. Copy global settings → runtime locals ──────────────────────────
-  state.activeFilters.customMinEnabled = state.appSettings.enableMinSize;
-  state.activeFilters.customMinWidth = state.appSettings.minWidth ?? 0;
-  state.activeFilters.customMinHeight = state.appSettings.minHeight ?? 0;
-  state.activeFilters.customMaxEnabled = state.appSettings.enableMaxSize;
-  state.activeFilters.customMaxWidth = state.appSettings.maxWidth ?? 8000;
-  state.activeFilters.customMaxHeight = state.appSettings.maxHeight ?? 8000;
+  // Enabled is derived from the numbers (0/blank = no limit); the custom-size
+  // section is always visible — there is no on/off toggle anymore.
+  const minW = state.appSettings.minWidth ?? 0;
+  const minH = state.appSettings.minHeight ?? 0;
+  const maxW = state.appSettings.maxWidth ?? 8000;
+  const maxH = state.appSettings.maxHeight ?? 8000;
+  state.activeFilters.customMinEnabled = minW > 0 || minH > 0;
+  state.activeFilters.customMinWidth = minW;
+  state.activeFilters.customMinHeight = minH;
+  state.activeFilters.customMaxEnabled = maxW > 0 || maxH > 0;
+  state.activeFilters.customMaxWidth = maxW;
+  state.activeFilters.customMaxHeight = maxH;
 
-  // ── 2. Toggle visibility of the custom-size section ───────────────────
-  const customSizeContainer = document.querySelector('.filter-custom-size') as HTMLElement | null;
-  const customSizeDivider = customSizeContainer?.previousElementSibling as HTMLElement | null;
-  const anyEnabled = state.appSettings.enableMinSize || state.appSettings.enableMaxSize;
-
-  if (customSizeContainer) {
-    customSizeContainer.style.display = anyEnabled ? '' : 'none';
-  }
-  if (customSizeDivider?.classList.contains('filter-divider')) {
-    customSizeDivider.style.display = anyEnabled ? '' : 'none';
-  }
-
-  // ── 3. Populate input fields from global values ───────────────────────
-  if (state.appSettings.enableMinSize) {
-    const minW = state.appSettings.minWidth ?? 0;
-    const minH = state.appSettings.minHeight ?? 0;
-    if (minWInput) minWInput.value = minW > 0 ? String(minW) : '';
-    if (minHInput) minHInput.value = minH > 0 ? String(minH) : '';
-  } else {
-    if (minWInput) minWInput.value = '';
-    if (minHInput) minHInput.value = '';
-  }
-  if (state.appSettings.enableMaxSize) {
-    const maxW = state.appSettings.maxWidth ?? Infinity;
-    const maxH = state.appSettings.maxHeight ?? Infinity;
-    if (maxWInput) maxWInput.value = maxW < Infinity ? String(maxW) : '';
-    if (maxHInput) maxHInput.value = maxH < Infinity ? String(maxH) : '';
-  } else {
-    if (maxWInput) maxWInput.value = '';
-    if (maxHInput) maxHInput.value = '';
-  }
+  // ── 2. Populate input fields from global values ───────────────────────
+  if (minWInput) minWInput.value = minW > 0 ? String(minW) : '';
+  if (minHInput) minHInput.value = minH > 0 ? String(minH) : '';
+  if (maxWInput) maxWInput.value = maxW > 0 && maxW < Infinity ? String(maxW) : '';
+  if (maxHInput) maxHInput.value = maxH > 0 && maxH < Infinity ? String(maxH) : '';
 }
 
 export function resetAllFilters(): void {
@@ -502,10 +490,12 @@ export function resetAllFilters(): void {
     layout: 'all',
     urlKeyword: '',
     color: null,
-    customMinEnabled: state.appSettings.enableMinSize,
+    customMinEnabled:
+      (state.appSettings.minWidth ?? 0) > 0 || (state.appSettings.minHeight ?? 0) > 0,
     customMinWidth: state.appSettings.minWidth ?? 0,
     customMinHeight: state.appSettings.minHeight ?? 0,
-    customMaxEnabled: state.appSettings.enableMaxSize,
+    customMaxEnabled:
+      (state.appSettings.maxWidth ?? 8000) > 0 || (state.appSettings.maxHeight ?? 8000) > 0,
     customMaxWidth: state.appSettings.maxWidth ?? 8000,
     customMaxHeight: state.appSettings.maxHeight ?? 8000,
     fileSizeEnabled: false,

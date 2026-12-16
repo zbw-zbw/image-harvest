@@ -779,9 +779,6 @@
   "settings_display": {
     "message": "顯示"
   },
-  "settings_download_options": {
-    "message": "指定下載選項"
-  },
   "settings_download_options_desc": {
     "message": "自訂子資料夾、檔案名稱範本和格式轉換"
   },
@@ -806,14 +803,8 @@
   "settings_live_monitor_desc": {
     "message": "頁面內容變更時自動偵測新圖片"
   },
-  "settings_max_size": {
-    "message": "啟用最大尺寸篩選"
-  },
   "settings_max_size_desc": {
     "message": "隱藏大於指定尺寸的圖片"
-  },
-  "settings_min_size": {
-    "message": "啟用最小尺寸篩選"
   },
   "settings_min_size_desc": {
     "message": "隱藏小於指定尺寸的圖片"
@@ -2031,5 +2022,8 @@
   },
   "first_batch_result_message": {
     "message": "已儲存 {count} 張圖片，用時 {seconds} 秒"
+  },
+  "settings_size_blank_hint": {
+    "message": "留空表示不限"
   }
 }

@@ -5,6 +5,7 @@
 
 import { DEFAULT_FILTER_CONFIG, MESSAGE_TYPES } from '../shared/constants';
 import { applyNamingTemplate } from '../shared/naming';
+import { migrateAppSettings } from '../shared/storage';
 import type { FilterConfig, ImageItem } from '../shared/types';
 import { state } from './state';
 
@@ -226,7 +227,7 @@ export async function loadSettings(): Promise<void> {
     if (result.appSettings) {
       state.appSettings = {
         ...state.appSettings,
-        ...(result.appSettings as Record<string, unknown>),
+        ...migrateAppSettings(result.appSettings as Record<string, unknown>),
       };
     }
     if (result.filterConfig) {

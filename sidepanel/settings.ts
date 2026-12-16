@@ -115,7 +115,6 @@ export function showSettings(): void {
   setRadio('layout-density', (state.appSettings.density as string) || 'standard');
   setRadio('theme', (state.appSettings.theme as string) || 'system');
   setSelect('setting-default-group', (state.appSettings.defaultGroup as string) || 'none');
-  setToggle('setting-download-options', state.appSettings.specifyDownload !== false);
   setInput('setting-subfolder', (state.appSettings.subfolder as string) || '{domain}');
   setInput(
     'setting-filename',
@@ -135,7 +134,6 @@ export function showSettings(): void {
       })
     );
   }
-  setToggle('setting-min-size', !!state.appSettings.enableMinSize);
   setInput(
     'setting-min-width',
     String((state.appSettings.minWidth as number | undefined) ?? DEFAULT_APP_SETTINGS.minWidth)
@@ -144,7 +142,6 @@ export function showSettings(): void {
     'setting-min-height',
     String((state.appSettings.minHeight as number | undefined) ?? DEFAULT_APP_SETTINGS.minHeight)
   );
-  setToggle('setting-max-size', !!state.appSettings.enableMaxSize);
   setInput(
     'setting-max-width',
     String((state.appSettings.maxWidth as number | undefined) ?? DEFAULT_APP_SETTINGS.maxWidth)
@@ -161,20 +158,6 @@ export function showSettings(): void {
   // at init time), not appSettings — i18n state lives in its own
   // chrome.storage key managed by shared/i18n.ts.
   setSelect('setting-language', getLocale());
-
-  // Sync setting-inputs sub-panel visibility
-  const togglePanelPairs: Array<[string, string]> = [
-    ['setting-download-options', 'download-options-inputs'],
-    ['setting-min-size', 'min-size-inputs'],
-    ['setting-max-size', 'max-size-inputs'],
-  ];
-  togglePanelPairs.forEach(([checkboxId, panelId]) => {
-    const checkbox = document.getElementById(checkboxId) as HTMLInputElement | null;
-    const panel = document.getElementById(panelId);
-    if (checkbox && panel) {
-      panel.classList.toggle('hidden', !checkbox.checked);
-    }
-  });
 }
 
 export function closeSettings(): void {
@@ -200,7 +183,6 @@ export async function saveSettings(): Promise<void> {
     | 'format'
     | 'size'
     | 'tab';
-  state.appSettings.specifyDownload = getToggle('setting-download-options');
   state.appSettings.subfolder = getInput('setting-subfolder') || '{domain}';
   state.appSettings.filenameTemplate =
     getInput('setting-filename') || 'img_{index}_{original}.{format}';
@@ -212,7 +194,6 @@ export async function saveSettings(): Promise<void> {
     | 'webp';
   state.appSettings.searchAllFrames = getToggle('setting-all-frames');
   state.appSettings.liveMonitoring = getToggle('setting-live-monitor');
-  state.appSettings.enableMinSize = getToggle('setting-min-size');
   const parsedMinWidth = parseInt(getInput('setting-min-width'));
   state.appSettings.minWidth = isNaN(parsedMinWidth)
     ? DEFAULT_APP_SETTINGS.minWidth
@@ -221,7 +202,6 @@ export async function saveSettings(): Promise<void> {
   state.appSettings.minHeight = isNaN(parsedMinHeight)
     ? DEFAULT_APP_SETTINGS.minHeight
     : parsedMinHeight;
-  state.appSettings.enableMaxSize = getToggle('setting-max-size');
   const parsedMaxWidth = parseInt(getInput('setting-max-width'));
   state.appSettings.maxWidth = isNaN(parsedMaxWidth)
     ? DEFAULT_APP_SETTINGS.maxWidth
