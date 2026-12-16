@@ -164,12 +164,14 @@ zip -qr <repo>/image-harvest-src-v1.2.20.zip image-harvest-v1.2.20
 3. 填 listing（§3）；截图（§4）在提交后进 Edit Product Page 上传，提交向导里没有这一步
 4. 粘贴审核备注（§6）
 5. Submit for Review → 回填下表
-6. 过审前公开页与 API 都返回 404（`https://addons.mozilla.org/api/v5/addons/addon/image-harvest-batch-image-downloader/`），404 属正常，不代表提交失败
+6. 过审前公开页与 API 都返回 404（`https://addons.mozilla.org/api/v5/addons/addon/image-harvest/`），404 属正常，不代表提交失败。注意实际分配的 slug 是 `image-harvest`，不是提交时拟的 `image-harvest-batch-image-downloader`（后者一直 404）
 
-| 日期       | 版本   | 形态   | 状态     | 备注                                                                                                                                                           |
-| ---------- | ------ | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| —          | 1.2.19 | Listed | 未提交   | 被 1.2.20 取代：该版本侧栏无遥测开关，与描述不一致                                                                                                             |
-| 2026-12-07 | 1.2.20 | Listed | 等待审核 | 首个提交版本：遥测开关 + Firefox 授权申请 + 披露修正；源码包 `image-harvest-src-v1.2.20.zip` 已传，**截图待上传**；slug `image-harvest-batch-image-downloader` |
+| 日期       | 版本   | 形态   | 状态             | 备注                                                                                                                                                                                          |
+| ---------- | ------ | ------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| —          | 1.2.19 | Listed | 未提交           | 被 1.2.20 取代：该版本侧栏无遥测开关，与描述不一致                                                                                                                                            |
+| 2026-12-07 | 1.2.20 | Listed | 等待审核         | 首个提交版本：遥测开关 + Firefox 授权申请 + 披露修正；源码包 `image-harvest-src-v1.2.20.zip` 已传，**截图待上传**；slug 拟 `image-harvest-batch-image-downloader`（实际分配 `image-harvest`） |
+| 2026-12-15 | 1.2.21 | Listed | 被 1.2.22 取代   | 同日提审，线上已被 1.2.22 取代                                                                                                                                                                |
+| 2026-12-15 | 1.2.22 | Listed | 已上架（public） | 2026-12-16 API 实测：current_version 1.2.22，file created 2026-12-15 19:23（UTC+8），ADU 1 / 0 评分；公开页 `https://addons.mozilla.org/firefox/addon/image-harvest/`                         |
 
 ---
 

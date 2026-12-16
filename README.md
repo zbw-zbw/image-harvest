@@ -462,7 +462,7 @@ The marketing site for Image Harvest (landing page, pricing, FAQ, license activa
 
 See [CHANGELOG.md](./CHANGELOG.md) for the full release history.
 
-**Latest**: `v1.2.21` — 🐛 Weibo downloads work again (403 fix, real `.jpg` single downloads), ✨ Zhihu images download at original resolution, and ✨ the empty panel shows your Deep Scan allowance with a trial countdown badge. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
+**Latest**: `v1.2.22` — ✨ Bilibili images download at original resolution (the `@1192w` processing suffix is stripped automatically; single downloads, ZIP batches, collections and Eagle exports alike). See [CHANGELOG.md](./CHANGELOG.md) for the full list.
 
 ---
 
