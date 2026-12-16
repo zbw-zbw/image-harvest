@@ -9,16 +9,12 @@
 //   - grouped: any other groupMode
 //              → group via groupImages() and render with collapsible headers
 //
-// Virtualization (stage 4):
-//   - Active only in flat + list-view + images.length > VIRTUAL_THRESHOLD.
-//   - List view is a single column with regular row height, which is the
-//     ideal case for virtua's row-based Virtualizer. Grid view (2 columns,
-//     density-dependent heights) and grouped mode keep the simple full
-//     render path — they're rarely paired with thousands of cards anyway.
-//   - We use <Virtualizer> (not <VList>) so the existing .image-grid CSS
-//     (overflow-y: auto, padding, gap via grid-template) keeps owning the
-//     scroll container. virtua only manages which children are mounted.
-import { Virtualizer } from 'virtua';
+// No virtualization: virtua's <Virtualizer> wraps every row in ONE shift div,
+// which becomes a single grid item inside .image-grid — the grid gap then
+// applies between wrappers, not cards, so all cards render glued together
+// (hit in production at 675 images in list view). Plain DOM with lazy-loaded
+// thumbs handles the counts we see; do not reintroduce a row virtualizer here
+// without solving the gap/height measurement inside the side-panel flex box.
 import { t } from '../../shared/i18n';
 import type { ImageItem } from '../../shared/types';
 import { groupImages, toggleGroupCollapse } from '../render';
@@ -26,14 +22,6 @@ import { state } from '../state';
 import { ImageCard } from './ImageCard';
 import { SkeletonCard } from './SkeletonCard';
 import { useStoreSelector } from './storeHook';
-
-/**
- * Threshold above which list-view switches to virtualized rendering.
- * Set high (500) because virtua's Virtualizer breaks CSS grid layout
- * (gap, height) inside Chrome side-panel flex containers. Plain DOM
- * rendering handles hundreds of cards without perceptible lag.
- */
-const VIRTUAL_THRESHOLD = 500;
 
 const IconChevron = () => (
   <svg
@@ -73,13 +61,7 @@ export function ImageGrid() {
   ));
 
   if (groupMode === 'none') {
-    return (
-      <FlatList
-        images={images}
-        listView={viewMode !== 'grid'}
-        trailingSkeletons={trailingSkeletons}
-      />
-    );
+    return <FlatList images={images} trailingSkeletons={trailingSkeletons} />;
   }
 
   const groups = groupImages(images, groupMode);
@@ -103,36 +85,18 @@ export function ImageGrid() {
 
 interface FlatListProps {
   images: ImageItem[];
-  listView: boolean;
   trailingSkeletons: preact.JSX.Element[];
 }
 
-/**
- * Flat (non-grouped) renderer. Switches to virtua's <Virtualizer> only when
- * we're in single-column list view AND have enough cards to make the
- * mount/unmount overhead worthwhile. Below the threshold we render the
- * plain DOM so small lists pay zero virtualization cost.
- */
-function FlatList({ images, listView, trailingSkeletons }: FlatListProps) {
-  const shouldVirtualize = listView && images.length > VIRTUAL_THRESHOLD;
-
-  if (!shouldVirtualize) {
-    return (
-      <>
-        {images.map((img, i) => (
-          <ImageCard key={img.id} img={img} index={i} />
-        ))}
-        {trailingSkeletons}
-      </>
-    );
-  }
+/** Flat (non-grouped) renderer: plain DOM at every count (see header note). */
+function FlatList({ images, trailingSkeletons }: FlatListProps) {
   return (
-    <Virtualizer>
+    <>
       {images.map((img, i) => (
         <ImageCard key={img.id} img={img} index={i} />
       ))}
       {trailingSkeletons}
-    </Virtualizer>
+    </>
   );
 }
 

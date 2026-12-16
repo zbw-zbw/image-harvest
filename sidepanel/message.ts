@@ -398,13 +398,8 @@ export function handleKeyDown(e: KeyboardEvent): void {
 /**
  * Move focus to the next/previous rendered `.image-card` (j/k). Cards are
  * tabIndex=-1, so this is a roving focus outside the Tab order. With nothing
- * focused, j lands on the first card and k on the last.
- *
- * In list view with >VIRTUAL_THRESHOLD images virtua only mounts a window of
- * cards, so the neighbour may not exist yet: bring the edge card fully into
- * view so virtua mounts the next row, then focus the neighbour once it
- * exists (a couple of frames are enough; otherwise the next key press
- * continues from the edge).
+ * focused, j lands on the first card and k on the last. All cards are mounted
+ * (no virtualization), so at the list edges there is simply nothing to focus.
  */
 export function focusAdjacentCard(dir: 1 | -1): void {
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.image-card'));
@@ -416,15 +411,5 @@ export function focusAdjacentCard(dir: 1 | -1): void {
   if (next) {
     next.focus();
     next.scrollIntoView({ block: 'nearest' });
-    return;
   }
-  const edge = cards[base];
-  edge.scrollIntoView({ block: dir === 1 ? 'end' : 'start' });
-  const focusNeighbour = (retries: number): void => {
-    const refreshed = Array.from(document.querySelectorAll<HTMLElement>('.image-card'));
-    const neighbour = refreshed[refreshed.indexOf(edge) + dir];
-    if (neighbour) neighbour.focus();
-    else if (retries > 0) requestAnimationFrame(() => focusNeighbour(retries - 1));
-  };
-  requestAnimationFrame(() => focusNeighbour(2));
 }

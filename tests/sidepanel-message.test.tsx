@@ -785,16 +785,16 @@ describe('handleKeyDown — j/k, Space, /', () => {
     expect(document.activeElement).toBe(a);
   });
 
-  it('at the rendered-window edge (virtualization) scrolls the edge card so more cards mount', async () => {
+  it('j at the last card is a no-op (all cards mounted, no window edge)', () => {
     const a = card('a');
-    a.focus();
-    // Simulate virtua mounting the next row one frame after the scroll.
-    requestAnimationFrame(() => card('b'));
+    const b = card('b');
+    b.focus();
+    scrollIntoView.mockClear();
 
     press('j');
-    expect(document.activeElement).toBe(a);
-    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'end' });
-    await vi.waitFor(() => expect(document.activeElement?.getAttribute('data-id')).toBe('b'));
+    expect(document.activeElement).toBe(b);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(a).toBeInTheDocument();
   });
 
   it('j/k are ignored with Ctrl/Cmd modifiers (browser owns those combos)', () => {

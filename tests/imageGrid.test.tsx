@@ -2,7 +2,7 @@
 //
 // Strategy: stub the heavy <ImageCard> dependency (which would otherwise
 // pull in actions / pro-features / chrome.* APIs) to a tiny presentational
-// mock — we're testing the GRID behavior here (flat vs grouped vs virtualized,
+// mock — we're testing the GRID behavior here (flat vs grouped,
 // skeleton append, collapsed groups), not the cards themselves.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, fireEvent, act } from '@testing-library/preact';
@@ -12,16 +12,6 @@ import { render, fireEvent, act } from '@testing-library/preact';
 vi.mock('../sidepanel/components/ImageCard', () => ({
   ImageCard: ({ img }: { img: { id: string; url: string } }) => (
     <div class="mock-image-card" data-id={img.id} data-url={img.url} />
-  ),
-}));
-
-// virtua's <Virtualizer> normally relies on a scroll container with a real
-// layout. jsdom doesn't lay out, so we stub it to a transparent passthrough
-// that just renders its children — enough to assert that the
-// "should-virtualize" branch is taken without depending on virtua internals.
-vi.mock('virtua', () => ({
-  Virtualizer: ({ children }: { children: preact.ComponentChildren }) => (
-    <div data-testid="virtualizer">{children}</div>
   ),
 }));
 
@@ -59,31 +49,22 @@ describe('ImageGrid – flat mode (groupMode=none)', () => {
     expect(container.querySelectorAll('.skeleton-card').length).toBe(4);
   });
 
-  it('does NOT virtualize below the threshold (50 cards, list view)', () => {
-    state.filteredImages = makeImages(40);
+  it('renders every card as plain DOM even at large counts (list view)', () => {
+    // Regression: a row virtualizer used to kick in above 500 cards and glue
+    // all cards together (grid gap lost inside its single shift wrapper).
+    state.filteredImages = makeImages(675);
     state.currentGroupMode = 'none';
     state.currentViewMode = 'list';
     const { container } = render(<ImageGrid />);
-    expect(container.querySelector('[data-testid=virtualizer]')).toBeNull();
-    expect(container.querySelectorAll('.mock-image-card').length).toBe(40);
+    expect(container.querySelectorAll('.mock-image-card').length).toBe(675);
   });
 
-  it('virtualizes above the threshold in list view', () => {
-    state.filteredImages = makeImages(501);
-    state.currentGroupMode = 'none';
-    state.currentViewMode = 'list';
-    const { container } = render(<ImageGrid />);
-    expect(container.querySelector('[data-testid=virtualizer]')).toBeInTheDocument();
-    // All cards still rendered through the (stubbed) Virtualizer
-    expect(container.querySelectorAll('.mock-image-card').length).toBe(501);
-  });
-
-  it('does NOT virtualize in grid view even with many cards', () => {
+  it('renders every card as plain DOM in grid view with many cards', () => {
     state.filteredImages = makeImages(60);
     state.currentGroupMode = 'none';
     state.currentViewMode = 'grid';
     const { container } = render(<ImageGrid />);
-    expect(container.querySelector('[data-testid=virtualizer]')).toBeNull();
+    expect(container.querySelectorAll('.mock-image-card').length).toBe(60);
   });
 });
 

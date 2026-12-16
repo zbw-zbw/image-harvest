@@ -42,8 +42,7 @@
   },
   "dependencies": {
     "jszip": "^3.10.1",
-    "preact": "^10.29.1",
-    "virtua": "^0.49.1"
+    "preact": "^10.29.1"
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "2.0.0-beta.25",
