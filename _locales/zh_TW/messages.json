@@ -785,12 +785,6 @@
   "settings_filename": {
     "message": "檔名:"
   },
-  "settings_height_gte": {
-    "message": "高度 ≥"
-  },
-  "settings_height_lte": {
-    "message": "高度 ≤"
-  },
   "settings_hotkey": {
     "message": "快捷鍵："
   },
@@ -802,12 +796,6 @@
   },
   "settings_live_monitor_desc": {
     "message": "頁面內容變更時自動偵測新圖片"
-  },
-  "settings_max_size_desc": {
-    "message": "隱藏大於指定尺寸的圖片"
-  },
-  "settings_min_size_desc": {
-    "message": "隱藏小於指定尺寸的圖片"
   },
   "settings_no_warning": {
     "message": "下載大量檔案時不再提示"
@@ -892,12 +880,6 @@
   },
   "settings_variables_hint": {
     "message": "變數：{domain}、{index}、{original}、{format}、{width}、{height}"
-  },
-  "settings_width_gte": {
-    "message": "寬度 ≥"
-  },
-  "settings_width_lte": {
-    "message": "寬度 ≤"
   },
   "size_all": {
     "message": "全部"
@@ -2022,8 +2004,5 @@
   },
   "first_batch_result_message": {
     "message": "已儲存 {count} 張圖片，用時 {seconds} 秒"
-  },
-  "settings_size_blank_hint": {
-    "message": "留空表示不限"
   }
 }

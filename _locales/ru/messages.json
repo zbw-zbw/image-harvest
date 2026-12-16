@@ -674,12 +674,6 @@
   "settings_filename": {
     "message": "Имя файла:"
   },
-  "settings_height_gte": {
-    "message": "Высота ≥"
-  },
-  "settings_height_lte": {
-    "message": "Высота ≤"
-  },
   "settings_hotkey": {
     "message": "Горячая клавиша:"
   },
@@ -691,12 +685,6 @@
   },
   "settings_live_monitor_desc": {
     "message": "Автоматически обнаруживать новые изображения при изменении содержимого страницы"
-  },
-  "settings_max_size_desc": {
-    "message": "Скрывать изображения больше указанных размеров"
-  },
-  "settings_min_size_desc": {
-    "message": "Скрывать изображения меньше указанных размеров"
   },
   "settings_no_warning": {
     "message": "Не предупреждать при скачивании множества файлов"
@@ -781,12 +769,6 @@
   },
   "settings_variables_hint": {
     "message": "Переменные: {domain}, {index}, {original}, {format}, {width}, {height}"
-  },
-  "settings_width_gte": {
-    "message": "Ширина ≥"
-  },
-  "settings_width_lte": {
-    "message": "Ширина ≤"
   },
   "size_all": {
     "message": "Все"
@@ -1817,8 +1799,5 @@
   },
   "first_batch_result_message": {
     "message": "Сохранено {count} изображений за {seconds} с"
-  },
-  "settings_size_blank_hint": {
-    "message": "Пусто = без ограничения"
   }
 }

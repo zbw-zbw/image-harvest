@@ -6,9 +6,9 @@
 import { hideDownloadDropdown } from './actions';
 import {
   applyFilters,
+  clearCustomSizeInputs,
   clearFileSizeInputs,
   FILESIZE_PRESETS,
-  syncCustomSizeInputsFromSettings,
 } from './filter';
 import { hideScanOverlay, showScanOverlay } from './scan';
 import { closeAllFilterDropdowns } from './settings';
@@ -62,20 +62,10 @@ export function updateFilterButtonLabels(): void {
   // Size button
   const sizeBtn = document.querySelector<HTMLElement>('.filter-btn[data-filter="size"]');
   if (sizeBtn) {
-    // Only show X button when the user has manually changed the custom size
-    // inputs away from the global settings defaults (not absolute 0/Infinity).
-    const settingsMinW = state.appSettings.minWidth ?? 0;
-    const settingsMinH = state.appSettings.minHeight ?? 0;
-    const settingsMaxW = state.appSettings.maxWidth ?? 99999;
-    const settingsMaxH = state.appSettings.maxHeight ?? 99999;
-    const hasCustomMin =
-      state.activeFilters.customMinEnabled !== (settingsMinW > 0 || settingsMinH > 0) ||
-      state.activeFilters.customMinWidth !== settingsMinW ||
-      state.activeFilters.customMinHeight !== settingsMinH;
-    const hasCustomMax =
-      state.activeFilters.customMaxEnabled !== (settingsMaxW > 0 || settingsMaxH > 0) ||
-      state.activeFilters.customMaxWidth !== settingsMaxW ||
-      state.activeFilters.customMaxHeight !== settingsMaxH;
+    // Only show X button when the user has entered a session-local custom
+    // size range (enabled is derived from the inputs, blank/0 = no limit).
+    const hasCustomMin = state.activeFilters.customMinEnabled;
+    const hasCustomMax = state.activeFilters.customMaxEnabled;
     const hasSizeFilter =
       state.activeFilters.size !== 'all' ||
       state.activeFilters.sizeMin > 0 ||
@@ -99,8 +89,8 @@ export function updateFilterButtonLabels(): void {
       state.activeFilters.size = 'all';
       state.activeFilters.sizeMin = 0;
       state.activeFilters.sizeMax = Infinity;
-      // Restore custom size from global settings
-      syncCustomSizeInputsFromSettings();
+      // Clear the session-local custom size range
+      clearCustomSizeInputs();
       document.querySelectorAll('[data-size-filter]').forEach((o) => o.classList.remove('active'));
       const allOpt = document.querySelector('[data-size-filter="all"]');
       if (allOpt) allOpt.classList.add('active');

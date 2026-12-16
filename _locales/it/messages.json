@@ -674,12 +674,6 @@
   "settings_filename": {
     "message": "Nome file:"
   },
-  "settings_height_gte": {
-    "message": "Altezza ≥"
-  },
-  "settings_height_lte": {
-    "message": "Altezza ≤"
-  },
   "settings_hotkey": {
     "message": "Scorciatoia:"
   },
@@ -691,12 +685,6 @@
   },
   "settings_live_monitor_desc": {
     "message": "Rileva automaticamente nuove immagini quando il contenuto della pagina cambia"
-  },
-  "settings_max_size_desc": {
-    "message": "Nascondi le immagini più grandi delle dimensioni specificate"
-  },
-  "settings_min_size_desc": {
-    "message": "Nascondi le immagini più piccole delle dimensioni specificate"
   },
   "settings_no_warning": {
     "message": "Non avvisare quando si scaricano molti file"
@@ -781,12 +769,6 @@
   },
   "settings_variables_hint": {
     "message": "Variabili: {domain}, {index}, {original}, {format}, {width}, {height}"
-  },
-  "settings_width_gte": {
-    "message": "Larghezza ≥"
-  },
-  "settings_width_lte": {
-    "message": "Larghezza ≤"
   },
   "size_all": {
     "message": "Tutti"
@@ -1817,8 +1799,5 @@
   },
   "first_batch_result_message": {
     "message": "{count} immagini salvate in {seconds} s"
-  },
-  "settings_size_blank_hint": {
-    "message": "Lascia vuoto = nessun limite"
   }
 }

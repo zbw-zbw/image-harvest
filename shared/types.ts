@@ -65,10 +65,6 @@ export interface AppSettings {
   convertFormat: 'none' | 'png' | 'jpg' | 'jpeg' | 'webp';
   searchAllFrames: boolean;
   liveMonitoring: boolean;
-  minWidth: number;
-  minHeight: number;
-  maxWidth: number;
-  maxHeight: number;
   noManyFilesWarning: boolean;
 }
 

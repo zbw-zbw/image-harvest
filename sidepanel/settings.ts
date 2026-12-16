@@ -2,7 +2,7 @@
 // (License UI is lazy-loaded from ./license-ui on first Settings open.)
 
 import { DEFAULT_APP_SETTINGS, MESSAGE_TYPES } from '../shared/constants';
-import { applyFilters, renderColorSwatches, syncCustomSizeInputsFromSettings } from './filter';
+import { applyFilters, renderColorSwatches } from './filter';
 import { detectSimilarImages } from './pro-features';
 import { fetchImages, processImageExtras } from './scan';
 import { state } from './state';
@@ -134,22 +134,6 @@ export function showSettings(): void {
       })
     );
   }
-  setInput(
-    'setting-min-width',
-    String((state.appSettings.minWidth as number | undefined) ?? DEFAULT_APP_SETTINGS.minWidth)
-  );
-  setInput(
-    'setting-min-height',
-    String((state.appSettings.minHeight as number | undefined) ?? DEFAULT_APP_SETTINGS.minHeight)
-  );
-  setInput(
-    'setting-max-width',
-    String((state.appSettings.maxWidth as number | undefined) ?? DEFAULT_APP_SETTINGS.maxWidth)
-  );
-  setInput(
-    'setting-max-height',
-    String((state.appSettings.maxHeight as number | undefined) ?? DEFAULT_APP_SETTINGS.maxHeight)
-  );
   setToggle('setting-no-warning', !!state.appSettings.noManyFilesWarning);
   // Telemetry: the checkbox reflects what the SDK will actually do — the
   // Firefox data-collection grant AND the stored flag must both allow it.
@@ -194,22 +178,6 @@ export async function saveSettings(): Promise<void> {
     | 'webp';
   state.appSettings.searchAllFrames = getToggle('setting-all-frames');
   state.appSettings.liveMonitoring = getToggle('setting-live-monitor');
-  const parsedMinWidth = parseInt(getInput('setting-min-width'));
-  state.appSettings.minWidth = isNaN(parsedMinWidth)
-    ? DEFAULT_APP_SETTINGS.minWidth
-    : parsedMinWidth;
-  const parsedMinHeight = parseInt(getInput('setting-min-height'));
-  state.appSettings.minHeight = isNaN(parsedMinHeight)
-    ? DEFAULT_APP_SETTINGS.minHeight
-    : parsedMinHeight;
-  const parsedMaxWidth = parseInt(getInput('setting-max-width'));
-  state.appSettings.maxWidth = isNaN(parsedMaxWidth)
-    ? DEFAULT_APP_SETTINGS.maxWidth
-    : parsedMaxWidth;
-  const parsedMaxHeight = parseInt(getInput('setting-max-height'));
-  state.appSettings.maxHeight = isNaN(parsedMaxHeight)
-    ? DEFAULT_APP_SETTINGS.maxHeight
-    : parsedMaxHeight;
   state.appSettings.noManyFilesWarning = getToggle('setting-no-warning');
   // Telemetry: NOT part of Save. The #setting-telemetry checkbox commits on
   // change (init.ts) so that saving an unrelated setting can never mute an
@@ -240,7 +208,6 @@ export async function saveSettings(): Promise<void> {
     // Skip applyFilters while a scan is in progress — allImages is still empty
     // and rendering would flash "No images found". The ongoing fetchImages()
     // will call applyFilters() automatically when it completes.
-    syncCustomSizeInputsFromSettings();
     if (!state.isFetching) {
       applyFilters();
     }

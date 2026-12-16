@@ -442,42 +442,6 @@ export function applyCustomSizeInputs(): void {
   applyFilters();
 }
 
-/**
- * Initialise the runtime (session-local) custom size filter from the
- * persisted global settings, and populate the toolbar input fields.
- *
- * Called once during init() and again after the user saves settings so
- * that any global changes are immediately reflected in the toolbar.
- * Toolbar edits only modify activeFilters.custom* (see
- * applyCustomSizeInputs) and are discarded when the panel closes.
- */
-export function syncCustomSizeInputsFromSettings(): void {
-  const minWInput = document.getElementById('filter-min-width') as HTMLInputElement | null;
-  const minHInput = document.getElementById('filter-min-height') as HTMLInputElement | null;
-  const maxWInput = document.getElementById('filter-max-width') as HTMLInputElement | null;
-  const maxHInput = document.getElementById('filter-max-height') as HTMLInputElement | null;
-
-  // ── 1. Copy global settings → runtime locals ──────────────────────────
-  // Enabled is derived from the numbers (0/blank = no limit); the custom-size
-  // section is always visible — there is no on/off toggle anymore.
-  const minW = state.appSettings.minWidth ?? 0;
-  const minH = state.appSettings.minHeight ?? 0;
-  const maxW = state.appSettings.maxWidth ?? 8000;
-  const maxH = state.appSettings.maxHeight ?? 8000;
-  state.activeFilters.customMinEnabled = minW > 0 || minH > 0;
-  state.activeFilters.customMinWidth = minW;
-  state.activeFilters.customMinHeight = minH;
-  state.activeFilters.customMaxEnabled = maxW > 0 || maxH > 0;
-  state.activeFilters.customMaxWidth = maxW;
-  state.activeFilters.customMaxHeight = maxH;
-
-  // ── 2. Populate input fields from global values ───────────────────────
-  if (minWInput) minWInput.value = minW > 0 ? String(minW) : '';
-  if (minHInput) minHInput.value = minH > 0 ? String(minH) : '';
-  if (maxWInput) maxWInput.value = maxW > 0 && maxW < Infinity ? String(maxW) : '';
-  if (maxHInput) maxHInput.value = maxH > 0 && maxH < Infinity ? String(maxH) : '';
-}
-
 export function resetAllFilters(): void {
   // Preserve showVisibleOnly across resets — it is a persistent user preference
   // stored in chrome.storage, not a transient filter like size/type/layout.
@@ -490,14 +454,12 @@ export function resetAllFilters(): void {
     layout: 'all',
     urlKeyword: '',
     color: null,
-    customMinEnabled:
-      (state.appSettings.minWidth ?? 0) > 0 || (state.appSettings.minHeight ?? 0) > 0,
-    customMinWidth: state.appSettings.minWidth ?? 0,
-    customMinHeight: state.appSettings.minHeight ?? 0,
-    customMaxEnabled:
-      (state.appSettings.maxWidth ?? 8000) > 0 || (state.appSettings.maxHeight ?? 8000) > 0,
-    customMaxWidth: state.appSettings.maxWidth ?? 8000,
-    customMaxHeight: state.appSettings.maxHeight ?? 8000,
+    customMinEnabled: false,
+    customMinWidth: 0,
+    customMinHeight: 0,
+    customMaxEnabled: false,
+    customMaxWidth: Infinity,
+    customMaxHeight: Infinity,
     fileSizeEnabled: false,
     minFileSizeKB: 0,
     maxFileSizeKB: Infinity,
@@ -512,7 +474,7 @@ export function resetAllFilters(): void {
   if (fsMax) fsMax.value = '';
   document.querySelectorAll('[data-filesize-filter]').forEach((o) => o.classList.remove('active'));
   document.querySelector('[data-filesize-filter="all"]')?.classList.add('active');
-  syncCustomSizeInputsFromSettings();
+  clearCustomSizeInputs();
   document.querySelectorAll<HTMLInputElement>('.type-checkbox').forEach((cb) => {
     cb.checked = true;
   });

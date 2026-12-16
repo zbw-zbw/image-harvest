@@ -205,22 +205,19 @@ export async function clearTabImageCache(tabId: number): Promise<boolean> {
 
 // ── App Settings ─────────────────────────────────────────────────────────────
 
-// The specifyDownload / enableMinSize / enableMaxSize toggles were removed:
-// size inputs are always visible and blank means "no limit". A stored disabled
-// toggle must void its numbers so they don't suddenly start filtering.
+// The specifyDownload / enableMinSize / enableMaxSize toggles and the global
+// min/max size defaults were removed: size filtering lives only in the
+// toolbar (session-local, blank = no limit). Drop the legacy keys so stored
+// numbers cannot keep filtering invisibly after the upgrade.
 export function migrateAppSettings(stored: Record<string, unknown>): Partial<AppSettings> {
   const migrated = { ...stored };
-  if (migrated.enableMinSize === false) {
-    migrated.minWidth = 0;
-    migrated.minHeight = 0;
-  }
-  if (migrated.enableMaxSize === false) {
-    migrated.maxWidth = DEFAULT_APP_SETTINGS.maxWidth;
-    migrated.maxHeight = DEFAULT_APP_SETTINGS.maxHeight;
-  }
   delete migrated.specifyDownload;
   delete migrated.enableMinSize;
   delete migrated.enableMaxSize;
+  delete migrated.minWidth;
+  delete migrated.minHeight;
+  delete migrated.maxWidth;
+  delete migrated.maxHeight;
   return migrated as Partial<AppSettings>;
 }
 

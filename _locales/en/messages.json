@@ -1117,12 +1117,6 @@
   "settings_live_monitor_desc": {
     "message": "Automatically detect new images as the page content changes"
   },
-  "settings_max_size_desc": {
-    "message": "Hide images larger than the specified dimensions"
-  },
-  "settings_min_size_desc": {
-    "message": "Hide images smaller than the specified dimensions"
-  },
   "settings_no_warning_desc": {
     "message": "Skip the confirmation dialog when downloading many files"
   },
@@ -1164,18 +1158,6 @@
   },
   "license_placeholder": {
     "message": "Enter license key"
-  },
-  "settings_height_gte": {
-    "message": "Height ≥"
-  },
-  "settings_height_lte": {
-    "message": "Height ≤"
-  },
-  "settings_width_gte": {
-    "message": "Width ≥"
-  },
-  "settings_width_lte": {
-    "message": "Width ≤"
   },
   "toast_pro_activated": {
     "message": "Pro activated successfully!"
@@ -2038,8 +2020,5 @@
   },
   "first_batch_result_message": {
     "message": "Saved {count} images in {seconds}s"
-  },
-  "settings_size_blank_hint": {
-    "message": "Leave blank for no limit"
   }
 }

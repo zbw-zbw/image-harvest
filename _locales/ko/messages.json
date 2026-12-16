@@ -1106,12 +1106,6 @@
   "settings_live_monitor_desc": {
     "message": "페이지 내용이 변경되면 새 이미지를 자동으로 감지"
   },
-  "settings_max_size_desc": {
-    "message": "지정된 크기보다 큰 이미지 숨기기"
-  },
-  "settings_min_size_desc": {
-    "message": "지정된 크기보다 작은 이미지 숨기기"
-  },
   "settings_no_warning_desc": {
     "message": "다수 파일 다운로드 시 확인 대화상자 건너뛰기"
   },
@@ -1153,18 +1147,6 @@
   },
   "license_placeholder": {
     "message": "라이선스 키 입력"
-  },
-  "settings_height_gte": {
-    "message": "높이 ≥"
-  },
-  "settings_height_lte": {
-    "message": "높이 ≤"
-  },
-  "settings_width_gte": {
-    "message": "너비 ≥"
-  },
-  "settings_width_lte": {
-    "message": "너비 ≤"
   },
   "toast_pro_activated": {
     "message": "Pro가 성공적으로 활성화되었습니다!"
@@ -2024,8 +2006,5 @@
   },
   "first_batch_result_message": {
     "message": "{count}개 이미지를 {seconds}초 만에 저장했습니다"
-  },
-  "settings_size_blank_hint": {
-    "message": "비워 두면 제한 없음"
   }
 }

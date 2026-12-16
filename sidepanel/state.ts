@@ -27,10 +27,8 @@ export interface ActiveFilters {
   color: string | null;
 
   // ── Runtime (session-local) custom size filter ──────────────────────────
-  // These are initialised from appSettings on every panel open via
-  // syncCustomSizeInputsFromSettings(). Toolbar size-input edits only
-  // mutate these fields — they never touch appSettings or chrome.storage,
-  // so the global defaults stay intact for the next session.
+  // Toolbar size-input edits only mutate these fields (blank/0 = no limit);
+  // nothing persists them — there is no global size default anymore.
   customMinEnabled: boolean;
   customMinWidth: number;
   customMinHeight: number;
@@ -168,11 +166,7 @@ export interface ElementsMap {
   settingConvert: HTMLElement | null;
   settingAllFrames: HTMLElement | null;
   settingLiveMonitor: HTMLElement | null;
-  settingMinWidth: HTMLElement | null;
-  settingMinHeight: HTMLElement | null;
   settingTelemetry: HTMLElement | null;
-  settingMaxWidth: HTMLElement | null;
-  settingMaxHeight: HTMLElement | null;
   settingSimilarDetection: HTMLElement | null;
   settingColorExtract: HTMLElement | null;
   settingNoWarning: HTMLElement | null;
@@ -597,13 +591,13 @@ function createInitialState(): SidepanelState {
       layout: 'all',
       urlKeyword: '',
       color: null,
-      // Runtime custom size — initialised from appSettings each session
-      customMinEnabled: true,
+      // Runtime custom size — session-local, blank = no limit
+      customMinEnabled: false,
       customMinWidth: 0,
       customMinHeight: 0,
-      customMaxEnabled: true,
-      customMaxWidth: 99999,
-      customMaxHeight: 99999,
+      customMaxEnabled: false,
+      customMaxWidth: Infinity,
+      customMaxHeight: Infinity,
       fileSizeEnabled: false,
       fileSizePreset: 'all',
       minFileSizeKB: 0,

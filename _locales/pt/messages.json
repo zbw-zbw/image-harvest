@@ -674,12 +674,6 @@
   "settings_filename": {
     "message": "Nome do arquivo:"
   },
-  "settings_height_gte": {
-    "message": "Altura ≥"
-  },
-  "settings_height_lte": {
-    "message": "Altura ≤"
-  },
   "settings_hotkey": {
     "message": "Atalho de teclado:"
   },
@@ -691,12 +685,6 @@
   },
   "settings_live_monitor_desc": {
     "message": "Detectar automaticamente novas imagens quando o conteúdo da página muda"
-  },
-  "settings_max_size_desc": {
-    "message": "Ocultar imagens maiores que as dimensões especificadas"
-  },
-  "settings_min_size_desc": {
-    "message": "Ocultar imagens menores que as dimensões especificadas"
   },
   "settings_no_warning": {
     "message": "Não avisar ao baixar muitos arquivos"
@@ -781,12 +769,6 @@
   },
   "settings_variables_hint": {
     "message": "Variáveis: {domain}, {index}, {original}, {format}, {width}, {height}"
-  },
-  "settings_width_gte": {
-    "message": "Largura ≥"
-  },
-  "settings_width_lte": {
-    "message": "Largura ≤"
   },
   "size_all": {
     "message": "Todos"
@@ -1817,8 +1799,5 @@
   },
   "first_batch_result_message": {
     "message": "{count} imagens guardadas em {seconds} s"
-  },
-  "settings_size_blank_hint": {
-    "message": "Deixe em branco = sem limite"
   }
 }

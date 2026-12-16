@@ -10,9 +10,8 @@
 //   - colorDistance: euclidean distance in RGB space, hex parse contract
 //   - filterBySettingsMinSize/MaxSize: enable* gate + width/height bounds,
 //     undefined bound defaults (min→0, max→Infinity)
-//   - clearCustomSizeInputs / applyCustomSizeInputs /
-//     syncCustomSizeInputsFromSettings: the 4-input DOM <-> appSettings
-//     round-trip used by the Settings modal.
+//   - clearCustomSizeInputs / applyCustomSizeInputs: the session-local
+//     4-input DOM round-trip (blank/0 = no limit, nothing persisted).
 //
 // Skipped on purpose:
 //   - applyFilters / sortImages / renderColorSwatches (DOM-dependent —
@@ -59,7 +58,6 @@ import {
   filterByUrl,
   renderColorSwatches,
   sortImages,
-  syncCustomSizeInputsFromSettings,
 } from '../sidepanel/filter';
 import { state, store } from '../sidepanel/state';
 import { updateFilterButtonLabels } from '../sidepanel/ui';
@@ -473,77 +471,6 @@ describe('applyCustomSizeInputs', () => {
     expect(updateFilterButtonLabels).toHaveBeenCalledTimes(1);
     // Source no longer persists to chrome.storage — only session-local
     // activeFilters are updated.
-  });
-});
-
-describe('syncCustomSizeInputsFromSettings', () => {
-  beforeEach(() => {
-    document.body.innerHTML = '';
-  });
-
-  it('copies settings numbers into inputs and derives enabled from them', () => {
-    const { minW, minH, maxW, maxH } = mountSizeInputs();
-    state.appSettings = {
-      ...state.appSettings,
-      minWidth: 300,
-      minHeight: 400,
-      maxWidth: 2000,
-      maxHeight: 1500,
-    };
-    syncCustomSizeInputsFromSettings();
-    expect(minW.value).toBe('300');
-    expect(minH.value).toBe('400');
-    expect(maxW.value).toBe('2000');
-    expect(maxH.value).toBe('1500');
-    expect(state.activeFilters.customMinEnabled).toBe(true);
-    expect(state.activeFilters.customMaxEnabled).toBe(true);
-  });
-
-  it('zero numbers mean no limit: inputs stay blank and the runtime filter is off', () => {
-    const { minW, minH, maxW, maxH } = mountSizeInputs();
-    state.appSettings = {
-      ...state.appSettings,
-      minWidth: 0,
-      minHeight: 0,
-      maxWidth: 0,
-      maxHeight: 0,
-    };
-    syncCustomSizeInputsFromSettings();
-    expect(minW.value).toBe('');
-    expect(minH.value).toBe('');
-    expect(maxW.value).toBe('');
-    expect(maxH.value).toBe('');
-    expect(state.activeFilters.customMinEnabled).toBe(false);
-    expect(state.activeFilters.customMaxEnabled).toBe(false);
-  });
-
-  it('writes max inputs only when bounded (< Infinity)', () => {
-    // Pin: the < Infinity guard. Chrome.storage may round-trip an
-    // `Infinity` through JSON.stringify which turns it into `null`, so
-    // the caller can't rely on the type here. Writing "Infinity" into
-    // an <input type="number"> would render as empty and surprise the
-    // user; writing nothing leaves the placeholder visible.
-    const { maxW, maxH } = mountSizeInputs();
-    state.appSettings = {
-      ...state.appSettings,
-      maxWidth: 2000,
-      maxHeight: Infinity,
-    };
-    syncCustomSizeInputsFromSettings();
-    expect(maxW.value).toBe('2000');
-    expect(maxH.value).toBe('');
-  });
-
-  it('is a no-op when the inputs are absent (defensive null guards)', () => {
-    document.body.innerHTML = '';
-    state.appSettings = {
-      ...state.appSettings,
-      minWidth: 100,
-      minHeight: 100,
-      maxWidth: 500,
-      maxHeight: 500,
-    };
-    expect(() => syncCustomSizeInputsFromSettings()).not.toThrow();
   });
 });
 

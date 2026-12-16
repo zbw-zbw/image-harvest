@@ -181,7 +181,6 @@ describe('<ProStatusBadge> trial expiry warning', () => {
 vi.mock('../sidepanel/filter', () => ({
   applyFilters: vi.fn(),
   renderColorSwatches: vi.fn(),
-  syncCustomSizeInputsFromSettings: vi.fn(),
 }));
 vi.mock('../sidepanel/pro-features', () => ({
   detectSimilarImages: vi.fn(),

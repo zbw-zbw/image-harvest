@@ -28,7 +28,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../sidepanel/filter', () => ({
   applyFilters: vi.fn(),
   renderColorSwatches: vi.fn(),
-  syncCustomSizeInputsFromSettings: vi.fn(),
 }));
 vi.mock('../sidepanel/pro-features', () => ({
   detectSimilarImages: vi.fn(),
@@ -754,7 +753,7 @@ describe('resetSettings', () => {
     installChromeMock();
   });
 
-  it('resets state.appSettings to documented defaults (all 14 fields)', () => {
+  it('resets state.appSettings to documented defaults (all 10 fields)', () => {
     // Pre-pollute with non-default values
     state.appSettings = {
       useSidePanel: false,
@@ -766,10 +765,6 @@ describe('resetSettings', () => {
       convertFormat: 'webp',
       searchAllFrames: true,
       liveMonitoring: true,
-      minWidth: 999,
-      minHeight: 999,
-      maxWidth: 100,
-      maxHeight: 100,
       noManyFilesWarning: true,
     } as typeof state.appSettings;
 
@@ -785,8 +780,6 @@ describe('resetSettings', () => {
     expect(state.appSettings.convertFormat).toBe('none');
     expect(state.appSettings.searchAllFrames).toBe(true);
     expect(state.appSettings.liveMonitoring).toBe(true);
-    expect(state.appSettings.minWidth).toBe(0);
-    expect(state.appSettings.maxWidth).toBe(99999);
   });
 
   it('shows success toast + opens settings modal (via showSettings)', async () => {
@@ -872,22 +865,18 @@ describe('showSettings', () => {
     );
   });
 
-  it('never hides the download/size sub-panels (parent toggles removed)', () => {
+  it('never hides the download sub-panel (parent toggle removed)', () => {
     document.body.innerHTML = `
       <div id="download-options-inputs"></div>
-      <div id="min-size-inputs"></div>
-      <div id="max-size-inputs"></div>
     `;
 
     showSettings();
 
-    // Pin: the specifyDownload / enableMinSize / enableMaxSize toggles are
-    // gone — the input panels are always visible, blank numbers = no limit.
+    // Pin: the specifyDownload toggle is gone — the input panel is
+    // always visible. Size filtering lives only in the toolbar dropdown.
     expect(document.getElementById('download-options-inputs')!.classList.contains('hidden')).toBe(
       false
     );
-    expect(document.getElementById('min-size-inputs')!.classList.contains('hidden')).toBe(false);
-    expect(document.getElementById('max-size-inputs')!.classList.contains('hidden')).toBe(false);
   });
 });
 
@@ -1249,10 +1238,6 @@ describe('saveSettings', () => {
       <div id="setting-convert-format" data-value="none"></div>
       <input type="checkbox" id="setting-all-frames" ${checked(opts.searchAllFrames)} />
       <input type="checkbox" id="setting-live-monitor" />
-      <input id="setting-min-width" value="50" />
-      <input id="setting-min-height" value="50" />
-      <input id="setting-max-width" value="8000" />
-      <input id="setting-max-height" value="8000" />
       <input type="checkbox" id="setting-no-warning" />
     `;
   }
@@ -1314,18 +1299,6 @@ describe('saveSettings', () => {
 
     await saveSettings();
     expect(state.appSettings.liveMonitoring).toBe(true);
-  });
-
-  it('parseInt fallback: empty min-width input → defaults to 50 (NOT NaN)', async () => {
-    buildSettingsFormDOM({});
-    document.querySelector<HTMLInputElement>('#setting-min-width')!.value = '';
-    document.querySelector<HTMLInputElement>('#setting-max-width')!.value = '';
-
-    await saveSettings();
-    // Pin: parseInt('') is NaN; the fallback uses DEFAULT_APP_SETTINGS
-    // values to protect against silent NaN propagation.
-    expect(state.appSettings.minWidth).toBe(0);
-    expect(state.appSettings.maxWidth).toBe(99999);
   });
 
   it('display mode change: previous=true, new=false → calls switchDisplayMode + NO success toast', async () => {

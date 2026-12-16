@@ -674,12 +674,6 @@
   "settings_filename": {
     "message": "फ़ाइल नाम:"
   },
-  "settings_height_gte": {
-    "message": "ऊंचाई ≥"
-  },
-  "settings_height_lte": {
-    "message": "ऊंचाई ≤"
-  },
   "settings_hotkey": {
     "message": "हॉटकी:"
   },
@@ -691,12 +685,6 @@
   },
   "settings_live_monitor_desc": {
     "message": "पेज सामग्री बदलने पर नई छवियों को स्वचालित रूप से पहचानें"
-  },
-  "settings_max_size_desc": {
-    "message": "निर्दिष्ट आयामों से बड़ी छवियां छिपाएं"
-  },
-  "settings_min_size_desc": {
-    "message": "निर्दिष्ट आयामों से छोटी छवियां छिपाएं"
   },
   "settings_no_warning": {
     "message": "कई फ़ाइलें डाउनलोड करते समय चेतावनी न दें"
@@ -781,12 +769,6 @@
   },
   "settings_variables_hint": {
     "message": "वेरिएबल: {domain}, {index}, {original}, {format}, {width}, {height}"
-  },
-  "settings_width_gte": {
-    "message": "चौड़ाई ≥"
-  },
-  "settings_width_lte": {
-    "message": "चौड़ाई ≤"
   },
   "size_all": {
     "message": "सभी"
@@ -1817,8 +1799,5 @@
   },
   "first_batch_result_message": {
     "message": "{count} इमेज {seconds} सेकंड में सहेजी गईं"
-  },
-  "settings_size_blank_hint": {
-    "message": "सीमा न रखने के लिए खाली छोड़ें"
   }
 }

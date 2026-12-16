@@ -785,12 +785,6 @@
   "settings_filename": {
     "message": "ファイル名:"
   },
-  "settings_height_gte": {
-    "message": "高さ ≥"
-  },
-  "settings_height_lte": {
-    "message": "高さ ≤"
-  },
   "settings_hotkey": {
     "message": "ホットキー："
   },
@@ -802,12 +796,6 @@
   },
   "settings_live_monitor_desc": {
     "message": "ページコンテンツの変更時に新しい画像を自動検出"
-  },
-  "settings_max_size_desc": {
-    "message": "指定サイズより大きい画像を非表示"
-  },
-  "settings_min_size_desc": {
-    "message": "指定サイズより小さい画像を非表示"
   },
   "settings_no_warning": {
     "message": "大量ダウンロード時に警告しない"
@@ -892,12 +880,6 @@
   },
   "settings_variables_hint": {
     "message": "変数: {domain}, {index}, {original}, {format}, {width}, {height}"
-  },
-  "settings_width_gte": {
-    "message": "幅 ≥"
-  },
-  "settings_width_lte": {
-    "message": "幅 ≤"
   },
   "size_all": {
     "message": "すべて"
@@ -2022,8 +2004,5 @@
   },
   "first_batch_result_message": {
     "message": "{count} 枚の画像を {seconds} 秒で保存しました"
-  },
-  "settings_size_blank_hint": {
-    "message": "空欄の場合は制限なし"
   }
 }

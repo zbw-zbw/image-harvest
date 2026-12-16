@@ -44,7 +44,6 @@ vi.mock('../sidepanel/filter', () => ({
   applyFileSizePreset: vi.fn(),
   applyFilters: vi.fn(),
   clearCustomSizeInputs: vi.fn(),
-  syncCustomSizeInputsFromSettings: vi.fn(),
 }));
 
 // v1.2 filter_applied telemetry assertions spy on this mock.

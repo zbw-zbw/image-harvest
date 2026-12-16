@@ -1061,12 +1061,6 @@
   "settings_live_monitor_desc": {
     "message": "页面内容变化时自动检测新图片"
   },
-  "settings_max_size_desc": {
-    "message": "过滤大于指定尺寸的图片"
-  },
-  "settings_min_size_desc": {
-    "message": "过滤小于指定尺寸的图片"
-  },
   "settings_no_warning_desc": {
     "message": "下载多文件时跳过确认对话框"
   },
@@ -1108,18 +1102,6 @@
   },
   "license_placeholder": {
     "message": "输入许可证密钥"
-  },
-  "settings_height_gte": {
-    "message": "高度 ≥"
-  },
-  "settings_height_lte": {
-    "message": "高度 ≤"
-  },
-  "settings_width_gte": {
-    "message": "宽度 ≥"
-  },
-  "settings_width_lte": {
-    "message": "宽度 ≤"
   },
   "toast_pro_activated": {
     "message": "Pro 激活成功！"
@@ -2022,8 +2004,5 @@
   },
   "first_batch_result_message": {
     "message": "已保存 {count} 张图片，用时 {seconds} 秒"
-  },
-  "settings_size_blank_hint": {
-    "message": "留空表示不限"
   }
 }

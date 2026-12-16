@@ -33,7 +33,6 @@ import {
   clearCustomSizeInputs,
   refreshVisibility,
   resetAllFilters,
-  syncCustomSizeInputsFromSettings,
 } from './filter';
 import { mountPreactComponents } from './components/mount';
 import { maybeShowTrialRecap } from './trial-recap-ui';
@@ -256,7 +255,6 @@ async function init(): Promise<void> {
   updateLiveIndicator();
 
   bindEvents();
-  syncCustomSizeInputsFromSettings();
   // Fire-and-forget: Pro visibility check involves a VALIDATE_LICENSE
   // round-trip to the background SW (~1-1.5s). It only sets state.isProUser
   // and toggles UI badges — none of which blocks image scanning. Running it
@@ -554,10 +552,6 @@ function cacheElements(): void {
     'live-indicator',
     'setting-all-frames',
     'setting-live-monitor',
-    'setting-min-width',
-    'setting-min-height',
-    'setting-max-width',
-    'setting-max-height',
     'setting-no-warning',
     'setting-telemetry',
     'download-count',

@@ -126,13 +126,14 @@ describe('app settings', () => {
     expect(after).toEqual(DEFAULT_APP_SETTINGS);
   });
 
-  it('migrates legacy disabled size toggles: stored numbers are voided, flags dropped', async () => {
-    // Pin: a user who turned the old toggles OFF must not have their stored
-    // numbers suddenly start filtering once the toggles are removed.
+  it('drops all 7 legacy size keys so stored numbers cannot keep filtering invisibly', async () => {
+    // Pin: size filtering now lives only in the toolbar (session-local).
+    // Any legacy toggle flag or global size number left in storage must be
+    // voided on read, regardless of whether the old toggles were on or off.
     const legacy = {
       ...DEFAULT_APP_SETTINGS,
       specifyDownload: false,
-      enableMinSize: false,
+      enableMinSize: true,
       minWidth: 300,
       minHeight: 400,
       enableMaxSize: false,
@@ -141,27 +142,18 @@ describe('app settings', () => {
     } as unknown as typeof DEFAULT_APP_SETTINGS;
     await saveAppSettings(legacy);
     const loaded = await getAppSettings();
-    expect(loaded.minWidth).toBe(0);
-    expect(loaded.minHeight).toBe(0);
-    expect(loaded.maxWidth).toBe(DEFAULT_APP_SETTINGS.maxWidth);
-    expect(loaded.maxHeight).toBe(DEFAULT_APP_SETTINGS.maxHeight);
-    expect(loaded).not.toHaveProperty('specifyDownload');
-    expect(loaded).not.toHaveProperty('enableMinSize');
-    expect(loaded).not.toHaveProperty('enableMaxSize');
-  });
-
-  it('keeps stored size numbers when the legacy toggles were on', async () => {
-    const legacy = {
-      ...DEFAULT_APP_SETTINGS,
-      enableMinSize: true,
-      minWidth: 300,
-      minHeight: 400,
-    } as unknown as typeof DEFAULT_APP_SETTINGS;
-    await saveAppSettings(legacy);
-    const loaded = await getAppSettings();
-    expect(loaded.minWidth).toBe(300);
-    expect(loaded.minHeight).toBe(400);
-    expect(loaded).not.toHaveProperty('enableMinSize');
+    for (const key of [
+      'specifyDownload',
+      'enableMinSize',
+      'enableMaxSize',
+      'minWidth',
+      'minHeight',
+      'maxWidth',
+      'maxHeight',
+    ]) {
+      expect(loaded).not.toHaveProperty(key);
+    }
+    expect(loaded).toEqual(DEFAULT_APP_SETTINGS);
   });
 });
 

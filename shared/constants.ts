@@ -552,9 +552,5 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   convertFormat: 'none',
   searchAllFrames: true,
   liveMonitoring: true,
-  minWidth: 0,
-  minHeight: 0,
-  maxWidth: 99999,
-  maxHeight: 99999,
   noManyFilesWarning: false,
 };

@@ -822,10 +822,9 @@ describe('updateFilterButtonLabels', () => {
 
   it('labels "Size" + inactive when size filter is "all" + no min/max', async () => {
     const { updateFilterButtonLabels } = await import('../sidepanel/ui');
-    // customMinEnabled / customMaxEnabled must match the values derived from
-    // the appSettings defaults (min 0/0 → off, max 99999/99999 → on) so the X
-    // button logic correctly treats this as "unchanged from defaults → no
-    // clear button".
+    // customMinEnabled / customMaxEnabled must both be false (the session
+    // starts with no custom range) so the X button logic correctly treats
+    // this as "no filter → no clear button".
     state.activeFilters = {
       ...state.activeFilters,
       size: 'all',
@@ -834,9 +833,9 @@ describe('updateFilterButtonLabels', () => {
       customMinEnabled: false,
       customMinWidth: 0,
       customMinHeight: 0,
-      customMaxEnabled: true,
-      customMaxWidth: 99999,
-      customMaxHeight: 99999,
+      customMaxEnabled: false,
+      customMaxWidth: Infinity,
+      customMaxHeight: Infinity,
     };
     updateFilterButtonLabels();
     const btn = document.querySelector<HTMLElement>('.filter-btn[data-filter="size"]')!;
