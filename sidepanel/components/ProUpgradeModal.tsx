@@ -36,7 +36,12 @@ import { track, flushNow } from '../../shared/telemetry';
 import { EVENTS } from '../../shared/telemetry-events';
 import { getProUpsellBucket, type AbBucket } from '../../shared/ab-experiment';
 import { getState as getPaywallState, markResolved } from '../../shared/paywall-state';
-import { pricingPageUrl, MESSAGE_TYPES, getFreeLimits } from '../../shared/constants';
+import {
+  pricingPageUrl,
+  MESSAGE_TYPES,
+  getFreeLimits,
+  getProAiQuotaLimit,
+} from '../../shared/constants';
 import { getFeatureCopySynchronous, interpolateFeatureDesc } from '../../shared/remote-config';
 import { getLocale } from '../../shared/i18n';
 import { showToast } from '../ui';
@@ -660,12 +665,7 @@ function ProFeatureCompareList() {
     maxMonthlyFormatConvert: limits.MAX_MONTHLY_FORMAT_CONVERT,
     maxMonthlyLiveMonitor: limits.MAX_MONTHLY_LIVE_MONITOR,
     maxMonthlyBatchHighlight: limits.MAX_MONTHLY_BATCH_HIGHLIGHT,
-    proAiMonthlyQuota: (() => {
-      const remote = (globalThis as Record<string, unknown>).__remoteConfig as
-        | Record<string, unknown>
-        | undefined;
-      return typeof remote?.proAiMonthlyQuota === 'number' ? remote.proAiMonthlyQuota : 100;
-    })(),
+    proAiMonthlyQuota: getProAiQuotaLimit(),
   };
 
   // If remote copy is available, build cards dynamically

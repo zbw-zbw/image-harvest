@@ -65,6 +65,7 @@ import {
   updateLiveIndicator,
 } from './settings';
 import { clearTabImageCache } from '../shared/storage';
+import { getRemoteConfig } from '../shared/remote-config';
 import { elements, state } from './state';
 import {
   applyTranslations,
@@ -254,6 +255,13 @@ async function init(): Promise<void> {
   }
   updateLiveIndicator();
 
+  // globalThis is per-JS-context: the SW's remote-config sync never reaches
+  // this sidepanel/popup context. Hydrate from the SW-written storage cache
+  // so getFreeLimits()/getProAiQuotaLimit()/feature copy read live backend
+  // values instead of the shipped fallbacks (Pro AI quota showed 100 while
+  // the backend served 500).
+  const remoteConfigReady = getRemoteConfig();
+
   bindEvents();
   // Fire-and-forget: Pro visibility check involves a VALIDATE_LICENSE
   // round-trip to the background SW (~1-1.5s). It only sets state.isProUser
@@ -281,12 +289,13 @@ async function init(): Promise<void> {
   // Start AI quota load early (in parallel with scan) so the badge is ready
   // by the time image cards render and the user can click AI Tag.
   const quotaPromise = proVisibilityPromise.then(async () => {
+    // Free users also see the Pro column in the settings quota table, so the
+    // limit is set for both plans — after remote-config hydration lands.
+    await remoteConfigReady;
+    const { getProAiQuotaLimit } = await import('../shared/constants');
+    state.aiQuotaLimit = getProAiQuotaLimit();
     if (state.isProUser) {
-      const [{ getRemainingQuota }, { getProAiQuotaLimit }] = await Promise.all([
-        import('../shared/ai-quota'),
-        import('../shared/constants'),
-      ]);
-      state.aiQuotaLimit = getProAiQuotaLimit();
+      const { getRemainingQuota } = await import('../shared/ai-quota');
       state.aiQuotaRemaining = await getRemainingQuota();
     }
   });

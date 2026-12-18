@@ -13,7 +13,11 @@
 
 import type { AppSettings, FilterConfig, ImageItem } from '../shared/types';
 import type { ProFeatureKey } from '../shared/trial-pro-usage';
-import { DEFAULT_APP_SETTINGS, DEFAULT_FILTER_CONFIG } from '../shared/constants';
+import {
+  DEFAULT_APP_SETTINGS,
+  DEFAULT_FILTER_CONFIG,
+  AI_QUOTA_LIMIT_FALLBACK,
+} from '../shared/constants';
 
 // ── Filter UI state ─────────────────────────────────────────────────────────
 export interface ActiveFilters {
@@ -650,7 +654,7 @@ function createInitialState(): SidepanelState {
     deepScanQuota: null,
 
     aiQuotaRemaining: 100,
-    aiQuotaLimit: 100,
+    aiQuotaLimit: AI_QUOTA_LIMIT_FALLBACK,
 
     uiScreen: 'images',
     errorInfo: null,
