@@ -98,13 +98,11 @@
 
 ---
 
-## 🆕 What's New (v1.2.24)
+## 🆕 What's New (v1.2.25)
 
 > The fast-changing summary that lives at the top so you don't have to scroll to [CHANGELOG.md](./CHANGELOG.md).
 
-- 🐛 **List view spacing fixed for large scans.** Cards no longer stick together when a page yields 500+ images — spacing stays consistent at any count.
-- 🔄 **Size filtering lives entirely in the toolbar.** Custom min/max inputs are always visible in the Size dropdown (blank = no limit); Settings no longer carry a global size default, and old saved defaults are cleared on upgrade.
-- 🗑️ **Three redundant Settings toggles removed.** Download options are always editable in Settings; size inputs live in the toolbar. Fewer clicks, same capabilities.
+- 🐛 **Correct Pro AI tagging quota.** The upgrade dialog and Settings now show the live Pro allowance (500 tags/month) instead of a stale 100/month fallback in the side panel and popup.
 
 ---
 

@@ -64,6 +64,16 @@ HOW TO ADD A NEW RELEASE ENTRY
 
 ---
 
+## [1.2.25] — 2026-12-21
+
+### 🐛 Fixed
+
+- **Correct Pro AI tagging quota in the upgrade dialog & Settings.** The
+  side panel and popup showed a stale fallback of 100 tags/month; they now
+  display the live Pro allowance (500/month) from remote config.
+
+---
+
 ## [1.2.24] — 2026-12-16
 
 ### 🐛 Fixed
