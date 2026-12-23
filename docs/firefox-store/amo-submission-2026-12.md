@@ -172,6 +172,8 @@ zip -qr <repo>/image-harvest-src-v1.2.20.zip image-harvest-v1.2.20
 | 2026-12-07 | 1.2.20 | Listed | 等待审核         | 首个提交版本：遥测开关 + Firefox 授权申请 + 披露修正；源码包 `image-harvest-src-v1.2.20.zip` 已传，**截图待上传**；slug 拟 `image-harvest-batch-image-downloader`（实际分配 `image-harvest`） |
 | 2026-12-15 | 1.2.21 | Listed | 被 1.2.22 取代   | 同日提审，线上已被 1.2.22 取代                                                                                                                                                                |
 | 2026-12-15 | 1.2.22 | Listed | 已上架（public） | 2026-12-16 API 实测：current_version 1.2.22，file created 2026-12-15 19:23（UTC+8），ADU 1 / 0 评分；公开页 `https://addons.mozilla.org/firefox/addon/image-harvest/`                         |
+| 2026-12-16 | 1.2.24 | Listed | 已上架（public） | 2026-12-17 回填：用户告知审核通过 + API 实测 current_version 1.2.24 / public（详见 `docs/edge-store/submission-checklist.md` 提交记录）；1.2.23 未单独提交，被 1.2.24 取代                    |
+| 2026-12-21 | 1.2.25 | Listed | 已上架（public） | 2026-12-23 API 实测：current_version 1.2.25，file created 2026-12-21 13:52（UTC+8），ADU 1；Pro AI 额度显示修复版，当日提审当日过审                                                           |
 
 ---
 
