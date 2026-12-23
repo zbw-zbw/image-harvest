@@ -593,7 +593,7 @@ computed gates: 1/3 measured, 1 pass · 加第四个门槛失败 → 四个门�
 
 1 < 2，直接落在「不推广」端，不进灰区、不四舍五入。W5-W8 全部投在回访者减负与单次工具的商业化上：
 
-1. 结账页本身是最大流失点（21 笔 Creem 弃单里 18 笔未提交支付）。Creem 分支返回不弹救援的代码缺陷已于 12-09 修复并上线，观察 `checkout_cancelled.source=tab_return` 一周（owner 探针的 4 笔会话需折算）。
+1. 结账页本身是最大流失点（21 笔 Creem 弃单里 18 笔未提交支付）。Creem 分支返回不弹救援的代码缺陷已于 12-09 修复并上线，观察 `checkout_cancelled.source=tab_return` 一周（owner 探针的 4 笔会话需折算）。**12-23 观察回读（12-09 起 14 天，遥测实查）**：`checkout_cancelled` 共 4 笔全 lifetime——12-09 tab_return ×2（同实例一分钟内，修复验证探针）；12-13 真实买家（PE）15:42 tab_return + 15:45 return_visit 各 1 笔，15:46 成交。救援卡在 Creem 分支确认生效，且修复后唯一真实买家走通「弃单 → 救援 ×2 → 成交」全路径（n=1 不下转化率结论，机制验证通过）。
 2. 评分漏斗 `up → rate` 20.0%（2 / 10，90 天窗口）低于 ≥25%，是主线 A 的下一个杠杆。
 3. 不新增任何分发动作：X / Reddit 的 build in public 不启动。
 
