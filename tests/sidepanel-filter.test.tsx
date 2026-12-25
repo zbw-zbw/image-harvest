@@ -57,8 +57,10 @@ import {
   filterByType,
   filterByUrl,
   renderColorSwatches,
+  refreshVisibility,
   sortImages,
 } from '../sidepanel/filter';
+import { MESSAGE_TYPES } from '../shared/constants';
 import { state, store } from '../sidepanel/state';
 import { updateFilterButtonLabels } from '../sidepanel/ui';
 import type { ImageItem } from '../shared/types';
@@ -869,5 +871,56 @@ describe('filterByFileSize', () => {
     expect(filterByFileSize(makeImg({ estimatedSize: 30720 }))).toBe(true);
     // 60 KB = 61440 bytes → above tiny range
     expect(filterByFileSize(makeImg({ estimatedSize: 61440 }))).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// refreshVisibility — which items get sent for re-check
+// ─────────────────────────────────────────────────────────────────────
+describe('refreshVisibility', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sends only main-frame http items and writes the map back by url', async () => {
+    const sendMessage = vi.fn().mockResolvedValue({
+      success: true,
+      visibilityMap: { 'https://example.com/a.jpg': false, 'https://example.com/b.jpg': true },
+    });
+    vi.stubGlobal('chrome', { runtime: { sendMessage } });
+    state.allImages = [
+      makeImg({ id: 'a', url: 'https://example.com/a.jpg', visible: true }),
+      makeImg({ id: 'b', url: 'https://example.com/b.jpg', visible: false }),
+      makeImg({ id: 'data', url: 'data:image/png;base64,AAAA' }),
+      // Sub-frame item: no element in the main frame → must keep its verdict.
+      makeImg({ id: 'frame', url: 'https://example.com/frame.jpg', fromFrame: true }),
+      makeImg({ id: 'link', url: 'https://example.com/full.jpg', type: 'link-image' }),
+    ];
+
+    await refreshVisibility();
+
+    expect(sendMessage).toHaveBeenCalledWith({
+      type: MESSAGE_TYPES.CHECK_VISIBILITY,
+      imageUrls: ['https://example.com/a.jpg', 'https://example.com/b.jpg'],
+      tabId: state.currentTabId,
+    });
+    expect(state.allImages.map((i) => [i.id, i.visible])).toEqual([
+      ['a', false],
+      ['b', true],
+      ['data', true],
+      ['frame', true],
+      ['link', true],
+    ]);
+  });
+
+  it('keeps the scan-time snapshot when the content script is unreachable', async () => {
+    vi.stubGlobal('chrome', {
+      runtime: { sendMessage: vi.fn().mockRejectedValue(new Error('tab closed')) },
+    });
+    state.allImages = [makeImg({ id: 'a', url: 'https://example.com/a.jpg', visible: true })];
+
+    await expect(refreshVisibility()).resolves.toBeUndefined();
+
+    expect(state.allImages[0].visible).toBe(true);
   });
 });

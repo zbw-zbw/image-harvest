@@ -1031,6 +1031,22 @@ function buildImageElementIndex(): Map<string, Element[]> {
 }
 
 /**
+ * Locate `url` via `findImageElement` and accept it only if both the element
+ * and every <iframe> hosting it are accessible without interaction.
+ */
+function findInEmbeddedDocument(url: string): Element | null {
+  const element = findImageElement(url);
+  if (!element || !isElementAccessibleWithoutInteraction(element)) return null;
+  let doc: Document | null = element.ownerDocument;
+  while (doc && doc !== document) {
+    const frame = doc.defaultView?.frameElement as HTMLElement | null;
+    if (!frame || !isElementAccessibleWithoutInteraction(frame)) return null;
+    doc = frame.ownerDocument;
+  }
+  return element;
+}
+
+/**
  * Check visibility of multiple images by finding their DOM elements and
  * running `isElementAccessibleWithoutInteraction` in real-time.
  * Builds a single URL→Element[] index once, then queries it for each URL
@@ -1044,7 +1060,13 @@ export function checkImagesVisibility(imageUrls: string[]): Record<string, boole
     // Look up candidates from the pre-built index
     const lookupKey = isDataUri(url) ? generateDataUriKey(url) : url;
     const candidates = index.get(lookupKey) || [];
-    const element = pickBestCandidate(candidates);
+    let element = pickBestCandidate(candidates);
+    if (!element) {
+      // Same-origin iframes: the extractor reports their images from the main
+      // frame, but the index above only walks this document — fall back to the
+      // finder that also looks inside iframe documents (and the shadow DOM).
+      element = findInEmbeddedDocument(url);
+    }
 
     if (!element) {
       result[url] = false;

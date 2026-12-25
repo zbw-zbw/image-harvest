@@ -35,6 +35,9 @@ export interface ImageItem {
   aiTags?: string[];
   /** Whether the image element is visible in the page viewport */
   visible?: boolean;
+  /** True when discovered inside a sub-frame (searchAllFrames) — its element lives in that frame's document, not the main frame's */
+  fromFrame?: boolean;
+  frameUrl?: string;
 
   // ── Runtime fields (injected by content script / sidepanel) ─────────
   /** Selection state for batch operations */

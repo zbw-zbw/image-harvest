@@ -589,10 +589,18 @@ async function handleMessage(
         try {
           const tabId = await getAccessibleTabId(message.tabId as number | undefined);
           if (tabId) {
-            const response = await chrome.tabs.sendMessage(tabId, {
-              type: MESSAGE_TYPES.CHECK_VISIBILITY,
-              imageUrls: message.imageUrls,
-            });
+            // Must target the main frame: all-frames injection puts the same
+            // listener into every sub-frame, and an untargeted sendMessage
+            // takes the first responder — a sub-frame answers "not found" for
+            // every main-frame URL.
+            const response = await chrome.tabs.sendMessage(
+              tabId,
+              {
+                type: MESSAGE_TYPES.CHECK_VISIBILITY,
+                imageUrls: message.imageUrls,
+              },
+              { frameId: 0 }
+            );
             sendResponse({ success: true, visibilityMap: response?.visibilityMap ?? {} });
           } else {
             sendResponse({ success: true, visibilityMap: {} });

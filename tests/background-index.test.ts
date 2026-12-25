@@ -503,6 +503,32 @@ describe('handleMessage — highlight routes', () => {
   });
 });
 
+describe('handleMessage — CHECK_VISIBILITY', () => {
+  it('targets the main frame explicitly (sub-frame listeners must not answer)', async () => {
+    // Regression: all-frames injection installs the same listener in every
+    // sub-frame; an untargeted sendMessage let a sub-frame answer "not
+    // found" for every main-frame URL, hiding all images under visible-only.
+    vi.mocked(bgUtils.getAccessibleTabId).mockResolvedValue(7);
+    vi.mocked(chrome.tabs.sendMessage).mockResolvedValue({
+      visibilityMap: { 'a.jpg': true },
+    } as never);
+    const result = await dispatch({ type: MESSAGE_TYPES.CHECK_VISIBILITY, imageUrls: ['a.jpg'] });
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(
+      7,
+      { type: MESSAGE_TYPES.CHECK_VISIBILITY, imageUrls: ['a.jpg'] },
+      { frameId: 0 }
+    );
+    expect(result).toEqual({ success: true, visibilityMap: { 'a.jpg': true } });
+  });
+
+  it('returns an empty map when no accessible tab', async () => {
+    vi.mocked(bgUtils.getAccessibleTabId).mockResolvedValue(null);
+    const result = await dispatch({ type: MESSAGE_TYPES.CHECK_VISIBILITY, imageUrls: ['a.jpg'] });
+    expect(chrome.tabs.sendMessage).not.toHaveBeenCalled();
+    expect(result).toEqual({ success: true, visibilityMap: {} });
+  });
+});
+
 // ─────────────────────────────────────────────────────────────────────
 // SET_DISPLAY_MODE — the 76-line side-panel / popup mode switch case.
 // Covers the single largest uncovered block (L194-269) in the router.

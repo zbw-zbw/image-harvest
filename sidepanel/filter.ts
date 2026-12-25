@@ -266,13 +266,16 @@ export async function refreshVisibility(): Promise<void> {
   // inner thumbnail at extract time), and a link-resolved original lives
   // on a different page entirely. Re-checking either here would find no
   // local element and wrongly flip visible → false, hiding originals the
-  // link-image stage explicitly surfaced.
+  // link-image stage explicitly surfaced. The same holds for sub-frame items
+  // (fromFrame): the re-check only inspects the main frame, where their
+  // elements don't exist — keep the sub-frame's own scan-time verdict.
   const checkableImages = state.allImages.filter(
     (img) =>
       img.url &&
       !img.url.startsWith('data:') &&
       img.type !== 'link-image' &&
-      img.type !== 'link-resolved'
+      img.type !== 'link-resolved' &&
+      !img.fromFrame
   );
   if (checkableImages.length === 0) return;
 
